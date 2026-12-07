@@ -116,24 +116,24 @@ and configuration changes require a separately authorized proposal.
 
 ```bash
 npm ci
-npm run test:ccip028
+npm run test:activation
 ```
 
-Requires Python 3 and Node.js compatible with the pinned Clarinet SDK.
-Eight Vitest integration cases cover direct/proxy authorization, a 3-of-5 signal
-sequence, duplicate signals, activation with/without rewards, replay protection,
-reinitialization refusal, sunset enforcement, atomic rollback/retry, retained
-admin gates and the funding -> maker placement -> window expiry -> router swap ->
-STX book -> MIA burn flow.
+Requires Python 3 and Node.js. Eleven Vitest cases ([tests/activation](tests/activation/activation.test.ts))
+cover direct/proxy authorization, a 3-of-5 signal sequence, duplicate signals,
+activation with/without rewards, replay protection, reinitialization refusal,
+sunset enforcement, atomic rollback/retry, retained admin gates, the funding ->
+maker placement -> window expiry -> router swap -> STX book -> MIA burn flow, and
+the DAO recalls (bounty mw4761).
 
-The suite runs complete local DAO, Direct Execute and treasury-v3 sources with
-their real authorization logic. It runs the complete book, vault and proposal,
-rebinding mainnet principals to test dependencies in generated files only.
-The treasury's asset allowlist and withdrawal checks are real; the sBTC/MIA
-ledgers are fixtures, with explicit minting and real transfer/burn accounting.
-The market, router, oracle and backing balances are fixtures. This suite does
-not claim to exercise live AMM liquidity, the live signers or mainnet state.
-Source hashes are emitted into `tests/activation/.build/source-hashes.json`.
+base-dao, ccd001-direct-execute and ccd002-treasury-mia-rewards-v3 are loaded from
+mainnet as Clarinet requirements (fresh state at their mainnet principals), so their
+real authorization logic runs, including the treasury's asset allowlist and
+withdrawal checks. The book, vault and proposal are the exact pinned sources, with
+mainnet principals rebound in generated files only. The sBTC/MIA ledgers, market,
+router, oracles and backing balances are fixtures. This suite does not exercise
+live AMM liquidity, the live signers or mainnet state.
+Source hashes are emitted into `tests/.build/activation/source-hashes.json`.
 
 ## Mainnet-fork activation rehearsal
 

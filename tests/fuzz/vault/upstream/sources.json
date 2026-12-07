@@ -1,0 +1,9 @@
+{
+  "markets-sbtc-stx-jing-v6-5": {
+    "contract": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5",
+    "sha256": "6544268e7404da02f74f57d9f3b82204bfbd355f8f4152887a8b0b48bb9c6099",
+    "publish_height": null,
+    "note": "not deployed yet: faktory-dao deploy template bytes",
+    "localExecutableTokensMatch": true
+  }
+}
