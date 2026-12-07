@@ -1,7 +1,7 @@
 // stxer-ccd016-v2-parked.js
 // SELF-VERIFYING stxer mainnet-fork harness for ccd016-swap-vault-mia-v2 on
 // the LIVE Jing stack the vault binds (markets-sbtc-stx-jing-v6-5 +
-// swap-router-sbtc-stx-jing-v6 (jing repo bytes, deployed first), real principals, live state). 2026-11-18
+// swap-router-sbtc-stx-jing-v6-1, real principals, live state). 2026-11-18
 // port of the v6-3 version; shared setup in simulations/_vault-live-v6-5.mjs.
 //
 // FIXTURES (disclosed, unchanged): base-dao patched (SetContractCode) so
@@ -14,7 +14,8 @@
 // band rungs, which sit outside it). The harness reads how many non-seated
 // makers rest live, adds fillers (2,000-sat pegs at the mid) until the open
 // region is full with the vault (1,000 sats, the market minimum, smallest),
-// then a 5,000-sat in-range newcomer parks the vault. On the live book every
+// then 5,000-sat in-range newcomers park first any live maker whose limit is
+// off the price, then the vault. On the live book every
 // X deposit goes pending (the Y side is non-empty); the keeper settles it.
 //   P1 status shows jing-parked 1000, jing-resting 0, not empty
 //   P2 the DAO reclaims mid-window: the parked amount comes home
@@ -34,6 +35,7 @@ import {
 const BOOK = "ccd015-redemption-book-mia-stx", VAULT = "ccd016-swap-vault-mia-v2", PROXY = "sim-dao-proxy";
 const VAULT_ID = `${DEP}.${VAULT}`, PROXY_ID = `${DEP}.${PROXY}`;
 const sbtcT = P(SBTC);
+const NEWCOMERS = Array.from({ length: 10 }, (_, i) => getAddressFromPrivateKey((i + 400).toString(16).padStart(64, "0") + "01", "mainnet"));
 const FILLERS = Array.from({ length: 42 }, (_, i) => getAddressFromPrivateKey((i + 300).toString(16).padStart(64, "0") + "01", "mainnet"));
 const FILL = 2_000n;
 const FUND = 1_000n; // the market minimum: the vault is the SMALLEST maker in the open region
@@ -51,7 +53,7 @@ async function main() {
   const vaultSrc = strip(`contracts/extensions/${VAULT}.clar`); assertVaultBindsLive(vaultSrc);
   const S = await liveSession({ deploys: [[BOOK, strip(`contracts/extensions/${BOOK}.clar`)], [VAULT, vaultSrc], [PROXY, PROXY_SRC]], patches: [[`${DAO}.base-dao`, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
   const { tx, ev, advance } = S;
-  const lz = await freshUpdate(Number(S.tip0.block_time));
+  const lz = S.started(await freshUpdate(Number(S.tip0.block_time)));
   const UPD = lz.cv, MID = lz.mid;
   console.log(`Lazer mid ${MID}; fork time ${S.tip0.block_time}; update at ${lz.at}`);
   const ok = (v) => String(v).startsWith("(ok");
@@ -87,8 +89,19 @@ async function main() {
   await status("P0 vault: 1,000 resting", (v) => field(v, "jing-resting") === `u${FUND}` && field(v, "jing-parked") === "u0");
 
   // ---- P1 a bigger in-range newcomer parks the smallest: the vault ----
-  await tx("P1 newcomer (whale) rests a 5,000-sat peg at the mid on the full side", SBTC_WHALE, MKT_ID, "deposit-token-x", PEG(5_000n), "(ok u5000)");
-  await settleX("P1 settle the full-side entrant", SBTC_WHALE, "(ok u5000)");
+  // The market parks a live maker whose limit is off the price before the
+  // smallest one, so each live "off" maker takes one newcomer first.
+  const parkedNow = async (label) => (await ev(label, MKT_ID, `(get-token-x-parked '${VAULT_ID})`, () => true)).raw;
+  let before = 0;
+  for (let i = 0; i <= Number(open0); i++) {
+    const who = i === 0 ? SBTC_WHALE : NEWCOMERS[i - 1];
+    if (i > 0) await sbtcXfer(`P1 fund newcomer ${i + 1}`, standardPrincipalCV(who), 5_000n);
+    await tx(`P1 newcomer ${i + 1} rests a 5,000-sat peg at the mid on the full side`, who, MKT_ID, "deposit-token-x", PEG(5_000n), "(ok u5000)");
+    await settleX(`P1 settle the full-side entrant ${i + 1}`, who, "(ok u5000)");
+    if ((await parkedNow(`P1 vault parked after newcomer ${i + 1}?`)) === `u${FUND}`) break;
+    before += 1;
+  }
+  check("P1 newcomers before the vault parked only live off-price makers", before, (n) => n <= Number(open0));
   await ev("P1 the vault is parked with its 1,000 sats", MKT_ID, `(get-token-x-parked '${VAULT_ID})`, `u${FUND}`);
   await ev("P1 nothing of the vault rests", MKT_ID, `(get-token-x-deposit (get-current-cycle) '${VAULT_ID})`, "u0");
   await status("P1 status: parked 1,000, resting 0, not empty", (v) => field(v, "jing-parked") === `u${FUND}` && field(v, "jing-resting") === "u0" && field(v, "sbtc-balance") === "u0" && field(v, "empty") === "false");

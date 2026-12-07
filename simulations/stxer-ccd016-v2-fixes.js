@@ -3,15 +3,17 @@
 // fixes from the v6-3 submit + settle audit bounty (jing-contracts-v3
 // README-audit-bounty-v6-3-submit-settle.md):
 //   Nested Quinn L-1  router-swap sells what fits inside the floor, keeps the
-//                     rest, and reverts u16047 when 8 sats or less sold
-//   Void Kael #7      close-batch cancels market dust (wallet + market <= 2)
-//                     home first, so a sold-out batch closes at once
-//   Void Kael #8      router-swap allowance = amount + min-x + 70 bps
-//                     (measured on a book-leg sale)
+//                     rest, and reverts u16047 when ROUTER_SLACK_SATS (72) or
+//                     fewer sats sold
+//   Void Kael #7      close-batch cancels market dust (wallet + market <= 72,
+//                     the dust line since a07d04c) home first, so a sold-out
+//                     batch closes at once; a 73-sat position is kept
+//   Void Kael #8      router-swap allowance = amount + 2 x min-x (a07d04c;
+//                     measured on a book-leg sale)
 //   L-2 does not apply to ccd016 (no timed recovery, keeps 1008): checked.
 //
 // 2026-11-18 port: on the LIVE Jing stack the vault binds
-// (markets-sbtc-stx-jing-v6-5 + swap-router-sbtc-stx-jing-v6 (jing repo bytes, deployed first), real
+// (markets-sbtc-stx-jing-v6-5 + swap-router-sbtc-stx-jing-v6-1, real
 // principals, live state); shared setup in simulations/_vault-live-v6-5.mjs.
 // Live-book differences: the vault's peg asks mid + 1 bp (maker-spread-bps),
 // so the exact-size takers buy at that price with limit mid + 1 bp (only the
@@ -34,7 +36,8 @@ const BOOK = "ccd015-redemption-book-mia-stx", VAULT = "ccd016-swap-vault-mia-v2
 const CORE_ID = `${DEPLOYER}.jing-core-v6`, BOOK_ID = `${DEPLOYER}.${BOOK}`, VAULT_ID = `${DEPLOYER}.${VAULT}`, PROXY_ID = `${DEPLOYER}.${PROXY}`;
 const sbtcT = P(SBTC), wstxT = P(WSTX);
 const PPDF = 10_000_000_000n, BPS = 10_000n, HUGE = 999_999_999_999_999n;
-const MIN_X = 1000n, SLACK = 8n, REBATE_DUST = 51n, MAX_REBATE_BPS = 70n; // JING_REBATE_DUST_SATS, MAX_TAKER_REBATE_BPS
+const MIN_X = 1000n, SLACK = 72n; // ROUTER_SLACK_SATS: the router's rounding slack and the dust line
+const REAL = SLACK + 1n; // the smallest position above the dust line
 const FUND_A = 100_000n, FUND_B = 100_000n, FUND_C = 10_000_000n; // C: 0.1 BTC, more than the pools hold between mid - 0.5% and the 1% floor
 const DUMP = 20_000_000n; // a whale's router sale down to mid - 0.5% before C
 const LOW_BID_STX = 10_000_000n; // a resting bid at mid - 10%: never fills at the mid
@@ -69,11 +72,11 @@ async function main() {
   console.log("=== ccd016-swap-vault-mia-v2 FIXES on the live Jing v6-5 stack: L-1 partial router-swap / u16047, #7 market dust, #8 allowance ===");
   const bookSrc = strip(`contracts/extensions/${BOOK}.clar`), vaultSrc = strip(`contracts/extensions/${VAULT}.clar`);
   assertVaultBindsLive(vaultSrc);
-  for (const needle of ["ROUTER_SLACK_SATS u8", "JING_REBATE_DUST_SATS u51", "MAX_TAKER_REBATE_BPS u70", "(define-private (market-total)", "MAX_WINDOW_BLOCKS u1008"])
+  for (const needle of ["ROUTER_SLACK_SATS u72", "(+ amount (* u2 (get min-token-x mins)))", "(define-private (market-total)", "MAX_WINDOW_BLOCKS u1008"])
     if (!vaultSrc.includes(needle)) throw new Error(`vault source lacks ${needle}`);
   const S = await liveSession({ deploys: [[BOOK, bookSrc], [VAULT, vaultSrc], [PROXY, PROXY_SRC]], patches: [[BASE_DAO, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
   const { tx, ev, advance } = S;
-  const lz = await freshUpdate(Number(S.tip0.block_time));
+  const lz = S.started(await freshUpdate(Number(S.tip0.block_time)));
   const UPD = lz.cv, MID = lz.mid, ASK = (MID * (BPS + 1n)) / BPS;
   console.log(`Lazer mid ${MID}; fork time ${S.tip0.block_time}; update at ${lz.at}`);
   const TAKE_A = takeFor(ASK, FUND_A);
@@ -120,7 +123,7 @@ async function main() {
   await market("#7A sold out: live 0, the 1 sat still pending on the market", (v) => field(v, "live") === "u0" && field(v, "parked") === "u0" && field(v, "pending") === "u1");
   await status("#7A wallet 0, NOT empty (market dust)", (v) => field(v, "sbtc-balance") === "u0" && field(v, "jing-escrowed") === "u1" && field(v, "empty") === "false");
   await clock("#7A window still open", (v) => field(v, "window-open") === "true");
-  const aClose = await tx("#7A stranger close-batch: wallet + market = 1 <= 2, cancels the dust home and closes at once", STRANGER, VAULT_ID, "close-batch", [], (v) => ok(v) && v.includes("close-batch"));
+  const aClose = await tx("#7A stranger close-batch: wallet + market = 1 <= 72, cancels the dust home and closes at once", STRANGER, VAULT_ID, "close-batch", [], (v) => ok(v) && v.includes("close-batch"));
   await market("#7A market position 0 after close-batch", (v) => field(v, "live") === "u0" && field(v, "parked") === "u0" && field(v, "pending") === "u0");
   await status("#7A wallet holds the 1 dust sat, empty", (v) => field(v, "sbtc-balance") === "u1" && field(v, "empty") === "true");
   await clock("#7A clock cleared although the window had not ended", (v) => field(v, "batch-start") === "none" && field(v, "window-open") === "false");
@@ -130,41 +133,41 @@ async function main() {
   await tx("#7A fuel-fair-book: the sell-out STX goes to the book", STRANGER, VAULT_ID, "fuel-fair-book", [], ok);
   const bookA1 = await stxBal("#7A book STX after the flush", BOOK_ID);
 
-  // ---- #7 B: a real position (3 sats) is never cancelled by close-batch ----
+  // ---- #7 B: a real position (73 sats, one above the dust line) is never cancelled by close-batch ----
   await toTreasury(`#7B whale sends ${FUND_B} sats to the treasury`, FUND_B);
   await tx("#7B fund-from-treasury: empty (1 dust) -> a new window opens", STRANGER, VAULT_ID, "fund-from-treasury", [], (v) => ok(v) && v.includes(`(amount u${FUND_B})`) && v.includes("(opened true)"));
   await tx(`#7B jing-place: ${FUND_B + 1n} (the batch plus the dust), escrowed`, STRANGER, VAULT_ID, "jing-place", [UPD], (v) => ok(v) && v.includes(`(amount u${FUND_B + 1n})`));
   await settleVault("#7B settle the escrow: the ask rests");
-  await donate("#7B 3 sats donated", 3n);
-  await tx("#7B jing-place: 3 sats escrowed", STRANGER, VAULT_ID, "jing-place", [UPD], (v) => ok(v) && v.includes("(amount u3)"));
+  await donate(`#7B ${REAL} sats donated`, REAL);
+  await tx(`#7B jing-place: ${REAL} sats escrowed`, STRANGER, VAULT_ID, "jing-place", [UPD], (v) => ok(v) && v.includes(`(amount u${REAL})`));
   await taker(`#7B taker sends ${TAKE_B} uSTX: buys exactly the ${FUND_B + 1n} live sats`, TAKE_B);
-  await market("#7B sold out, 3 sats pending", (v) => field(v, "live") === "u0" && field(v, "pending") === "u3");
-  await tx("#7B close-batch: wallet 0 + market 3 > 2 -> u16043, nothing cancelled", STRANGER, VAULT_ID, "close-batch", [], "(err u16043)");
-  await market("#7B the 3-sat escrow is untouched", (v) => field(v, "pending") === "u3");
+  await market(`#7B sold out, ${REAL} sats pending`, (v) => field(v, "live") === "u0" && field(v, "pending") === `u${REAL}`);
+  await tx(`#7B close-batch: wallet 0 + market ${REAL} > 72 -> u16043, nothing cancelled`, STRANGER, VAULT_ID, "close-batch", [], "(err u16043)");
+  await market(`#7B the ${REAL}-sat escrow is untouched`, (v) => field(v, "pending") === `u${REAL}`);
   await tx("#7B proxy set-window-blocks 1", DEPLOYER, PROXY_ID, "set-window", [uintCV(1)], "(ok true)");
   await advance(2);
-  await tx("#7B jing-reclaim after the window: the 3 sats come home", STRANGER, VAULT_ID, "jing-reclaim", [noneCV()], (v) => ok(v) && v.includes("(amount u3)"));
-  await status("#7B wallet 3, not empty", (v) => field(v, "sbtc-balance") === "u3" && field(v, "empty") === "false");
+  await tx(`#7B jing-reclaim after the window: the ${REAL} sats come home`, STRANGER, VAULT_ID, "jing-reclaim", [noneCV()], (v) => ok(v) && v.includes(`(amount u${REAL})`));
+  await status(`#7B wallet ${REAL}, not empty`, (v) => field(v, "sbtc-balance") === `u${REAL}` && field(v, "empty") === "false");
   await tx("#7B fuel-fair-book", STRANGER, VAULT_ID, "fuel-fair-book", [], ok);
   await tx("STRANGER cancels the low bid (clean book for the router cases)", STRANGER, MKT_ID, "cancel-token-y-deposit", [wstxT, stringAsciiCV("wstx")], ok);
 
-  // ---- L-1 small: a sale of 8 sats or less reverts u16047 and burns no cooldown ----
+  // ---- L-1 small: a sale of 72 sats or less reverts u16047 and burns no cooldown ----
   const cfg0 = await config("L-1 config before the small sales (last-router-swap)");
-  await tx("L-1 router-swap of the 3-sat wallet -> u16047 (sold <= 8)", STRANGER, VAULT_ID, "router-swap", [UPD], "(err u16047)");
-  await status("L-1 the 3 sats stay", (v) => field(v, "sbtc-balance") === "u3");
+  await tx(`L-1 proxy set-max-chunk-sats ${SLACK}`, DEPLOYER, PROXY_ID, "set-chunk", [uintCV(SLACK)], "(ok true)");
+  await tx(`L-1 router-swap of one ${SLACK}-sat chunk of the ${REAL}-sat wallet -> u16047 (sold <= 72)`, STRANGER, VAULT_ID, "router-swap", [UPD], "(err u16047)");
+  await status(`L-1 the ${REAL} sats stay`, (v) => field(v, "sbtc-balance") === `u${REAL}`);
   await toTreasury(`L-1 whale sends ${FUND_C} sats to the treasury`, FUND_C);
-  // 8adfa68 (bounty mv7dfb, Calm Forge): the 3 sats left are unsellable dust (wallet + market
-  // <= ROUTER_SLACK_SATS 8) on an elapsed window, so the new rewards open a FRESH window and
-  // rest first; they no longer join the elapsed batch and get router-swapped at the floor at once
-  await tx("L-1 fund-from-treasury: elapsed window on 3 dust sats -> a fresh window opens (8adfa68)", STRANGER, VAULT_ID, "fund-from-treasury", [], (v) => ok(v) && v.includes(`(amount u${FUND_C})`) && v.includes("(opened true)"));
+  // bounty mw4761 H2: on an elapsed window a funding of >= MIN_RESTART_SATS (500k) and >= the
+  // sats held restarts the clock, so the new rewards rest first instead of being router-swapped
+  // at the floor at once
+  await tx(`L-1 fund-from-treasury: elapsed window, ${FUND_C} >= 500k and >= the ${REAL} held -> a fresh window opens (H2)`, STRANGER, VAULT_ID, "fund-from-treasury", [], (v) => ok(v) && v.includes(`(amount u${FUND_C})`) && v.includes("(opened true)"));
   await clock("L-1 the fresh window is open", (v) => field(v, "window-open") === "true");
   await tx("L-1 router-swap inside the fresh window -> u16031 (the rewards rest first)", STRANGER, VAULT_ID, "router-swap", [UPD], "(err u16031)");
   await advance(2);
   await clock("L-1 after 2 burn blocks the 1-block window elapsed", (v) => field(v, "window-open") === "false");
-  await tx("L-1 proxy set-max-chunk-sats 8", DEPLOYER, PROXY_ID, "set-chunk", [uintCV(8)], "(ok true)");
-  await tx("L-1 router-swap of one 8-sat chunk -> u16047 (8 sats sold at most)", STRANGER, VAULT_ID, "router-swap", [UPD], "(err u16047)");
+  await tx(`L-1 router-swap of one ${SLACK}-sat chunk (chunk still ${SLACK}) -> u16047 (${SLACK} sats sold at most)`, STRANGER, VAULT_ID, "router-swap", [UPD], "(err u16047)");
   const cfg1 = await config("L-1 config after both refusals: last-router-swap unchanged");
-  await status(`L-1 wallet still ${FUND_C + 3n}`, (v) => field(v, "sbtc-balance") === `u${FUND_C + 3n}`);
+  await status(`L-1 wallet still ${FUND_C + REAL}`, (v) => field(v, "sbtc-balance") === `u${FUND_C + REAL}`);
   await tx("L-1 proxy set-max-chunk-sats 1 BTC: the next sale is the whole balance", DEPLOYER, PROXY_ID, "set-chunk", [uintCV(100_000_000)], "(ok true)");
 
   // ---- L-1 partial: the pools take only part within the floor, the rest stays ----
@@ -174,12 +177,12 @@ async function main() {
   await tx(`L-1 fixture: an sBTC whale routes up to ${DUMP} sats down to mid - 0.5% (min-out 0)`, SBTC_WHALE, ROUTER_ID, "smart-swap-sbtc-for-stx", [uintCV(DUMP), uintCV((MID * 9950n) / 10000n), someCV(UPD), uintCV(MID), uintCV(0)], ok);
   const c0 = await status("L-1 status before the partial sale", any);
   const cStx0 = await stxBal("L-1 vault STX before the partial sale", VAULT_ID);
-  const p1 = await tx(`L-1 router-swap (same burn block; the refusals burned no cooldown): sells what the pools take inside the floor`, STRANGER, VAULT_ID, "router-swap", [UPD], (v) => ok(v) && v.includes(`(amount u${FUND_C + 3n})`));
+  const p1 = await tx(`L-1 router-swap (same burn block; the refusals burned no cooldown): sells what the pools take inside the floor`, STRANGER, VAULT_ID, "router-swap", [UPD], (v) => ok(v) && v.includes(`(amount u${FUND_C + REAL})`));
   const c1 = await status("L-1 status after the partial sale", any);
   const cStx1 = await stxBal("L-1 vault STX after the partial sale", VAULT_ID);
   await tx("L-1 router-swap again in the same burn block -> u16044", STRANGER, VAULT_ID, "router-swap", [UPD], "(err u16044)");
   await advance(1);
-  const p2 = await tx("L-1 next burn block, book empty: the pools are at the floor (observed; u16047 when <= 8 sats fit)", STRANGER, VAULT_ID, "router-swap", [UPD], any);
+  const p2 = await tx("L-1 next burn block, book empty: the pools are at the floor (observed; u16047 when <= 72 sats fit)", STRANGER, VAULT_ID, "router-swap", [UPD], any);
   const c2 = await status("L-1 status after the exhausted call", any);
   const LIMIT = (MID * (BPS - 100n)) / BPS;
   const probe = await tx("L-1 probe: an sBTC holder routes 1000 sats at the vault's floor, min-out 0 (same pool state)", SBTC_WHALE, ROUTER_ID, "smart-swap-sbtc-for-stx", [uintCV(1000), uintCV(LIMIT), someCV(UPD), uintCV(MID), uintCV(0)], any);
@@ -214,8 +217,8 @@ async function main() {
 
   // L-1 partial: exact deltas
   const amount1 = num(p1.raw, "amount"), unsold1 = num(p1.raw, "unsold"), out1 = num(p1.raw, "out"), limit1 = num(p1.raw, "limit-price"), sold1 = amount1 - unsold1;
-  check("L-1 partial: the pools sold more than 8 sats and left a rest (unsold > 0)", `sold ${sold1}, unsold ${unsold1}`, () => sold1 > SLACK && unsold1 > 0n);
-  check("L-1 partial: out >= floor-out(sold - 8) at the limit", `out ${out1}, floor ${floorOut(sold1 - SLACK, limit1)}`, () => out1 >= floorOut(sold1 - SLACK, limit1));
+  check("L-1 partial: the pools sold more than 72 sats and left a rest (unsold > 0)", `sold ${sold1}, unsold ${unsold1}`, () => sold1 > SLACK && unsold1 > 0n);
+  check("L-1 partial: out >= floor-out(sold - 72) at the limit", `out ${out1}, floor ${floorOut(sold1 - SLACK, limit1)}`, () => out1 >= floorOut(sold1 - SLACK, limit1));
   check("L-1 partial: wallet dropped by exactly the sold sats; the rest stayed", `${field(c0.raw, "sbtc-balance")} -> ${field(c1.raw, "sbtc-balance")}`, () => bare(field(c0.raw, "sbtc-balance")) - bare(field(c1.raw, "sbtc-balance")) === sold1 && bare(field(c1.raw, "sbtc-balance")) === unsold1);
   check("L-1 partial: vault STX rose by exactly out", bare(cStx1.raw) - bare(cStx0.raw), (d) => d === out1);
   const p1Ev = eventsOf(p1), p1Sbtc = sbtcMoves(p1Ev);
@@ -225,12 +228,12 @@ async function main() {
   check("L-1 partial: the vault is not empty (the rest is held)", field(c1.raw, "empty"), "false");
   // the exhausted call
   const pSold = 1000n - num(probe.raw, "unsold"), pOut = num(probe.raw, "out");
-  check("L-1 probe routed inside the floor (out >= floor-out(sold - 8))", `sold ${pSold}, out ${pOut}`, () => ok(probe.raw) && pOut >= ((pSold > SLACK ? pSold - SLACK : 0n) * LIMIT) / PPDF);
-  check("L-1 exhausted pools: the next call is u16047 exactly when 8 sats or less fit (probe), and moves nothing", `${p2.raw} / probe sold ${pSold}`, () => p2.raw === "(err u16047)" && pSold <= SLACK && field(c2.raw, "sbtc-balance") === field(c1.raw, "sbtc-balance"));
+  check("L-1 probe routed inside the floor (out >= floor-out(sold - 72))", `sold ${pSold}, out ${pOut}`, () => ok(probe.raw) && pOut >= ((pSold > SLACK ? pSold - SLACK : 0n) * LIMIT) / PPDF);
+  check("L-1 exhausted pools: the next call is u16047 exactly when 72 sats or less fit (probe), and moves nothing", `${p2.raw} / probe sold ${pSold}`, () => p2.raw === "(err u16047)" && pSold <= SLACK && field(c2.raw, "sbtc-balance") === field(c1.raw, "sbtc-balance"));
   // the next call sells more through the book
   const amount3 = num(p3.raw, "amount"), unsold3 = num(p3.raw, "unsold"), out3 = num(p3.raw, "out"), limit3 = num(p3.raw, "limit-price"), sold3 = amount3 - unsold3;
   check("L-1 next call: sells the whole wallet as amount", amount3, (a) => a === bare(field(c2.raw, "sbtc-balance")));
-  check("L-1 next call: sold > 8, out >= floor-out(sold - 8)", `sold ${sold3}, out ${out3}, floor ${floorOut(sold3 - SLACK, limit3)}`, () => sold3 > SLACK && out3 >= floorOut(sold3 - SLACK, limit3));
+  check("L-1 next call: sold > 72, out >= floor-out(sold - 72)", `sold ${sold3}, out ${out3}, floor ${floorOut(sold3 - SLACK, limit3)}`, () => sold3 > SLACK && out3 >= floorOut(sold3 - SLACK, limit3));
   check("L-1 next call: wallet dropped by exactly sold, rest = unsold", `${field(c2.raw, "sbtc-balance")} -> ${field(c3.raw, "sbtc-balance")}`, () => bare(field(c3.raw, "sbtc-balance")) === unsold3);
   check("L-1 next call: vault STX rose by exactly out", bare(cStx3.raw) - bare(cStx2.raw), (d) => d === out3);
   const p3Ev = eventsOf(p3), p3Sbtc = sbtcMoves(p3Ev);
@@ -239,8 +242,8 @@ async function main() {
   const gross3 = sum(p3Sbtc.filter(m => m.from === VAULT_ID)), back3 = sum(p3Sbtc.filter(m => m.to === VAULT_ID));
   check("L-1 next call: net sBTC out of the vault in events = sold", gross3 - back3, (d) => d === sold3);
   // #8: the allowance on a book-leg sale
-  const allowNew = amount3 + MIN_X + REBATE_DUST + (MIN_X * MAX_REBATE_BPS + BPS - 1n) / BPS, allowOld = amount3 + MIN_X;
-  check(`#8 book-leg sale: gross sBTC outflow within the allowance amount + min-x + 51 + ceil(min-x * 70 bps) (measured; old allowance ${allowOld})`, `gross ${gross3}, refunded ${back3}, allowance ${allowNew}`, () => gross3 <= allowNew);
+  const allowNew = amount3 + 2n * MIN_X, allowOld = amount3 + MIN_X;
+  check(`#8 book-leg sale: gross sBTC outflow within the allowance amount + 2 x min-x (measured; the original allowance was ${allowOld})`, `gross ${gross3}, refunded ${back3}, allowance ${allowNew}`, () => gross3 <= allowNew);
   console.log(`  ..   #8 gross ${gross3} vs old allowance ${allowOld}: ${gross3 > allowOld ? "ABOVE the old allowance (the band)" : "under the old allowance (band not reached)"}`);
 
   writeResult("fixes", st, S, { mid: String(MID), takers: { TAKE_A: String(TAKE_A), TAKE_B: String(TAKE_B) } });

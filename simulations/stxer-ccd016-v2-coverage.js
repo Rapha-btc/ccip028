@@ -1,7 +1,7 @@
 // stxer-ccd016-v2-coverage.js
 // SELF-VERIFYING stxer mainnet-fork harness for ccd016-swap-vault-mia-v2, on
 // the LIVE Jing stack the vault binds: markets-sbtc-stx-jing-v6-5 +
-// swap-router-sbtc-stx-jing-v6 (LIVE since block 9525511, code-equal to the jing repo bytes) at their real principals and live state
+// swap-router-sbtc-stx-jing-v6-1 (LIVE, deployed bytes pinned) at their real principals and live state
 // (2026-11-18 port; the old harness deployed a fresh v6-3 stack, which the
 // vault no longer binds). Shared setup: simulations/_vault-live-v6-5.mjs.
 //
@@ -93,7 +93,7 @@ async function main() {
   const baseDaoPatched = await patchedBaseDao(VAULT_ID, PROXY_ID);
   const S = await liveSession({ deploys: [[BOOK, bookSrc], [VAULT, vaultSrc], [PROXY, PROXY_SRC]], patches: [[`${DAO}.base-dao`, baseDaoPatched]], check });
   const { tx, ev, advance } = S;
-  const lz = await freshUpdate(Number(S.tip0.block_time));
+  const lz = S.started(await freshUpdate(Number(S.tip0.block_time)));
   const UPD = lz.cv, MID = lz.mid;
   const FRESH_MS = BigInt(S.tip0.block_time) * 1000n;
   console.log(`Lazer mid ${MID}; fork stacks ${S.tip0.stacks_height} burn ${S.tip0.burn_height} time ${S.tip0.block_time}; update at ${lz.at}`);

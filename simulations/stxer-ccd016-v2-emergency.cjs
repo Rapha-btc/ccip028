@@ -1,14 +1,11 @@
 // Mainnet-fork emergency swap checks; no production transactions.
-// 2026-11-18: the vault binds the LIVE markets-sbtc-stx-jing-v6-5 +
-// swap-router-sbtc-stx-jing-v6; router v6 is LIVE since block 9525511 and used as-is
-// when the fork has it (code-equal to the jing repo bytes, ./_router-v6.mjs). The
-// emergency path (router-swap-split-dia) never touches the Jing book (jing 0).
-// Zest pool u3 does not exist on mainnet: splits pass zest u0 + an empty tick
-// list; one DIA-mode case passes a zest slice and is refused at min-out.
-// --recovery still runs the v6-3 recovery matrix (_vault-recovery-v6-3.mjs),
-// which deploys and pauses its own v6-3 market: NOT ported (see README).
+// The vault binds the LIVE markets-sbtc-stx-jing-v6-5 + swap-router-sbtc-stx-
+// jing-v6-1 (./_router-v6.mjs). The emergency path (router-swap-split-dia)
+// never touches the Jing book (jing 0). Zest pool u3 exists but is empty: a
+// Zest slice fills 0, so a split that is only Zest sells nothing and fails
+// (ERR_NOTHING_SOLD u16050); next to a DLMM leg the Zest slice is kept unsold.
+// Run: node simulations/stxer-ccd016-v2-emergency.cjs [--native]
 const fs=require('fs');
-const {createHash}=require('node:crypto');
 const path=require('node:path');
 const base=path.resolve(__dirname,'..');
 const {SimulationBuilder,getSimulationResult}=require(base+'/node_modules/stxer');
@@ -18,11 +15,11 @@ const POOL=DEP+'.sim-emergency-dao-proxy', VAULT=DEP+'.ccd016-swap-vault-mia-v2'
 const SBTC='SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token';
 const DIA='SP1G48FZ4Y7JY8G2Z0N51QTCYGBQ6F4J43J77BQC0.dia-oracle';
 const WHALE=process.env.SBTC_WHALE||'SP2C7BCAP2NH3EYWCCVHJ6K0DMZBXDFKQ56KR7QN2'; // real sBTC holder (SM2RRF... is empty since 2026-11)
-const NODE=process.env.STACKS_API_URL||'http://77.42.3.101/stacks-api',API=process.env.STXER_API_URL||'https://api.stxer.xyz';
+const API=process.env.STXER_API_URL||'https://api.stxer.xyz';
 const nativeMode=process.argv.includes('--native');
 (async()=>{
-if(process.argv.includes('--recovery')) return (await import('./_vault-recovery-v6-3.mjs')).runRecoveryMatrix('citycoins');
-const {routerV6Source,ROUTER_V6,ROUTER_V6_ID,ROUTER_V6_CLARITY,ROUTER_V6_LIVE,routerV6LiveAt}=await import('./_router-v6.mjs');
+const {NODE,PINS,pinnedSource}=await import('./_env.mjs');
+const {ROUTER_V6,ROUTER_V6_ID,ROUTER_V6_SHA,routerV6Note}=await import('./_router-v6.mjs');
 const tipResp=await fetch(NODE+'/extended/v1/block?limit=1',{signal:AbortSignal.timeout(20000)});
 if(!tipResp.ok)throw Error('tip '+tipResp.status);
 const tip=process.env.FORK_BLOCK?await (await fetch(NODE+'/extended/v1/block/by_height/'+process.env.FORK_BLOCK,{signal:AbortSignal.timeout(20000)})).json():(await tipResp.json()).results[0]; // FORK_BLOCK pins a rerun set to one height
@@ -31,13 +28,10 @@ const plan=[],sourceHashes={};
 const ev=(label,id,code)=>{b.addEvalCode(id,code);plan.push({label,kind:'eval'});};
 const call=(label,id,fn,args,sender=DEP)=>{b.addContractCall({contract_id:id,function_name:fn,function_args:args,sender});plan.push({label,kind:'tx'});};
 const DAO='SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH';
-const router=routerV6Source();sourceHashes[ROUTER_V6]=router.sha;
-// router v6 LIVE since block 9525511: use it when the fork has it (code-equal check in _router-v6.mjs), else deploy the repo bytes
-if(routerV6LiveAt(tip.height))sourceHashes[ROUTER_V6+' (live, code-equal)']=ROUTER_V6_LIVE.sha256;
-else{b.addContractDeploy({contract_name:ROUTER_V6,source_code:router.source,clarity_version:ROUTER_V6_CLARITY});plan.push({label:'deploy router v6 from jing repo bytes (fork below its publish block)',kind:'tx'});}
+console.log('router: '+routerV6Note(tip.height));sourceHashes[ROUTER_V6_ID+' (live)']=ROUTER_V6_SHA;
 const TREASURY=DAO+'.ccd002-treasury-mia-rewards-v3';
 for(const name of ['ccd015-redemption-book-mia-stx','ccd016-swap-vault-mia-v2']) {
- const source=fs.readFileSync(base+'/contracts/extensions/'+name+'.clar','utf8');if(name.startsWith('ccd016')&&!source.includes(`'${ROUTER_V6_ID})`))throw Error('vault does not bind router v6');sourceHashes[name]=createHash('sha256').update(source).digest('hex');
+ const file='contracts/extensions/'+name+'.clar',source=pinnedSource(file);if(name.startsWith('ccd016')&&!source.includes(`'${ROUTER_V6_ID})`))throw Error('vault does not bind '+ROUTER_V6);sourceHashes[name]=PINS[file];
  b.addContractDeploy({contract_name:name,source_code:source,clarity_version:ClarityVersion.Clarity6});plan.push({label:'deploy exact local '+name,kind:'tx'});
 }
 const proxy=`
@@ -99,7 +93,8 @@ call('real DIA emergency DLMM swap',POOL,'router-swap-split-dia',[Cl.uint(10000)
 ev('balances after DIA emergency',VAULT,'{sbtc: (sbtc-balance), stx: (stx-get-balance current-contract)}');
 call('second emergency swap same burn block rejected',POOL,'router-swap-split-dia',[Cl.uint(10000),Cl.uint(0),Cl.list([]),Cl.uint(10000),Cl.uint(0),Cl.uint(0),Cl.none()]);
 call('DAO disables cooldown for full drain test',POOL,'set-vault-router-cooldown',[Cl.uint(0)]);
-call('zest slice + ticks with no Zest pool u3, fallback none: Zest fills 0, kept unsold, sale ok',POOL,'router-swap-split-dia',[Cl.uint(10000),Cl.uint(4000),Cl.list([Cl.int(-1),Cl.int(-2)]),Cl.uint(6000),Cl.uint(0),Cl.uint(0),Cl.none()]);
+call('zest slice + ticks on the empty Zest pool u3, fallback none: Zest fills 0, kept unsold, the DLMM leg sells: ok',POOL,'router-swap-split-dia',[Cl.uint(10000),Cl.uint(4000),Cl.list([Cl.int(-1),Cl.int(-2)]),Cl.uint(6000),Cl.uint(0),Cl.uint(0),Cl.none()]);
+call('a split that is only the empty Zest slice sells nothing: rejected',POOL,'router-swap-split-dia',[Cl.uint(4000),Cl.uint(4000),Cl.list([Cl.int(-1),Cl.int(-2)]),Cl.uint(0),Cl.uint(0),Cl.uint(0),Cl.none()]);
 call('emergency zest split mismatch rejected',POOL,'router-swap-split-dia',[Cl.uint(10000),Cl.uint(4001),Cl.list([]),Cl.uint(6000),Cl.uint(0),Cl.uint(0),Cl.none()]);
 ev('balances after the zest slice: 6000 sold, 4000 kept',VAULT,'{sbtc: (sbtc-balance)}');
 call('real DIA full-drain emergency DLMM swap',POOL,'router-swap-split-dia',[Cl.uint(84000),Cl.uint(0),Cl.list([]),Cl.uint(84000),Cl.uint(0),Cl.uint(0),Cl.none()]);
@@ -128,6 +123,7 @@ const expectedErrors={
  'emergency amount above balance rejected':'(err u16006)',
  'second emergency swap same burn block rejected':'(err u16044)',
  'emergency zest split mismatch rejected':'(err u16040)',
+ 'a split that is only the empty Zest slice sells nothing: rejected':'(err u16050)',
  'balances after the zest slice: 6000 sold, 4000 kept':'(tuple (sbtc u84000))',
  'full drain closes batch automatically':'(tuple (clock none) (empty true) (sbtc u0))',
  'no STX retained after fuel':'(tuple (stx u0))',

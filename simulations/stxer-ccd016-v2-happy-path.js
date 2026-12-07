@@ -1,7 +1,7 @@
 // stxer-ccd016-v2-happy-path.js
 // SELF-VERIFYING stxer mainnet-fork harness for ccd016-swap-vault-mia-v2 on
 // the LIVE Jing stack the vault binds (markets-sbtc-stx-jing-v6-5 +
-// swap-router-sbtc-stx-jing-v6 (jing repo bytes, deployed first), real principals, live state). 2026-11-18
+// swap-router-sbtc-stx-jing-v6-1, real principals, live state). 2026-11-18
 // port of the v6-3 version; shared setup in simulations/_vault-live-v6-5.mjs.
 //
 // FIXTURES (disclosed, unchanged): base-dao patched (SetContractCode) so
@@ -33,7 +33,17 @@ const BOOK_ID = `${DEP}.${BOOK}`, VAULT_ID = `${DEP}.${VAULT}`, PROXY_ID = `${DE
 const sbtcT = P(SBTC), wstxT = P(WSTX);
 const PPDF = 10_000_000_000n, BPS = 10_000n, HUGE = 999_999_999_999_999n;
 const FUND = 100_000n;
-const TAKE_STX = 400_000_000n; // worth more than the batch, so the vault sells out
+const SLACK = 72n; // ROUTER_SLACK_SATS: the dust line
+// the uSTX a Y taker must send so it buys exactly `target` sats at `price`
+// (10 bps taker fee; the live book's other asks may be too thin for more)
+function takeFor(price, target) {
+  const guess = (target * price * (BPS + 20n)) / PPDF / BPS;
+  for (let t = guess - 5000n; t < guess + 5000n; t++) {
+    const net = (t * BPS) / (BPS + 20n);
+    if ((net * PPDF) / price === target) return t;
+  }
+  throw new Error(`no taker size buys exactly ${target} sats at ${price}`);
+}
 const PROXY_SRC = `
 (define-public (is-dao-or-extension) (ok true))
 (define-public (callback (sender principal) (memo (buff 34))) (ok true))
@@ -48,7 +58,7 @@ async function main() {
   const vaultSrc = strip(`contracts/extensions/${VAULT}.clar`); assertVaultBindsLive(vaultSrc);
   const S = await liveSession({ deploys: [[BOOK, strip(`contracts/extensions/${BOOK}.clar`)], [VAULT, vaultSrc], [PROXY, PROXY_SRC]], patches: [[`${DAO}.base-dao`, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
   const { tx, ev, advance } = S;
-  const lz = await freshUpdate(Number(S.tip0.block_time));
+  const lz = S.started(await freshUpdate(Number(S.tip0.block_time)));
   const UPD = lz.cv, MID = lz.mid, ASK = (MID * (BPS + 1n)) / BPS;
   console.log(`Lazer mid ${MID}; fork time ${S.tip0.block_time}; update at ${lz.at}`);
   const ok = (v) => String(v).startsWith("(ok");
@@ -70,7 +80,8 @@ async function main() {
   await S.settleXIfPending("B1", VAULT_ID, UPD);
   await status("B1 the batch resting, 0 home", (v) => field(v, "jing-resting") === `u${B1}` && field(v, "sbtc-balance") === "u0" && field(v, "empty") === "false");
   await ev("B1 live depth behind the vault: other asks rest on X", MKT_ID, "(len (get-token-x-depositors (get-current-cycle)))", (v) => bare(v) >= 2n);
-  const t1 = await tx("B1 a taker sells 400 STX: the vault's whole batch fills first (best ask, mid + 1 bp), the rest hits the live asks", STX_WHALE, MKT_ID, "swap", [uintCV(TAKE_STX), uintCV(HUGE), UPD, sbtcT, stringAsciiCV("sbtc-token"), wstxT, stringAsciiCV("wstx"), falseCV()], ok);
+  const TAKE = takeFor(ASK, B1);
+  const t1 = await tx(`B1 a taker sends ${TAKE} uSTX with limit mid + 1 bp: buys exactly the vault's ${B1} sats (best ask)`, STX_WHALE, MKT_ID, "swap", [uintCV(TAKE), uintCV(ASK), UPD, sbtcT, stringAsciiCV("sbtc-token"), wstxT, stringAsciiCV("wstx"), falseCV()], ok);
   check("B1 the vault matched at mid + 1 bp", t1.prints.split(" | ").filter((e) => e.includes('"match"') && e.includes(VAULT_ID)).join(" ") || "(none)", (v) => v.includes(`(price u${ASK})`));
   await status("B1 sold out: nothing resting, no sats home, STX home, EMPTY", (v) => field(v, "jing-resting") === "u0" && field(v, "sbtc-balance") === "u0" && bare(field(v, "stx-balance")) > 0n && field(v, "empty") === "true");
   await clock("B1 the clock still shows (no exit call ran here)", (v) => field(v, "batch-start") !== "none");
@@ -95,13 +106,13 @@ async function main() {
   await clock("B2 window elapsed: nobody took", (v) => field(v, "window-elapsed") === "true");
   await tx("B2 stranger jing-reclaim: the batch comes home", STRANGER, VAULT_ID, "jing-reclaim", [noneCV()], (v) => ok(v) && v.includes(`(amount u${FUND})`));
   await status("B2 100,001 home, nothing resting, not empty", (v) => field(v, "sbtc-balance") === `u${FUND + 1n}` && field(v, "jing-resting") === "u0" && field(v, "empty") === "false");
-  const b2a = await tx("B2 stranger router-swap the whole 100,001 sats at the floor (fresh update): sells what fits inside it", STRANGER, VAULT_ID, "router-swap", [UPD], (v) => ok(v) && v.includes(`(amount u${FUND + 1n})`) && FUND + 1n - num(v, "unsold") > 8n && num(v, "out") >= ((FUND + 1n - num(v, "unsold") - 8n) * num(v, "limit-price")) / PPDF);
+  const b2a = await tx("B2 stranger router-swap the whole 100,001 sats at the floor (fresh update): sells what fits inside it", STRANGER, VAULT_ID, "router-swap", [UPD], (v) => ok(v) && v.includes(`(amount u${FUND + 1n})`) && FUND + 1n - num(v, "unsold") > SLACK && num(v, "out") >= ((FUND + 1n - num(v, "unsold") - 8n) * num(v, "limit-price")) / PPDF);
   await status("B2 exactly the unsold rest stays home", (v) => bare(field(v, "sbtc-balance")) === num(b2a.raw, "unsold"));
   await tx("B2 STX whale rests a 300 STX bid pegged at the mid", STX_WHALE, MKT_ID, "deposit-token-y", [uintCV(300_000_000), uintCV(HUGE), someCV(uintCV(0)), wstxT, stringAsciiCV("wstx")], "(ok u300000000)");
   await S.settleYIfPending("B2", STX_WHALE, UPD);
   await advance(1);
-  await tx("B2 next burn block: router-swap sells the rest (or, if the first call left at most DUST_SATS 2, the batch is closed: u16031)", STRANGER, VAULT_ID, "router-swap", [UPD], (v) => num(b2a.raw, "unsold") > 2n ? ok(v) && v.includes(`(amount u${num(b2a.raw, "unsold")})`) && num(v, "unsold") <= 2n : v === "(err u16031)");
-  await status("B2 sold: at most 2 dust sats home, nothing on the market, EMPTY", (v) => bare(field(v, "sbtc-balance")) <= 2n && field(v, "jing-resting") === "u0" && field(v, "jing-parked") === "u0" && field(v, "empty") === "true");
+  await tx("B2 next burn block: router-swap sells the rest (or, if the first call left at most 72 dust sats, the batch is closed: u16031)", STRANGER, VAULT_ID, "router-swap", [UPD], (v) => num(b2a.raw, "unsold") > SLACK ? ok(v) && v.includes(`(amount u${num(b2a.raw, "unsold")})`) && num(v, "unsold") <= 2n : v === "(err u16031)");
+  await status("B2 sold: at most 72 dust sats home, nothing on the market, EMPTY", (v) => bare(field(v, "sbtc-balance")) <= SLACK && field(v, "jing-resting") === "u0" && field(v, "jing-parked") === "u0" && field(v, "empty") === "true");
   await clock("B2 the exit cleared the clock", (v) => field(v, "batch-start") === "none" && field(v, "window-elapsed") === "false");
   await tx("B2 stranger fuel-fair-book", STRANGER, VAULT_ID, "fuel-fair-book", [], ok);
   await tx("B2 the bidder cancels what is left of its bid", STX_WHALE, MKT_ID, "cancel-token-y-deposit", [wstxT, stringAsciiCV("wstx")], ok);
@@ -112,7 +123,7 @@ async function main() {
   const b3 = await clock("B3 clock open", (v) => field(v, "window-open") === "true");
   await tx("B3 stranger jing-place", STRANGER, VAULT_ID, "jing-place", [UPD], ok);
   await S.settleXIfPending("B3", VAULT_ID, UPD);
-  await status("B3 resting: the batch plus B2's dust (at most 2 sats), nothing escrowed", (v) => bare(field(v, "jing-resting")) >= FUND && bare(field(v, "jing-resting")) <= FUND + 2n && field(v, "jing-escrowed") === "u0");
+  await status("B3 resting: the batch plus B2's dust (at most 72 sats), nothing escrowed", (v) => bare(field(v, "jing-resting")) >= FUND && bare(field(v, "jing-resting")) <= FUND + SLACK && field(v, "jing-escrowed") === "u0");
   check("B2 batch-start moved on from B1", bare(field(b2.raw, "batch-start")), (v) => v > bare(field(b1.raw, "batch-start")));
   check("B3 batch-start moved on from B2", bare(field(b3.raw, "batch-start")), (v) => v > bare(field(b2.raw, "batch-start")));
   writeResult("happy-path", st, S, { mid: String(MID) });

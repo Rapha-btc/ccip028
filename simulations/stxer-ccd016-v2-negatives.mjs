@@ -3,10 +3,9 @@
 // took (see TRACE-COVERAGE-ccd016-swap-vault-mia-v2.md): every step expects an
 // EXACT error code and checks that no balance or position moved.
 //
-// Exact repository bytes (sha256 pinned in _jing-live-v6-5.mjs), deployed with
+// Exact repository bytes (pinned in tests/source-hashes.json), deployed with
 // the book and the ccip028 proposal from the real deployer. LIVE Jing market
-// v6-5, unchanged; router v6 LIVE since block 9525511 (used as-is when the fork has it, code-equal to the jing
-// repo bytes modulo comments; older forks deploy those bytes). DAO actions are test proposals signalled by
+// v6-5 and router v6-1, unchanged. DAO actions are test proposals signalled by
 // three real ccd001-direct-execute approvers and executed by base-dao; no
 // var-set, map-set or SetContractCode anywhere. Real sBTC holder transfers are
 // the only funding fixture. Unsigned simulated senders; nothing is broadcast.
@@ -29,10 +28,9 @@ import fs from 'node:fs';
 import { Cl, ClarityVersion, cvToString, deserializeCV, makeUnsignedContractDeploy, PostConditionMode } from '@stacks/transactions';
 import { SimulationBuilder, getSimulationResult, getSimulationTip, submitSimulationSteps, callContract, getNonce, setSender } from 'stxer';
 import { exactSources, liveJingHashes, routerDeploy, routerV6Note, VAULT_SHA, BOOK_SHA, lazerFeedTimes, SBTC_HOLDER } from './_jing-live-v6-5.mjs';
-import { fetchLazerUpdateAny } from './_vault-lazer.mjs';
+import { NODE, fetchLazerUpdateAny, pinnedSource } from './_env.mjs';
 import { createHash } from 'node:crypto';
 
-const NODE = process.env.STACKS_API_URL || 'http://77.42.3.101/stacks-api';
 const DEP = 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22';
 const DAO = 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH';
 const BASE = `${DAO}.base-dao`, DIRECT = `${DAO}.ccd001-direct-execute`;
@@ -128,8 +126,8 @@ async function governFresh(body, last) { const name = `sim-neg-v-${++nProp}`; aw
 
 async function main() {
   const { vault, book } = exactSources();
-  const proposalSrc = fs.readFileSync(`contracts/proposals/${PROPOSAL_NAME}.clar`, 'utf8');
-  report.sourceHashes = { [VAULT_NAME]: VAULT_SHA, [BOOK_NAME]: BOOK_SHA, [PROPOSAL_NAME]: createHash('sha256').update(proposalSrc).digest('hex'), ...(await liveJingHashes(NODE)) };
+  const proposalSrc = pinnedSource(`contracts/proposals/${PROPOSAL_NAME}.clar`);
+  report.sourceHashes = { [VAULT_NAME]: VAULT_SHA, [BOOK_NAME]: BOOK_SHA, [PROPOSAL_NAME]: createHash('sha256').update(proposalSrc).digest('hex'), ...(await liveJingHashes()) };
   check('proposal source unchanged (sha256 pinned)', report.sourceHashes[PROPOSAL_NAME], PROPOSAL_SHA);
   const tip = (await (await fetch(`${NODE}/extended/v1/block?limit=1`)).json()).results[0];
   // as stxer-ccip028-activation.mjs: a parent 600 blocks back leaves room for
@@ -143,11 +141,10 @@ async function main() {
     'sim-neg-v-dia-split': `(try! (contract-call? '${VAULT} router-swap-split-dia u1000000 u0 (list) u0 u1000000 u0 none))`,
     'sim-neg-v-band-1': `(try! (contract-call? '${VAULT} set-dia-band-bps u1))`,
   };
-  // router v6 is LIVE from block 9525511: used as-is when the fork has it, else deployed first from the jing repo bytes as DEP
-  const routerTx = routerDeploy(height);
+  // router v6-1 is LIVE: routerDeploy only checks that the fork is past its publish block
+  routerDeploy(height);
   report.fixtures.push(routerV6Note(height)); console.log(`router: ${routerV6Note(height)}`);
   let b = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(height).withSender(DEP);
-  if (routerTx) b = b.addContractDeploy(routerTx);
   b = b
     .addContractDeploy({ contract_name: BOOK_NAME, source_code: book, clarity_version: 6 })
     .addContractDeploy({ contract_name: VAULT_NAME, source_code: vault, clarity_version: 6 })
@@ -156,7 +153,7 @@ async function main() {
   sid = await b.run();
   report.simulationId = sid; report.url = `https://stxer.xyz/simulations/mainnet/${sid}`; report.forkHeight = height;
   console.log(report.url); save();
-  const names = [...(routerTx ? ['swap-router-sbtc-stx-jing-v6'] : []), BOOK_NAME, VAULT_NAME, PROPOSAL_NAME, ...Object.keys(statics)];
+  const names = [BOOK_NAME, VAULT_NAME, PROPOSAL_NAME, ...Object.keys(statics)];
   const steps = (await getSimulationResult(sid)).steps.filter((s) => s.Result?.Transaction);
   names.forEach((n, i) => check(`deploy ${n}`, decode(steps[i]), (v) => v === 'true' || ok(v)));
   report.initialTip = await getSimulationTip(sid);

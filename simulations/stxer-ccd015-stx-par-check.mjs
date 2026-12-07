@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import { Cl, cvToString, deserializeCV, serializeCV } from '@stacks/transactions';
 import { SimulationBuilder, getSimulationResult, getSimulationTip, submitSimulationSteps, callContract } from 'stxer';
 
-const NODE = process.env.STACKS_API_URL || 'http://77.42.3.101/stacks-api';
+import { NODE, PINS } from './_env.mjs';
 const DEP = 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22';
 const DAO = 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH';
 const BASE = `${DAO}.base-dao`, DIRECT = `${DAO}.ccd001-direct-execute`;
@@ -37,7 +37,7 @@ const APPROVERS = ['SP7DGES13508FHRWS1FB0J3SZA326FP6QRMB6JDE', 'SP3YYGCGX1B62CYA
 const CALLER = 'SP102V8P0F7JX67ARQ77WEA3D3CFB5XW39REDT0AM';
 const BOOK_NAME = 'ccd015-redemption-book-mia-stx', BOOK = `${DEP}.${BOOK_NAME}`;
 const BOOK_FILE = `contracts/extensions/${BOOK_NAME}.clar`;
-const BOOK_SHA = 'b3526d4ce89e615108c1b6781bf67b6f8354e3880adb404883a30fbdd36ec65f';
+const BOOK_SHA = PINS['contracts/extensions/ccd015-redemption-book-mia-stx.clar'];
 const PROP_NAME = 'sim-ccd015-update-par', PROP = `${DEP}.${PROP_NAME}`;
 const PROP_SRC = `(impl-trait '${DAO}.proposal-trait.proposal-trait)
 (define-public (execute (sender principal))
@@ -88,7 +88,7 @@ async function nodeSupply(id) {
 async function main() {
   const source = fs.readFileSync(BOOK_FILE, 'utf8');
   report.sourceHashes[BOOK_FILE] = createHash('sha256').update(source).digest('hex');
-  check('book source unchanged (sha256 pinned)', report.sourceHashes[BOOK_FILE], BOOK_SHA);
+  check('book source pinned (tests/source-hashes.json)', report.sourceHashes[BOOK_FILE], BOOK_SHA);
   const tip = (await json(`${NODE}/extended/v1/block?limit=1`)).results[0];
   const height = Number(process.env.SIM_BLOCK_HEIGHT || tip.height);
   report.forkHeight = height;

@@ -4,7 +4,7 @@
 // Celestial Mast: a free start-clock, or 1 sat into the treasury plus
 // fund-from-treasury, re-armed the patience window forever on leftovers).
 // 2026-11-18 port: the vault binds the LIVE markets-sbtc-stx-jing-v6-5 +
-// swap-router-sbtc-stx-jing-v6 (jing repo bytes, deployed first), so nothing of Jing is deployed any more;
+// swap-router-sbtc-stx-jing-v6-1, so nothing of Jing is deployed;
 // shared setup in simulations/_vault-live-v6-5.mjs. Nothing is placed on
 // the book; the sats stay home, the window is shortened by proposal and the
 // chain advanced, and every clock path is exercised on the leftovers.
@@ -21,8 +21,8 @@
 // the clock; close-batch with no clock u16032; the next funding opens fresh;
 // a plain transfer into the empty vault has no clock (reclaim u16031) and
 // joins the next funding, which opens; recall clears again; the DIA
-// escape-hatch proposal (contracts/proposals/ccip027-ccd016-dia-band-off.clar)
-// executed through the real base-dao execute by an enabled extension sets
+// escape-hatch proposal (BAND_OFF_SRC below: the ccip027-ccd016-dia-band-off
+// proposal from citycoins/protocol 628f949, not part of CCIP-028) executed through the real base-dao execute by an enabled extension sets
 // the band to 0, a stranger cannot, a restore proposal puts 1000 back; S8
 // the dust/elapsed cases (all consistent with the H2 restart rule: every
 // funding that opens here is on an empty vault, no clock, elapsed dust, or
@@ -51,6 +51,18 @@ const PROXY_SRC = `
 (use-trait proposal-trait '${DAO}.proposal-trait.proposal-trait)
 (define-public (run (p <proposal-trait>)) (contract-call? '${BASE_DAO} execute p tx-sender))
 `;
+// citycoins/protocol 628f949 contracts/proposals/ccip027-ccd016-dia-band-off.clar
+// (comments dropped); a DAO escape hatch that is not part of CCIP-028.
+const BAND_OFF_SRC = `
+(impl-trait '${DAO}.proposal-trait.proposal-trait)
+(define-public (execute (sender principal))
+  (begin
+    (try! (contract-call? .ccd016-swap-vault-mia-v2 set-dia-band-bps u0))
+    (print "CCD016: DIA band off, the vault prices on Lazer alone until a proposal turns it back on")
+    (ok true)
+  )
+)
+`;
 const RESTORE_SRC = `
 (impl-trait '${DAO}.proposal-trait.proposal-trait)
 (define-public (execute (sender principal))
@@ -65,11 +77,11 @@ async function main() {
   console.log("=== ccd016-swap-vault-mia-v2 CLOCK, vault on the live Jing v6-5 stack, mainnet fork, keyless ===");
   const vaultSrc = strip(`contracts/extensions/${VAULT}.clar`); assertVaultBindsLive(vaultSrc);
   const PROP = "ccip027-ccd016-dia-band-off", PROP_ID = `${DEPLOYER}.${PROP}`, RESTORE = "ccip-ccd016-dia-band-restore", RESTORE_ID = `${DEPLOYER}.${RESTORE}`;
-  const propSrc = strip(`./contracts/proposals/${PROP}.clar`);
+  const propSrc = BAND_OFF_SRC;
   if (!propSrc.includes(".ccd016-swap-vault-mia-v2 set-dia-band-bps u0")) throw new Error("proposal does not set the band to 0");
   const S = await liveSession({ deploys: [[BOOK, strip(`contracts/extensions/${BOOK}.clar`)], [VAULT, vaultSrc], [PROXY, PROXY_SRC], [PROP, propSrc], [RESTORE, RESTORE_SRC]], patches: [[BASE_DAO, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
   const { tx, ev, advance } = S;
-  const lz = await freshUpdate(Number(S.tip0.block_time));
+  const lz = S.started(await freshUpdate(Number(S.tip0.block_time)));
   const UPD = lz.cv;
   const ok = (v) => String(v).startsWith("(ok");
   const err = (v) => String(v).startsWith("(err");
@@ -146,28 +158,31 @@ async function main() {
   await tx("S7 the restore proposal through base-dao -> ok", DEPLOYER, PROXY_ID, "run", [P(RESTORE_ID)], "(ok true)");
   await ev("S7 dia band back to 1000", VAULT_ID, "(get dia-band-bps (get-config))", "u1000");
 
-  // ---- S8 bounty mv7dfb (Calm Forge): dust left after an elapsed window ----
-  // 3-8 sats (above DUST_SATS 2) kept the old elapsed batch alive, so new
-  // rewards joined it (opened false) and router-swap could sell them at once
-  // at the floor. Now funding after the window elapsed opens a fresh window.
+  // ---- S8 bounty mv7dfb (Calm Forge) and mwofjt42 #38: dust ----
+  // A leftover at or under ROUTER_SLACK_SATS (72, the dust line since a07d04c)
+  // cannot be sold by the router, so the vault counts as empty: new rewards
+  // open a fresh window (they rest at the mid first) instead of joining the
+  // old batch, whether its window is still open or has elapsed. Above the
+  // line an elapsed batch is sellable and a small funding joins it.
   await tx("S8 proxy set-window-blocks 3", DEPLOYER, PROXY_ID, "set-window", [uintCV(3)], "(ok true)");
   await tx("S8 proxy dia band 0 (router-swap prices on Lazer alone, no DIA push on the fork)", DEPLOYER, PROXY_ID, "set-band", [uintCV(0)], "(ok true)");
   await tx("S8 proxy drains the treasury (S6's recalled sats) so each funding pulls a known amount", DEPLOYER, PROXY_ID, "drain", [uintCV(FUND + 1301n)], "(ok true)");
   await ev("S8 treasury holds 0 sats", VAULT_ID, sbtcBal(REWARDS_TREASURY), "(ok u0)");
   await ev("S8 start: empty, no clock", VAULT_ID, "(get-clock)", (v) => field(v, "batch-start") === "none");
-  await tx("S8a 3 sats land in the treasury", SBTC_WHALE, SBTC, "transfer", [uintCV(3), standardPrincipalCV(SBTC_WHALE), P(REWARDS_TREASURY), noneCV()], "(ok true)");
-  await tx("S8a empty vault: fund-from-treasury opens as before (opened true)", STRANGER, VAULT_ID, "fund-from-treasury", [], (v) => ok(v) && v.includes("(amount u3)") && v.includes("(opened true)"));
+  await tx("S8a 40 sats land in the treasury", SBTC_WHALE, SBTC, "transfer", [uintCV(40), standardPrincipalCV(SBTC_WHALE), P(REWARDS_TREASURY), noneCV()], "(ok true)");
+  await tx("S8a empty vault: fund-from-treasury opens (opened true)", STRANGER, VAULT_ID, "fund-from-treasury", [], (v) => ok(v) && v.includes("(amount u40)") && v.includes("(opened true)"));
   const s8a = await ev("S8a batch-start = this burn height", VAULT_ID, "(var-get batch-start)", (v) => /^\(some u\d+\)$/.test(v));
   await ev("S8a batch-start is the current burn height", VAULT_ID, "(is-eq (var-get batch-start) (some burn-block-height))", "true");
-  await tx("S8b 5 sats land in the treasury", SBTC_WHALE, SBTC, "transfer", [uintCV(5), standardPrincipalCV(SBTC_WHALE), P(REWARDS_TREASURY), noneCV()], "(ok true)");
+  await status("S8a 40 sats home count as empty (<= 72)", (v) => field(v, "sbtc-balance") === "u40" && field(v, "empty") === "true");
+  await tx("S8b 20 sats land in the treasury", SBTC_WHALE, SBTC, "transfer", [uintCV(20), standardPrincipalCV(SBTC_WHALE), P(REWARDS_TREASURY), noneCV()], "(ok true)");
   await advance(1);
   await ev("S8b window still open one block later", VAULT_ID, "(window-open)", "true");
-  await tx("S8b window open: funding joins the batch (opened false)", STRANGER, VAULT_ID, "fund-from-treasury", [], (v) => ok(v) && v.includes("(amount u5)") && v.includes("(opened false)"));
-  const s8b = await ev("S8b batch-start unchanged", VAULT_ID, "(var-get batch-start)", () => true);
-  await ev("S8b batch-start is now behind the burn height", VAULT_ID, "(is-eq (var-get batch-start) (some burn-block-height))", "false");
-  await status("S8b 8 sats of dust home, not empty (DUST_SATS is 2)", (v) => field(v, "sbtc-balance") === "u8" && field(v, "empty") === "false");
+  await tx("S8b window open but the vault holds only dust: funding opens a fresh window (opened true)", STRANGER, VAULT_ID, "fund-from-treasury", [], (v) => ok(v) && v.includes("(amount u20)") && v.includes("(opened true)"));
+  const s8b = await ev("S8b batch-start moved", VAULT_ID, "(var-get batch-start)", () => true);
+  await ev("S8b batch-start is the current burn height", VAULT_ID, "(is-eq (var-get batch-start) (some burn-block-height))", "true");
+  await status("S8b 60 sats of dust home, still empty", (v) => field(v, "sbtc-balance") === "u60" && field(v, "empty") === "true");
   await advance(3);
-  await ev("S8c window elapsed on the 8-sat dust", VAULT_ID, "(window-elapsed)", "true");
+  await ev("S8c window elapsed on the 60-sat dust", VAULT_ID, "(window-elapsed)", "true");
   await tx("S8c new rewards: 1M sats land in the treasury", SBTC_WHALE, SBTC, "transfer", [uintCV(FUND), standardPrincipalCV(SBTC_WHALE), P(REWARDS_TREASURY), noneCV()], "(ok true)");
   await tx("S8c elapsed + dust: funding opens a fresh window (opened true)", STRANGER, VAULT_ID, "fund-from-treasury", [], (v) => ok(v) && v.includes(`(amount u${FUND})`) && v.includes("(opened true)"));
   const s8c = await ev("S8c batch-start moved", VAULT_ID, "(var-get batch-start)", () => true);
@@ -175,18 +190,18 @@ async function main() {
   await ev("S8c window open again", VAULT_ID, "(get-clock)", (v) => field(v, "window-open") === "true" && field(v, "window-elapsed") === "false");
   await tx("S8c router-swap on the new rewards -> u16031 (they rest at the mid first)", STRANGER, VAULT_ID, "router-swap", [UPD], "(err u16031)");
   await tx("S8c jing-reclaim -> u16031", STRANGER, VAULT_ID, "jing-reclaim", [noneCV()], "(err u16031)");
-  // S8d the re-arm guard still holds: an elapsed window with MORE than
-  // ROUTER_SLACK_SATS (8) left is sellable, so 1 sat of funding joins it
+  // S8d the re-arm guard still holds: an elapsed window with more than 72
+  // sats is sellable, and 1 sat (< MIN_RESTART_SATS) joins it
   await advance(3);
-  await ev("S8d window elapsed on 1,000,008 sats (sellable, not dust)", VAULT_ID, "(window-elapsed)", "true");
+  await ev(`S8d window elapsed on ${FUND + 60n} sats (sellable, not dust)`, VAULT_ID, "(window-elapsed)", "true");
   await tx("S8d 1 sat lands in the treasury", SBTC_WHALE, SBTC, "transfer", [uintCV(1), standardPrincipalCV(SBTC_WHALE), P(REWARDS_TREASURY), noneCV()], "(ok true)");
-  await tx("S8d elapsed + more than 8 sats: funding joins (opened false)", STRANGER, VAULT_ID, "fund-from-treasury", [], (v) => ok(v) && v.includes("(amount u1)") && v.includes("(opened false)"));
+  await tx("S8d elapsed + more than 72 sats: funding joins (opened false)", STRANGER, VAULT_ID, "fund-from-treasury", [], (v) => ok(v) && v.includes("(amount u1)") && v.includes("(opened false)"));
   const s8d = await ev("S8d batch-start unchanged", VAULT_ID, "(var-get batch-start)", () => true);
   await ev("S8d still elapsed: no re-arm", VAULT_ID, "(window-elapsed)", "true");
-  await tx("S8 proxy recall -> ok, clock clears", DEPLOYER, PROXY_ID, "recall", [], (v) => ok(v) && v.includes(`(amount u${FUND + 9n})`));
+  await tx("S8 proxy recall -> ok, clock clears", DEPLOYER, PROXY_ID, "recall", [], (v) => ok(v) && v.includes(`(amount u${FUND + 61n})`));
   await tx("S8 proxy dia band back to 1000", DEPLOYER, PROXY_ID, "set-band", [uintCV(1000)], "(ok true)");
 
-  check("S8b funding while open kept batch-start", `${s8a.raw} -> ${s8b.raw}`, () => s8a.raw === s8b.raw);
+  check("S8b funding on dust while open moved batch-start forward", `${s8a.raw} -> ${s8b.raw}`, () => bare(s8b.raw) > bare(s8a.raw));
   check("S8c funding after elapse moved batch-start forward", `${s8b.raw} -> ${s8c.raw}`, () => bare(s8c.raw) > bare(s8b.raw));
   check("S8d 1-sat funding after elapse kept batch-start", `${s8c.raw} -> ${s8d.raw}`, () => s8c.raw === s8d.raw);
   check(`S4 the treasury received exactly ${FUND + 101n} sats`, bare(trAfter.raw) - bare(trBefore.raw), (d) => d === FUND + 101n);

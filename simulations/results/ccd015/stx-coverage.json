@@ -4,39 +4,39 @@
   "phases": [
     {
       "phase": "phase 1: lifecycle",
-      "simulationId": "c867b81a1ce2fdd0efbb8a47fb232e74",
-      "url": "https://stxer.xyz/simulations/mainnet/c867b81a1ce2fdd0efbb8a47fb232e74",
-      "forkHeight": 9422155,
+      "simulationId": "52117a876868c874d197aa312388bbf0",
+      "url": "https://stxer.xyz/simulations/mainnet/52117a876868c874d197aa312388bbf0",
+      "forkHeight": 9669964,
       "forkTip": {
         "synthetic": false,
-        "stacks_height": 9422155,
-        "burn_height": 974734,
-        "coinbase_height": 261585,
-        "block_time": 1793923383,
-        "burn_block_time": 1793923383,
-        "index_block_hash": "c6a74126df86e39c1e17936729322b92c3936a48e475ddad6dc859f678b34eea",
-        "consensus_hash": "749e0fd8ca86f5a645f5676c3a1b741040f6244d",
-        "burn_header_hash": "0000000000000000000138e1be3307475d9dd1c384d4e6f02610e55a0882778b",
-        "sortition_id": "6ed5f360e35ae0b9871648a9d00d752a4502c4c75c1e715e1f0c781f11699345",
+        "stacks_height": 9669964,
+        "burn_height": 979208,
+        "coinbase_height": 264693,
+        "block_time": 1796683391,
+        "burn_block_time": 1796683391,
+        "index_block_hash": "cbfab109fc8fea009fb2f2a85ebc12a8c6644311e29c29f58b2f8849b1513de4",
+        "consensus_hash": "f1fde0a65971752a0f2ccfd74f2bccf98b803fb4",
+        "burn_header_hash": "000000000000000000008bea37d3c1a65307105060debc373705b62a895c8e52",
+        "sortition_id": "726b2278beb58812a37d0ddd56dddbf91f325eff6558db706074237021a9dc00",
         "epoch": "4.0"
       }
     },
     {
       "phase": "phase 2: full book + eviction",
-      "simulationId": "010ec971fcc5a1b148aba2bfbc3f9d8f",
-      "url": "https://stxer.xyz/simulations/mainnet/010ec971fcc5a1b148aba2bfbc3f9d8f",
-      "forkHeight": 9422157,
+      "simulationId": "80f9082cc90cadf4e8005fd1861fc926",
+      "url": "https://stxer.xyz/simulations/mainnet/80f9082cc90cadf4e8005fd1861fc926",
+      "forkHeight": 9669969,
       "forkTip": {
         "synthetic": false,
-        "stacks_height": 9422157,
-        "burn_height": 974734,
-        "coinbase_height": 261585,
-        "block_time": 1793923383,
-        "burn_block_time": 1793923383,
-        "index_block_hash": "a8f8ba68a0a444d935b38b0ff36181457e2837da28c2cf8bfafae2e6811b8f36",
-        "consensus_hash": "749e0fd8ca86f5a645f5676c3a1b741040f6244d",
-        "burn_header_hash": "0000000000000000000138e1be3307475d9dd1c384d4e6f02610e55a0882778b",
-        "sortition_id": "6ed5f360e35ae0b9871648a9d00d752a4502c4c75c1e715e1f0c781f11699345",
+        "stacks_height": 9669969,
+        "burn_height": 979208,
+        "coinbase_height": 264693,
+        "block_time": 1796683391,
+        "burn_block_time": 1796683391,
+        "index_block_hash": "dd1e8acebbac54ec6d4da57167b7f8cbf3c7136b0f311a82cc8b45ce89e208a1",
+        "consensus_hash": "f1fde0a65971752a0f2ccfd74f2bccf98b803fb4",
+        "burn_header_hash": "000000000000000000008bea37d3c1a65307105060debc373705b62a895c8e52",
+        "sortition_id": "726b2278beb58812a37d0ddd56dddbf91f325eff6558db706074237021a9dc00",
         "epoch": "4.0"
       }
     }
@@ -44,9 +44,9 @@
   "checks": [
     {
       "phase": "phase 1: lifecycle",
-      "label": "book source unchanged (sha256 pinned)",
-      "actual": "b3526d4ce89e615108c1b6781bf67b6f8354e3880adb404883a30fbdd36ec65f",
-      "expected": "b3526d4ce89e615108c1b6781bf67b6f8354e3880adb404883a30fbdd36ec65f",
+      "label": "book source pinned (tests/source-hashes.json)",
+      "actual": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a",
+      "expected": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a",
       "pass": true
     },
     {
@@ -55,7 +55,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -63,7 +63,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -71,7 +71,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -79,7 +79,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -87,7 +87,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -95,7 +95,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -103,7 +103,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -111,7 +111,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -119,7 +119,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -127,7 +127,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -135,7 +135,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -143,7 +143,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -151,7 +151,7 @@
       "actual": "(err u15000)",
       "expected": "(err u15000)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -159,7 +159,7 @@
       "actual": "(err u15000)",
       "expected": "(err u15000)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -167,7 +167,7 @@
       "actual": "(err u15000)",
       "expected": "(err u15000)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -175,7 +175,7 @@
       "actual": "(err u15000)",
       "expected": "(err u15000)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -183,7 +183,7 @@
       "actual": "(err u15000)",
       "expected": "(err u15000)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -191,7 +191,7 @@
       "actual": "(tuple (budget-ustx u0) (calculated-par (some u204249)) (min-deposit u100000000000) (offer-count u0) (par-scaled u0) (paused false) (total-burned-mia u0) (total-spent-ustx u0))",
       "expected": "(v) => v.includes('(par-scaled u0)') && v.includes('(paused false)') && v.includes(`(min-deposit u${M(100000)})`) && v.includes('(offer-count u0)')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -199,15 +199,15 @@
       "actual": "(err u15011)",
       "expected": "(err u15011)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
       "label": "refused offer moved no MIA",
-      "actual": "1640371986453194",
-      "expected": "1640371986453194",
+      "actual": "1639658760105065",
+      "expected": "1639658760105065",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -215,7 +215,7 @@
       "actual": "(err u15010)",
       "expected": "(err u15010)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -223,7 +223,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -231,7 +231,7 @@
       "actual": "(err u15011)",
       "expected": "(err u15011)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -239,7 +239,7 @@
       "actual": "(ok u1)",
       "expected": "(ok u1)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -247,7 +247,7 @@
       "actual": "(ok u2)",
       "expected": "(ok u2)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -255,7 +255,7 @@
       "actual": "(err u15001)",
       "expected": "(err u15001)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -263,7 +263,7 @@
       "actual": "(tuple (budget-ustx u1000000) (calculated-par (some u204249)) (min-deposit u100000000000) (offer-count u0) (par-scaled u0) (paused false) (total-burned-mia u0) (total-spent-ustx u0))",
       "expected": "(v) => v.includes(`(min-deposit u${M(100000)})`)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -271,7 +271,7 @@
       "actual": "none",
       "expected": "none",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -279,7 +279,7 @@
       "actual": "(ok u1)",
       "expected": "(ok u1)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -287,7 +287,7 @@
       "actual": "(ok u2)",
       "expected": "(ok u2)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -295,7 +295,7 @@
       "actual": "(ok u3)",
       "expected": "(ok u3)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -303,7 +303,7 @@
       "actual": "u204249",
       "expected": "u204249",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -311,7 +311,7 @@
       "actual": "(err u15005)",
       "expected": "(err u15005)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -319,7 +319,7 @@
       "actual": "(err u15001)",
       "expected": "(err u15001)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -327,7 +327,7 @@
       "actual": "(err u15001)",
       "expected": "(err u15001)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -335,7 +335,7 @@
       "actual": "(err u15001)",
       "expected": "(err u15001)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -343,15 +343,15 @@
       "actual": "(err u15008)",
       "expected": "(err u15008)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
       "label": "validation failures moved no MIA",
-      "actual": "1640371986453194",
-      "expected": "1640371986453194",
+      "actual": "1639658760105065",
+      "expected": "1639658760105065",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -359,7 +359,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -367,7 +367,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -375,7 +375,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -383,7 +383,7 @@
       "actual": "(err u15004)",
       "expected": "(err u15004)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -391,7 +391,7 @@
       "actual": "SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "expected": "SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -399,7 +399,7 @@
       "actual": "[[\"5000000000000\",\"6127470000\"],[\"3000000000000\",\"4901976000\"],[\"1000000000000\",\"2042490000\"]]",
       "expected": "[[\"5000000000000\",\"6127470000\"],[\"3000000000000\",\"4901976000\"],[\"1000000000000\",\"2042490000\"]]",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -407,7 +407,7 @@
       "actual": "9000000000000",
       "expected": "9000000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -415,7 +415,7 @@
       "actual": "5000000000000",
       "expected": "5000000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -423,7 +423,7 @@
       "actual": "3000000000000",
       "expected": "3000000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -431,7 +431,7 @@
       "actual": "1000000000000",
       "expected": "1000000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -439,7 +439,7 @@
       "actual": "(some (tuple (amount u3000000000000) (owner SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B) (ustx u4901976000)))",
       "expected": "(v) => v.includes(`(amount u${amtB})`) && v.includes(`(ustx u${askB})`)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -447,7 +447,7 @@
       "actual": "(tuple (amount u9000000000000) (ustx u13071936000))",
       "expected": "(tuple (amount u9000000000000) (ustx u13071936000))",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -455,7 +455,7 @@
       "actual": "(err u15002)",
       "expected": "(err u15002)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -463,7 +463,7 @@
       "actual": "(err u15001)",
       "expected": "(err u15001)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -471,7 +471,7 @@
       "actual": "(err u15008)",
       "expected": "(err u15008)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -479,7 +479,7 @@
       "actual": "(err u15001)",
       "expected": "(err u15001)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -487,7 +487,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -495,7 +495,7 @@
       "actual": "SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "expected": "SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -503,7 +503,7 @@
       "actual": "4000000000000/4084980000",
       "expected": "4000000000000/4084980000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -511,7 +511,7 @@
       "actual": "4000000000000",
       "expected": "4000000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -519,7 +519,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -527,7 +527,7 @@
       "actual": "SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "expected": "SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -535,7 +535,7 @@
       "actual": "10000000000000",
       "expected": "10000000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -543,7 +543,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -551,7 +551,7 @@
       "actual": "SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP3TF26QFS3YMYHC9N3ZZTZQKCM4AFYMVW1WMFRTT,SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "expected": "SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP3TF26QFS3YMYHC9N3ZZTZQKCM4AFYMVW1WMFRTT,SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -559,7 +559,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -567,7 +567,7 @@
       "actual": "100000668694432",
       "expected": "100000668694432",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -575,7 +575,7 @@
       "actual": "(err u15002)",
       "expected": "(err u15002)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -583,7 +583,7 @@
       "actual": "SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "expected": "SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -591,7 +591,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -599,7 +599,7 @@
       "actual": "(ok u1)",
       "expected": "(ok u1)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -607,7 +607,7 @@
       "actual": "(ok u2)",
       "expected": "(ok u2)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -615,7 +615,7 @@
       "actual": "(ok u3)",
       "expected": "(ok u3)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -623,7 +623,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -631,7 +631,7 @@
       "actual": "(err u15007)",
       "expected": "(err u15007)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -639,7 +639,7 @@
       "actual": "(err u15007)",
       "expected": "(err u15007)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -647,7 +647,7 @@
       "actual": "(err u15007)",
       "expected": "(err u15007)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -655,7 +655,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -663,7 +663,7 @@
       "actual": "100000668694432",
       "expected": "100000668694432",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -671,7 +671,7 @@
       "actual": "(ok u1)",
       "expected": "(ok u1)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -679,7 +679,7 @@
       "actual": "(ok u2)",
       "expected": "(ok u2)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -687,7 +687,7 @@
       "actual": "(ok u3)",
       "expected": "(ok u3)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -695,7 +695,7 @@
       "actual": "false",
       "expected": "false",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -703,7 +703,7 @@
       "actual": "(ok u1)",
       "expected": "(ok u1)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -711,7 +711,7 @@
       "actual": "(ok u2)",
       "expected": "(ok u2)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -719,7 +719,7 @@
       "actual": "(ok u3)",
       "expected": "(ok u3)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -727,7 +727,7 @@
       "actual": "u200000000000",
       "expected": "u200000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -735,7 +735,7 @@
       "actual": "(err u15005)",
       "expected": "(err u15005)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -743,7 +743,7 @@
       "actual": "(ok u1)",
       "expected": "(ok u1)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -751,7 +751,7 @@
       "actual": "(ok u2)",
       "expected": "(ok u2)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -759,7 +759,7 @@
       "actual": "(ok u3)",
       "expected": "(ok u3)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -767,7 +767,7 @@
       "actual": "u100000000000",
       "expected": "u100000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -775,7 +775,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -783,7 +783,7 @@
       "actual": "9395454000",
       "expected": "9395454000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -791,7 +791,7 @@
       "actual": "(ok (tuple (acquired u7000000000000) (spent u9395454000)))",
       "expected": "(ok (tuple (acquired u7000000000000) (spent u9395454000)))",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -799,7 +799,7 @@
       "actual": "6127470000",
       "expected": "6127470000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -807,7 +807,7 @@
       "actual": "3267984000",
       "expected": "3267984000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -815,7 +815,7 @@
       "actual": "0",
       "expected": "0",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -823,7 +823,7 @@
       "actual": "0",
       "expected": "0",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -831,7 +831,7 @@
       "actual": "7000000000000",
       "expected": "7000000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -839,7 +839,7 @@
       "actual": "7000000000000",
       "expected": "7000000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -847,7 +847,7 @@
       "actual": "SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "expected": "SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B,SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -855,7 +855,7 @@
       "actual": "2000000000000/3267984000",
       "expected": "2000000000000/3267984000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -863,7 +863,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -871,7 +871,7 @@
       "actual": "1000000000000/2042490000",
       "expected": "1000000000000/2042490000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -879,7 +879,7 @@
       "actual": "(tuple (budget-ustx u0) (calculated-par (some u204535)) (min-deposit u100000000000) (offer-count u2) (par-scaled u204249) (paused false) (total-burned-mia u7000000000000) (total-spent-ustx u9395454000))",
       "expected": "(v) => v.includes(`(total-burned-mia u${acq1})`) && v.includes(`(total-spent-ustx u${budget1})`) && v.includes('(offer-count u2)')",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -887,7 +887,7 @@
       "actual": "(tuple (calc (some u204535)) (par u204249))",
       "expected": "(tuple (calc (some u204535)) (par u204249))",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -895,7 +895,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -903,7 +903,7 @@
       "actual": "(err u15010)",
       "expected": "(err u15010)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -911,7 +911,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -919,7 +919,7 @@
       "actual": "(ok (tuple (acquired u61199810035) (spent u100000000)))",
       "expected": "(ok (tuple (acquired u61199810035) (spent u100000000)))",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -927,7 +927,7 @@
       "actual": "100000000",
       "expected": "100000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -935,7 +935,7 @@
       "actual": "61199810035",
       "expected": "61199810035",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -943,7 +943,7 @@
       "actual": "SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B/1938800189965/3167984000",
       "expected": "SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B/1938800189965/3167984000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -951,7 +951,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -959,7 +959,7 @@
       "actual": "1938800189965",
       "expected": "1938800189965",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -967,7 +967,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -975,7 +975,7 @@
       "actual": "(ok u1)",
       "expected": "(ok u1)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -983,7 +983,7 @@
       "actual": "(ok u2)",
       "expected": "(ok u2)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -991,7 +991,7 @@
       "actual": "(ok u3)",
       "expected": "(ok u3)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -999,7 +999,7 @@
       "actual": "u224509",
       "expected": "u224509",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1007,7 +1007,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1015,7 +1015,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1023,7 +1023,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1031,7 +1031,7 @@
       "actual": "(ok u1)",
       "expected": "(ok u1)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1039,7 +1039,7 @@
       "actual": "(ok u2)",
       "expected": "(ok u2)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1047,7 +1047,7 @@
       "actual": "(ok u3)",
       "expected": "(ok u3)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1055,7 +1055,7 @@
       "actual": "1000000000000",
       "expected": "1000000000000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1063,7 +1063,7 @@
       "actual": "204537",
       "expected": "204537",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1071,7 +1071,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1079,7 +1079,7 @@
       "actual": "false",
       "expected": "false",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1087,7 +1087,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1095,7 +1095,7 @@
       "actual": "(err u15008)",
       "expected": "(err u15008)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1103,7 +1103,7 @@
       "actual": "SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND,SP1FJ0MY8M18KZF43E85WJN48SDXYS1EC4BCQW02S",
       "expected": "SP1MGH8BH1KRY49Z7EE5TY0JVKT6C3NT9RTVM8FND,SP1FJ0MY8M18KZF43E85WJN48SDXYS1EC4BCQW02S",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1111,7 +1111,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1119,7 +1119,7 @@
       "actual": "(ok (tuple (acquired u1000000000000) (spent u2042490000)))",
       "expected": "(ok (tuple (acquired u1000000000000) (spent u2042490000)))",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1127,7 +1127,7 @@
       "actual": "2042490000",
       "expected": "2042490000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1135,7 +1135,7 @@
       "actual": "0",
       "expected": "0",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1143,7 +1143,7 @@
       "actual": "2245090000",
       "expected": "2245090000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1151,7 +1151,7 @@
       "actual": "1/SP1FJ0MY8M18KZF43E85WJN48SDXYS1EC4BCQW02S/1000000000000/2245090000",
       "expected": "1/SP1FJ0MY8M18KZF43E85WJN48SDXYS1EC4BCQW02S/1000000000000/2245090000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1159,7 +1159,7 @@
       "actual": "(err u15006)",
       "expected": "(err u15006)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1167,7 +1167,7 @@
       "actual": "2245090000",
       "expected": "2245090000",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1175,7 +1175,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1183,7 +1183,7 @@
       "actual": "475060222452067",
       "expected": "475060222452067",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1191,7 +1191,7 @@
       "actual": "u0",
       "expected": "u0",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1199,7 +1199,7 @@
       "actual": "0",
       "expected": "0",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 1: lifecycle",
@@ -1207,15 +1207,15 @@
       "actual": "(tuple (budget-ustx u2245090000) (calculated-par (some u204578)) (min-deposit u100000000000) (offer-count u0) (par-scaled u204537) (paused false) (total-burned-mia u8061199810035) (total-spent-ustx u11537944000))",
       "expected": "(v) => v.includes(`(total-burned-mia u${burned})`) && v.includes(`(total-spent-ustx u${budget1 + fund2 + askC})`)",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 2: full book + eviction",
-      "label": "book source unchanged (sha256 pinned)",
-      "actual": "b3526d4ce89e615108c1b6781bf67b6f8354e3880adb404883a30fbdd36ec65f",
-      "expected": "b3526d4ce89e615108c1b6781bf67b6f8354e3880adb404883a30fbdd36ec65f",
+      "label": "book source pinned (tests/source-hashes.json)",
+      "actual": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a",
+      "expected": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a",
       "pass": true,
-      "sid": "c867b81a1ce2fdd0efbb8a47fb232e74"
+      "sid": "52117a876868c874d197aa312388bbf0"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1223,7 +1223,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1231,7 +1231,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1239,7 +1239,7 @@
       "actual": "(ok true)",
       "expected": "(v) => v === 'true' || v.startsWith('(ok')",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1247,7 +1247,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1255,7 +1255,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1263,7 +1263,7 @@
       "actual": "(ok u1)",
       "expected": "(ok u1)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1271,7 +1271,7 @@
       "actual": "(ok u2)",
       "expected": "(ok u2)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1279,7 +1279,7 @@
       "actual": "(ok u3)",
       "expected": "(ok u3)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1287,7 +1287,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1295,7 +1295,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1303,7 +1303,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1311,7 +1311,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1319,7 +1319,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1327,7 +1327,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1335,7 +1335,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1343,7 +1343,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1351,7 +1351,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1359,7 +1359,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1367,7 +1367,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1375,7 +1375,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1383,7 +1383,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1391,7 +1391,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1399,7 +1399,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1407,7 +1407,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1415,7 +1415,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1423,7 +1423,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1431,7 +1431,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1439,7 +1439,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1447,7 +1447,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1455,7 +1455,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1463,7 +1463,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1471,7 +1471,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1479,7 +1479,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1487,7 +1487,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1495,7 +1495,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1503,7 +1503,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1511,7 +1511,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1519,7 +1519,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1527,7 +1527,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1535,7 +1535,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1543,7 +1543,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1551,7 +1551,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1559,7 +1559,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1567,7 +1567,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1575,7 +1575,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1583,7 +1583,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1591,7 +1591,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1599,7 +1599,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1607,7 +1607,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1615,7 +1615,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1623,7 +1623,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1631,7 +1631,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1639,7 +1639,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1647,7 +1647,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1655,7 +1655,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1663,7 +1663,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1671,7 +1671,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1679,7 +1679,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1687,7 +1687,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1695,7 +1695,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1703,7 +1703,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1711,7 +1711,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1719,7 +1719,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1727,7 +1727,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1735,7 +1735,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1743,7 +1743,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1751,7 +1751,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1759,7 +1759,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1767,7 +1767,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1775,7 +1775,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1783,7 +1783,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1791,7 +1791,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1799,7 +1799,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1807,7 +1807,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1815,7 +1815,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1823,7 +1823,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1831,7 +1831,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1839,7 +1839,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1847,7 +1847,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1855,7 +1855,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1863,7 +1863,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1871,7 +1871,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1879,7 +1879,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1887,7 +1887,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1895,7 +1895,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1903,7 +1903,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1911,7 +1911,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1919,7 +1919,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1927,7 +1927,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1935,7 +1935,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1943,7 +1943,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1951,7 +1951,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1959,7 +1959,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1967,7 +1967,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1975,7 +1975,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1983,7 +1983,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1991,7 +1991,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -1999,7 +1999,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2007,7 +2007,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2015,7 +2015,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2023,7 +2023,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2031,7 +2031,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2039,7 +2039,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2047,7 +2047,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2055,7 +2055,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2063,7 +2063,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2071,7 +2071,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2079,7 +2079,7 @@
       "actual": "SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP1WV0048ERKB55592H81MK6J4TTRP8TSGC4JX54N,SP3NW1VGB5AWYG9VTC062A53NW8N34GD1R7QANGAJ,SP10QTJZ91MTKCCK7Q3SAZBY9AC8H3H0TWK14V0MZ,SP248VEYQK67SZ06MZ0NMZ776TP42YC8AXJWQ8A78,SP2EPJN3MMC1TRVBMT5WPTDTJY1W9B4CBTATM0PKJ,SP3ABWB2XD387WY21EEQENBKMBRVEETXJ7842MT1V,SP2HWDCFE994XKWNF7CW055T78KXTJ90P98RNPFQW,SPEFXWTQ3APNQWB1EKMX7698NMD5E5KPJFYXX3TA,SP1KGSAKSWMEQHV8CB0XRKZSSV729PWCSWWVH440W,SP7D7YSGEW0TD8WYV2P4FY70ZGC5HMCTA2S6NWPB,SP3DKY06M57S72MW3SHCM4P7C27BDWMK6JX2ER0HV,SP1QFEGZTJDPQSWMVJZS7AJRNPQBZQ7MM3YN52YDE,SP172QT4PW3T8VAKFMVVVCH3N1ZD963ZZVE65MYX9,SP27V7NR6V9SEE4P8TEFFNDX114YH5YZBDERSQRV1,SP2TBV6TM79GNZTDQ7KPK9AD3GNSAW653JMY4K8GS,SP187XDF2QV131MS7X5HJRFJYJ42JG95654GW75AM,SP3Y74M5227FDVHREWPH773F5Y1W1ED8WXY3RAVG4,SP3KKQ6K9RRT591B3YK3JYXN4W8898RFZBD6FQ7MJ,SP3RN1G9W0TGMNCSZ8VFZ0DTQS6D6DAP41WWXSC0T,SP318FD02C75NB8NHRB6YZ39XKCC3H2TE7A1FXSMQ,SP23VBN6HZCREZ304AQ3DVVK3J18V6NW2RCCM8R8Q,SP1QM67ETXQ467YW656VXBVKSYRSXZA7C5WGGCXWT,SP17Y60MSRRXA9YRVJ4JW3XTAWDMAR9HR7508SZ6R,SP19JKZNRDKQRTK4BVDS5H28HW26VS6XVH6FX8ZR4,SPX5EERG45KC6CSKK8J78SV0P52C7RQWQ6HWW7W6,SP3FS72WFN2WF6NE3WWMPY643TYF6GGM5KERSRTVY,SPX9S42Q9KRBQKGQR0AB0SZ670EBWXR1AP2MXCG6,SP23HRXRD36BFM6J0AMM1WXACD8C4MBXJVJ77ECW4,SP3RBSVXSBYA55NKP77YRSDVAWN2SCDTVF4398F3E,SP3DV53HS65H438QBBMTS3DSEWYPFBQS8NMM8FZ2F,SP3VBVY5Q2KRM577520HZF10E8C7JKGZEP0XV3F7B,SP1J0CSKBKMGZGFWCVBPAW01S2MT2HA30SW7GZY70,SP3PEHM4W1QMGS62NSD7YWBQ62BWR67C24Z8M711D,SP19H4R5A58CSW8MCADYZMGP85FN2RZ0Z9Q7AQ9Y1,SP2ZQTJQ8SWW1VHQ6ZK3SAPC6H9B1AFAKEQ0NJ91B,SPGCNMS8A93RDQZN9NV19WBMQTHS90SCEQXD7B5M,SP3Y3TBT0YS6JSDF2KX9P64KCSAEY7VZ6VBDFV59K,SP2X19JAXS26NHSMV31VZDVWCF5AP3ZP4K3FSQCGD,SP1Z2HYJC3Z7N6GK5JF8BH2GWWHFZDNH5TEQMJNF4,SP16YKHJ67DNPF561WBWAP80MMKRKBVE7N4RG0TK7,SP1CPKW0FAQMEDSJNA12SP6CM1XNM7CRA8X3VRT4R,SPF3X8M7RQN28EADN83JSA0QGP8G7JQWE7534PRC,SP3NW06HK6EEW5XC5ZC283AEZZ86G5KHT4QG3TA2A,SP31F48AF6WRWK3FSNFTJBYQ633GVE06WDXE806D6,SP3FC4X5M655R9153TRB6DNZ3YRKZR93VYG7JDKB3,SPT7KNRQ169GJ4RSEVDHVRCDDKRMGAMH6NP83Z2M,SP1C3VJBJQ3PJPBWBJ9BPPKM993PZ98JD8TZDJ8YH,SP3FG3TNCFN7KWA6F7E4JJP87CV9NB7KTD4S1E79A,SP21J0R8ZY0S24F0Z9ERZQF92J7YJPFT3V4GEGCGG",
       "expected": "SP3HXJJMJQ06GNAZ8XWDN1QM48JEDC6PP6W3YZPZJ,SP1WV0048ERKB55592H81MK6J4TTRP8TSGC4JX54N,SP3NW1VGB5AWYG9VTC062A53NW8N34GD1R7QANGAJ,SP10QTJZ91MTKCCK7Q3SAZBY9AC8H3H0TWK14V0MZ,SP248VEYQK67SZ06MZ0NMZ776TP42YC8AXJWQ8A78,SP2EPJN3MMC1TRVBMT5WPTDTJY1W9B4CBTATM0PKJ,SP3ABWB2XD387WY21EEQENBKMBRVEETXJ7842MT1V,SP2HWDCFE994XKWNF7CW055T78KXTJ90P98RNPFQW,SPEFXWTQ3APNQWB1EKMX7698NMD5E5KPJFYXX3TA,SP1KGSAKSWMEQHV8CB0XRKZSSV729PWCSWWVH440W,SP7D7YSGEW0TD8WYV2P4FY70ZGC5HMCTA2S6NWPB,SP3DKY06M57S72MW3SHCM4P7C27BDWMK6JX2ER0HV,SP1QFEGZTJDPQSWMVJZS7AJRNPQBZQ7MM3YN52YDE,SP172QT4PW3T8VAKFMVVVCH3N1ZD963ZZVE65MYX9,SP27V7NR6V9SEE4P8TEFFNDX114YH5YZBDERSQRV1,SP2TBV6TM79GNZTDQ7KPK9AD3GNSAW653JMY4K8GS,SP187XDF2QV131MS7X5HJRFJYJ42JG95654GW75AM,SP3Y74M5227FDVHREWPH773F5Y1W1ED8WXY3RAVG4,SP3KKQ6K9RRT591B3YK3JYXN4W8898RFZBD6FQ7MJ,SP3RN1G9W0TGMNCSZ8VFZ0DTQS6D6DAP41WWXSC0T,SP318FD02C75NB8NHRB6YZ39XKCC3H2TE7A1FXSMQ,SP23VBN6HZCREZ304AQ3DVVK3J18V6NW2RCCM8R8Q,SP1QM67ETXQ467YW656VXBVKSYRSXZA7C5WGGCXWT,SP17Y60MSRRXA9YRVJ4JW3XTAWDMAR9HR7508SZ6R,SP19JKZNRDKQRTK4BVDS5H28HW26VS6XVH6FX8ZR4,SPX5EERG45KC6CSKK8J78SV0P52C7RQWQ6HWW7W6,SP3FS72WFN2WF6NE3WWMPY643TYF6GGM5KERSRTVY,SPX9S42Q9KRBQKGQR0AB0SZ670EBWXR1AP2MXCG6,SP23HRXRD36BFM6J0AMM1WXACD8C4MBXJVJ77ECW4,SP3RBSVXSBYA55NKP77YRSDVAWN2SCDTVF4398F3E,SP3DV53HS65H438QBBMTS3DSEWYPFBQS8NMM8FZ2F,SP3VBVY5Q2KRM577520HZF10E8C7JKGZEP0XV3F7B,SP1J0CSKBKMGZGFWCVBPAW01S2MT2HA30SW7GZY70,SP3PEHM4W1QMGS62NSD7YWBQ62BWR67C24Z8M711D,SP19H4R5A58CSW8MCADYZMGP85FN2RZ0Z9Q7AQ9Y1,SP2ZQTJQ8SWW1VHQ6ZK3SAPC6H9B1AFAKEQ0NJ91B,SPGCNMS8A93RDQZN9NV19WBMQTHS90SCEQXD7B5M,SP3Y3TBT0YS6JSDF2KX9P64KCSAEY7VZ6VBDFV59K,SP2X19JAXS26NHSMV31VZDVWCF5AP3ZP4K3FSQCGD,SP1Z2HYJC3Z7N6GK5JF8BH2GWWHFZDNH5TEQMJNF4,SP16YKHJ67DNPF561WBWAP80MMKRKBVE7N4RG0TK7,SP1CPKW0FAQMEDSJNA12SP6CM1XNM7CRA8X3VRT4R,SPF3X8M7RQN28EADN83JSA0QGP8G7JQWE7534PRC,SP3NW06HK6EEW5XC5ZC283AEZZ86G5KHT4QG3TA2A,SP31F48AF6WRWK3FSNFTJBYQ633GVE06WDXE806D6,SP3FC4X5M655R9153TRB6DNZ3YRKZR93VYG7JDKB3,SPT7KNRQ169GJ4RSEVDHVRCDDKRMGAMH6NP83Z2M,SP1C3VJBJQ3PJPBWBJ9BPPKM993PZ98JD8TZDJ8YH,SP3FG3TNCFN7KWA6F7E4JJP87CV9NB7KTD4S1E79A,SP21J0R8ZY0S24F0Z9ERZQF92J7YJPFT3V4GEGCGG",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2087,7 +2087,7 @@
       "actual": "5000000000000",
       "expected": "5000000000000",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2095,7 +2095,7 @@
       "actual": "(err u15003)",
       "expected": "(err u15003)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2103,7 +2103,7 @@
       "actual": "(err u15003)",
       "expected": "(err u15003)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2111,7 +2111,7 @@
       "actual": "739226258000000",
       "expected": "739226258000000",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2119,7 +2119,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2127,7 +2127,7 @@
       "actual": "100000000000",
       "expected": "100000000000",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2135,7 +2135,7 @@
       "actual": "50/false/SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B",
       "expected": "50/false/SP22WH53NS94VR6N145ZX77BK4S0EWFBE41VW3Z6B",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2143,7 +2143,7 @@
       "actual": "5000000000000",
       "expected": "5000000000000",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2151,7 +2151,7 @@
       "actual": "(ok true)",
       "expected": "(ok true)",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2159,7 +2159,7 @@
       "actual": "(ok (tuple (acquired u1033333333333) (spent u942949550)))",
       "expected": "(ok (tuple (acquired u1033333333333) (spent u942949550)))",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2167,7 +2167,7 @@
       "actual": "true",
       "expected": "true",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2175,7 +2175,7 @@
       "actual": "34041500",
       "expected": "34041500",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2183,7 +2183,7 @@
       "actual": "0",
       "expected": "0",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2191,7 +2191,7 @@
       "actual": "1033333333333",
       "expected": "1033333333333",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     },
     {
       "phase": "phase 2: full book + eviction",
@@ -2199,7 +2199,7 @@
       "actual": "40/SP7D7YSGEW0TD8WYV2P4FY70ZGC5HMCTA2S6NWPB/66666666667/68083000",
       "expected": "40/SP7D7YSGEW0TD8WYV2P4FY70ZGC5HMCTA2S6NWPB/66666666667/68083000",
       "pass": true,
-      "sid": "010ec971fcc5a1b148aba2bfbc3f9d8f"
+      "sid": "80f9082cc90cadf4e8005fd1861fc926"
     }
   ],
   "dropped": [
@@ -2217,7 +2217,7 @@
     "DAO calls: test proposals signalled by three real ccd001-direct-execute approvers, executed by base-dao."
   ],
   "sourceHashes": {
-    "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "b3526d4ce89e615108c1b6781bf67b6f8354e3880adb404883a30fbdd36ec65f"
+    "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a"
   },
   "par1": "204249",
   "passed": 270,

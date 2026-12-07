@@ -1,12 +1,11 @@
 // Mainnet-fork only: unsigned simulated senders, never broadcasts transactions.
 // Exact repository source bytes; no SetContractCode, governance bypass or var-set.
 import fs from 'node:fs';
-import { createHash } from 'node:crypto';
 import { Cl, cvToString, deserializeCV } from '@stacks/transactions';
 import { SimulationBuilder, getSimulationResult, getSimulationTip, submitSimulationSteps, callContract } from 'stxer';
-import { ROUTER_V6, ROUTER_V6_ID, ROUTER_V6_FILE, ROUTER_V6_CLARITY, ROUTER_V6_LIVE, routerV6Source, routerV6LiveAt, routerV6Note } from './_router-v6.mjs';
+import { ROUTER_V6, ROUTER_V6_ID, ROUTER_V6_SHA, routerV6Note } from './_router-v6.mjs';
+import { NODE, PINS, sha256, fetchJson } from './_env.mjs';
 
-const NODE = process.env.STACKS_API_URL || 'http://77.42.3.101/stacks-api';
 const DEP = 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22';
 const DAO = 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH';
 const BASE = `${DAO}.base-dao`, DIRECT = `${DAO}.ccd001-direct-execute`;
@@ -58,7 +57,7 @@ async function call(label, sender, contract, functionName, functionArgs = [], ex
   check(label, result.vmError || (result.pcAborted ? 'post-condition-aborted' : result.result), expected);
   return result;
 }
-async function json(url, options) { const r = await fetch(url, options); if (!r.ok) throw new Error(`HTTP ${r.status}: ${url}`); return r.json(); }
+const json = fetchJson;
 async function update(label) {
   // Public frontend access key; override with FAKTORY_API_KEY if rotated.
   const key = process.env.FAKTORY_API_KEY || 'jc_e4d2e10396eef95215a7afd492f42d743a3325739d29200c2a28b256f778be01';
@@ -77,22 +76,14 @@ async function main() {
   report.fixtures.push('Unsigned simulated senders; no real approvals or asset transfers.',
     '289 synthetic burn blocks at one second each; tests the full 288-block window, not two days of market evolution.');
   const files = [`contracts/extensions/${BOOK_NAME}.clar`, `contracts/extensions/${VAULT_NAME}.clar`, `contracts/proposals/${PROPOSAL_NAME}.clar`];
-  // Vault pinned to the router-v6 rebind (zest leg); book to 2440559 (bounty mw4761 fixes); override with BOOK_SHA256 / VAULT_SHA256, or set to 'skip'.
-  const expectedHashes = [process.env.BOOK_SHA256 || '8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a',
-    process.env.VAULT_SHA256 || '237e2f007825b40a1b6f62fab6aae0e154eb11f0d0ac026a53df5a7a830f8382'].map(function pin(h) { return h === 'skip' ? null : h; });
   let builder = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(height).withSender(DEP);
-  // router v6 is LIVE since block 9525511: at or past it use the live router (code-equal check in
-  // _router-v6.mjs); on an older parent deploy the deployed-commit bytes as its real deployer first
-  const router = routerV6Source(); report.sourceHashes[ROUTER_V6_FILE] = router.sha;
-  const routerLive = routerV6LiveAt(height);
   report.fixtures.push(routerV6Note(height));
-  if (routerLive) report.sourceHashes[`${ROUTER_V6} (live, code-equal)`] = ROUTER_V6_LIVE.sha256;
-  else builder = builder.addContractDeploy({ contract_name: ROUTER_V6, source_code: router.source, clarity_version: ROUTER_V6_CLARITY });
+  report.sourceHashes[`${ROUTER_V6_ID} (live)`] = ROUTER_V6_SHA;
   for (const [i, file] of files.entries()) {
     const source = fs.readFileSync(file, 'utf8');
-    const hash = createHash('sha256').update(source).digest('hex'); report.sourceHashes[file] = hash;
-    if (expectedHashes[i]) check(`unchanged ${file}`, hash, expectedHashes[i]);
-    if (i === 1) check('vault binds router v6', source.includes(`'${ROUTER_V6_ID})`), true);
+    const hash = sha256(source); report.sourceHashes[file] = hash;
+    check(`pinned ${file} (tests/source-hashes.json)`, hash, PINS[file]);
+    if (i === 1) check(`vault binds ${ROUTER_V6}`, source.includes(`'${ROUTER_V6_ID})`), true);
     if (i === 2) check('proposal leeway is 10%', source.includes('set-leeway-bps u1000)'), true);
     builder = builder.addContractDeploy({ contract_name: [BOOK_NAME, VAULT_NAME, PROPOSAL_NAME][i], source_code: source, clarity_version: 6 });
   }
@@ -100,9 +91,8 @@ async function main() {
   console.log(report.url); save();
   const setup = await getSimulationResult(sid); report.setup = setup;
   let i = 0;
-  const deployed = routerLive ? files : [ROUTER_V6_FILE, ...files];
-  for (const step of setup.steps) if (step.Result?.Transaction) check(`deploy ${deployed[i++]}`, decode(step), (v) => v === 'true' || v === '(ok true)');
-  check(`${deployed.length} deploy receipts (${routerLive ? '' : 'router v6 + '}book + vault + proposal)`, i, deployed.length);
+  for (const step of setup.steps) if (step.Result?.Transaction) check(`deploy ${files[i++]}`, decode(step), (v) => v === 'true' || v === '(ok true)');
+  check('3 deploy receipts (book + vault + proposal)', i, 3);
   report.initialTip = await getSimulationTip(sid);
   await read('Direct Execute enabled', BASE, `(is-extension '${DIRECT})`, 'true');
   await read('live signal threshold', DIRECT, '(get-signals-required)', 'u3');

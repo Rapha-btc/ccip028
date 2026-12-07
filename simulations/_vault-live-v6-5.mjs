@@ -1,15 +1,14 @@
-// Shared setup for the ccd016 v2 harnesses on the Jing stack this branch's
-// vault binds: the LIVE markets-sbtc-stx-jing-v6-5 at its real principal and
-// state, and swap-router-sbtc-stx-jing-v6, LIVE since block 9525511: used as-is
-// when the fork has it (code-equal check), else liveSession deploys the repo bytes
-// as its real deployer (./_router-v6.mjs; no aliases). Zest pool u3 does not exist on mainnet, so
-// the router skips its Zest leg (splits pass zest u0 + an empty tick list).
+// Shared setup for the ccd016 v2 harnesses on the Jing stack the vault binds:
+// the LIVE markets-sbtc-stx-jing-v6-5 and swap-router-sbtc-stx-jing-v6-1 at
+// their real principals and state (./_router-v6.mjs). Zest pool u3 exists but
+// is empty, so a Zest slice fills 0 unless a harness seeds it.
 // Mainnet fork only: unsigned simulated senders, nothing is broadcast.
 //
 // Fixtures kept from the v2 harnesses (disclosed in each file): base-dao is
 // patched (SetContractCode) so is-extension is true for the vault and for a
 // proxy contract that plays a passed proposal; DIA is pushed from its real
-// updater key with the Lazer prices.
+// updater key with the Lazer prices. Book and vault deploy comment-stripped,
+// after their files are checked against tests/source-hashes.json.
 //
 // Steps run one at a time on one session (callContract / submitSimulationSteps)
 // so a harness can branch on live state: on the live book an X deposit goes
@@ -19,12 +18,10 @@ import { createHash } from "node:crypto";
 import { cvToString, deserializeCV, bufferCV, contractPrincipalCV, standardPrincipalCV, stringAsciiCV, ClarityVersion } from "@stacks/transactions";
 import { SimulationBuilder, getSimulationResult, getSimulationTip, submitSimulationSteps, callContract, getNonce, setSender } from "stxer";
 import { makeUnsignedSTXTokenTransfer } from "@stacks/transactions";
-import { routerV6Source, ROUTER_V6, ROUTER_V6_CLARITY, ROUTER_V6_SHA, routerV6LiveAt, routerV6Note } from "./_router-v6.mjs";
+import { ROUTER_V6, ROUTER_V6_SHA, routerV6Note } from "./_router-v6.mjs";
+import { NODE, pinnedSource, fetchLazerUpdateAny, lazerFeedTimes, fetchJson as fetchAny } from "./_env.mjs";
 
-export const NODE = process.env.STACKS_API_URL || "http://77.42.3.101/stacks-api";
-process.env.STACKS_API_URL ||= NODE;
-const JING_SIM = process.env.JING_SIM || `${process.env.HOME}/projects/jing-contracts-v3/simulations`;
-const { fetchLazerUpdateAny, lazerFeedTimes } = await import(`${JING_SIM}/_lazer.js`);
+export { NODE };
 export const DEP = "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22";
 export const MKT = "markets-sbtc-stx-jing-v6-5", ROUTER = ROUTER_V6;
 export { ROUTER_V6_SHA };
@@ -35,10 +32,10 @@ export const DAO = "SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH";
 export const BASE_DAO = `${DAO}.base-dao`;
 export const P = (s) => (s.includes(".") ? contractPrincipalCV(...s.split(".")) : standardPrincipalCV(s));
 
-export const strip = (f) => fs.readFileSync(f, "utf8").split("\n").filter((l) => !/^\s*;;/.test(l)).join("\n");
+export const strip = (f) => (/contracts\/(extensions|proposals)\/(ccd01[56]|ccip028)-/.test(f) ? pinnedSource(f.replace(/^\.\//, "")) : fs.readFileSync(f, "utf8")).split("\n").filter((l) => !/^\s*;;/.test(l)).join("\n");
 export const sha = (f) => createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 const cv = (hex) => cvToString(deserializeCV(hex));
-export async function fetchJson(p) { const r = await fetch(`${NODE}${p}`); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json(); }
+export const fetchJson = (p) => fetchAny(p);
 
 export function assertVaultBindsLive(vaultSrc) {
   if (!vaultSrc.includes(`'${MKT_ID})`) || !vaultSrc.includes(`'${ROUTER_ID})`)) throw new Error(`vault does not bind live ${MKT} / ${ROUTER}`);
@@ -72,11 +69,8 @@ export async function freshUpdate(notBefore) {
 // and step helpers bound to the harness's `check`.
 export async function liveSession({ deploys: own, patches = [], check }) {
   const tip = process.env.FORK_BLOCK ? await fetchJson(`/extended/v1/block/by_height/${process.env.FORK_BLOCK}`) : (await fetchJson("/extended/v1/block?limit=1")).results[0];
-  // router v6 is LIVE from block 9525511: used as-is when the fork has it (code-equal
-  // to the repo bytes, checked in _router-v6.mjs); on an older fork it deploys first
-  // (Clarity 5, jing repo bytes, sha pinned), then the harness's contracts
   console.log(`router: ${routerV6Note(tip.height)}`);
-  const deploys = routerV6LiveAt(tip.height) ? [...own] : [[ROUTER, routerV6Source().source, ROUTER_V6_CLARITY], ...own];
+  const deploys = [...own];
   let b = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(tip.height).withSender(DEP);
   for (const [name, source, ver] of deploys) b = b.withSender(DEP).addContractDeploy({ contract_name: name, source_code: source, clarity_version: ver ?? ClarityVersion.Clarity6 });
   for (const [id, source, ver] of patches) b = b.addSetContractCode({ contract_id: id, source_code: source, clarity_version: ver ?? ClarityVersion.Clarity1 });
@@ -88,6 +82,7 @@ export async function liveSession({ deploys: own, patches = [], check }) {
   patches.forEach(([id], i) => { const s = steps[deploys.length + i]?.Result?.SetContractCode; check(`patch ${id}`, s && !("Err" in s) ? "ok" : JSON.stringify(s).slice(0, 200), "ok"); });
   const tip0 = await getSimulationTip(sid);
   const record = [];
+  const S0 = { at: 0 };
   const decodeEval = (r) => (r?.Eval && "Ok" in r.Eval ? cv(r.Eval.Ok) : `EVAL-ERR ${JSON.stringify(r?.Eval?.Err ?? r).slice(0, 200)}`);
   const judge = (slot) => {
     record.push({ label: slot.label, raw: slot.raw });
@@ -111,22 +106,30 @@ export async function liveSession({ deploys: own, patches = [], check }) {
     const bad = r.steps.some((s) => s.Result?.AdvanceBlocks?.Err);
     check(`advance ${btc} bitcoin blocks`, bad ? JSON.stringify(r).slice(0, 200) : "ok", "ok");
   }
+  // A settle needs a price newer than the order (ERR_PRICE_BEFORE_ORDER
+  // u1032). After AdvanceBlocks the fork clock is past the update the harness
+  // started with, so the keeper settles with a fresh one, as on mainnet.
+  async function keeperUpdate(update) {
+    const now = Number(bare((await ev("fork clock (stacks-block-time)", MKT_ID, "stacks-block-time", () => true)).raw));
+    if (now <= Number(S0.at)) return update;
+    return (await freshUpdate(now)).cv;
+  }
   // jing-place / top-ups on the live book go pending while the Y list is
   // non-empty: the keeper (DEP, as on mainnet) settles the vault's deposit.
   async function settleXIfPending(label, who, update) {
     const pend = await ev(`${label}: vault deposit pending?`, MKT_ID, `(is-some (get-token-x-pending-deposit '${who}))`, () => true);
     if (pend.raw !== "true") return null;
-    return tx(`${label}: keeper settle-token-x-deposit`, DEP, MKT_ID, "settle-token-x-deposit", [P(who), update, P(SBTC), stringAsciiCV("sbtc-token")], (v) => String(v).startsWith("(ok"));
+    return tx(`${label}: keeper settle-token-x-deposit`, DEP, MKT_ID, "settle-token-x-deposit", [P(who), await keeperUpdate(update), P(SBTC), stringAsciiCV("sbtc-token")], (v) => String(v).startsWith("(ok"));
   }
   async function settleYIfPending(label, who, update) {
     const pend = await ev(`${label}: bid pending?`, MKT_ID, `(is-some (get-token-y-pending-deposit '${who}))`, () => true);
     if (pend.raw !== "true") return null;
-    return tx(`${label}: keeper settle-token-y-deposit`, DEP, MKT_ID, "settle-token-y-deposit", [P(who), update, P(WSTX), stringAsciiCV("wstx")], (v) => String(v).startsWith("(ok"));
+    return tx(`${label}: keeper settle-token-y-deposit`, DEP, MKT_ID, "settle-token-y-deposit", [P(who), await keeperUpdate(update), P(WSTX), stringAsciiCV("wstx")], (v) => String(v).startsWith("(ok"));
   }
   async function settleXLimitIfPending(label, who, update) {
     const pend = await ev(`${label}: limit pending?`, MKT_ID, `(is-some (get-token-x-pending-limit '${who}))`, () => true);
     if (pend.raw !== "true") return null;
-    return tx(`${label}: keeper settle-token-x-limit`, DEP, MKT_ID, "settle-token-x-limit", [P(who), update], (v) => String(v).startsWith("(ok"));
+    return tx(`${label}: keeper settle-token-x-limit`, DEP, MKT_ID, "settle-token-x-limit", [P(who), await keeperUpdate(update)], (v) => String(v).startsWith("(ok"));
   }
   // a real STX transfer from `from` (unsigned simulated sender)
   async function stxTo(label, from, to, amount) {
@@ -137,7 +140,7 @@ export async function liveSession({ deploys: own, patches = [], check }) {
     const raw2 = t && !t.vm_error ? cv(t.result) : `ENGINE-ERR ${JSON.stringify(out.steps[0]).slice(0, 200)}`;
     return judge({ label, want: (v) => String(v).startsWith("(ok"), raw: raw2, receipt: { receipt: t } });
   }
-  return { sid, url, tip, tip0, tx, ev, advance, stxTo, settleXIfPending, settleYIfPending, settleXLimitIfPending, record, getTip: () => getSimulationTip(sid) };
+  return { sid, url, tip, tip0, started: (u) => { S0.at = u.at; return u; }, tx, ev, advance, stxTo, settleXIfPending, settleYIfPending, settleXLimitIfPending, record, getTip: () => getSimulationTip(sid) };
 }
 
 // ---- small shared helpers for the ported harnesses ----
@@ -169,6 +172,6 @@ export function writeResult(name, st, S, extra = {}) {
   console.log(`\n${st.checks - st.failures}/${st.checks} checks green${st.failed.length ? `; FAILED: ${st.failed.join("; ")}` : ""}\n${S.url}`);
   const dir = process.env.SIM_RESULTS_DIR || "simulations/results/ccd016-v2";
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(`${dir}/${name}.json`, JSON.stringify({ simulationId: S.sid, url: S.url, checks: st.checks, failures: st.failures, failed: st.failed, liveStack: { market: MKT_ID, router: ROUTER_ID, routerFromRepoSha256: ROUTER_V6_SHA }, fork: S.tip0, vaultSha256: sha("contracts/extensions/ccd016-swap-vault-mia-v2.clar"), bookSha256: sha("contracts/extensions/ccd015-redemption-book-mia-stx.clar"), ...extra, steps: S.record }, null, 2) + "\n");
+  fs.writeFileSync(`${dir}/${name}.json`, JSON.stringify({ simulationId: S.sid, url: S.url, checks: st.checks, failures: st.failures, failed: st.failed, liveStack: { market: MKT_ID, router: ROUTER_ID, routerLiveSha256: ROUTER_V6_SHA }, fork: S.tip0, vaultSha256: sha("contracts/extensions/ccd016-swap-vault-mia-v2.clar"), bookSha256: sha("contracts/extensions/ccd015-redemption-book-mia-stx.clar"), ...extra, steps: S.record }, null, 2) + "\n");
   if (st.failures > 0) process.exitCode = 1;
 }

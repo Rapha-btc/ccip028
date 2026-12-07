@@ -14,7 +14,7 @@
 // runs router-swap.
 //
 // 2026-11-18 port: on the LIVE Jing stack the vault binds
-// (markets-sbtc-stx-jing-v6-5 + swap-router-sbtc-stx-jing-v6 (jing repo bytes, deployed first), real
+// (markets-sbtc-stx-jing-v6-5 + swap-router-sbtc-stx-jing-v6-1, real
 // principals, live state); shared setup in simulations/_vault-live-v6-5.mjs.
 // The book bid rests pegged at the mid (a fixed bid at any price would cross
 // the live rung asks) and the keeper settles it.
@@ -72,7 +72,7 @@ async function main() {
     if (!vaultSrc.includes(needle)) throw new Error(`vault source lacks ${needle}`);
   const S = await liveSession({ deploys: [[BOOK, bookSrc], [VAULT, vaultSrc], [PROXY, PROXY_SRC]], patches: [[BASE_DAO, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
   const { tx, ev } = S;
-  const lz = await freshUpdate(Number(S.tip0.block_time));
+  const lz = S.started(await freshUpdate(Number(S.tip0.block_time)));
   const UPD = lz.cv, MID = lz.mid;
   console.log(`Lazer mid ${MID}; fork time ${S.tip0.block_time}; update at ${lz.at}`);
   const ok = (v) => String(v).startsWith("(ok");

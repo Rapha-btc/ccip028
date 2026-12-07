@@ -1,30 +1,30 @@
 {
-  "simulationId": "629963a3748534de53535f83632af5de",
-  "url": "https://stxer.xyz/simulations/mainnet/629963a3748534de53535f83632af5de",
+  "simulationId": "5786b963aae189bfa71a9a730f9e97f6",
+  "url": "https://stxer.xyz/simulations/mainnet/5786b963aae189bfa71a9a730f9e97f6",
   "checks": 65,
   "failures": 0,
   "failed": [],
   "liveStack": {
     "market": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5",
-    "router": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6",
-    "routerFromRepoSha256": "8325e0c5300b3c9b65dc6d89ba70c1f4067add9515640efd2ca325c32b4e7a84"
+    "router": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6-1",
+    "routerLiveSha256": "9a047f84ecede795beca93453b65474963ee25bb76d05b6d2ce69b13b8ebdb5c"
   },
   "fork": {
     "synthetic": false,
-    "stacks_height": 9525373,
-    "burn_height": 976672,
-    "coinbase_height": 262876,
-    "block_time": 1795142962,
-    "burn_block_time": 1795142962,
-    "index_block_hash": "04aff8f0d2b47833e015b1af7f5649fe0401ffd0429aa5aadd904cb88a253ab2",
-    "consensus_hash": "44e083eeb9c5aaad96d18372f3824f6696226e73",
-    "burn_header_hash": "00000000000000000000c2ae4c25135e89a6319b8f94cecdbb5c368785bb6569",
-    "sortition_id": "7def4ffa11c5ea2791fefaa9211b5010ab125f98562daad832bec511dd6d5fb0",
+    "stacks_height": 9669995,
+    "burn_height": 979208,
+    "coinbase_height": 264693,
+    "block_time": 1796683391,
+    "burn_block_time": 1796683391,
+    "index_block_hash": "b0f9431f577a2190bfb3af03be5ebc25f193775c26dc5a9557c3381a41461429",
+    "consensus_hash": "f1fde0a65971752a0f2ccfd74f2bccf98b803fb4",
+    "burn_header_hash": "000000000000000000008bea37d3c1a65307105060debc373705b62a895c8e52",
+    "sortition_id": "726b2278beb58812a37d0ddd56dddbf91f325eff6558db706074237021a9dc00",
     "epoch": "4.0"
   },
-  "vaultSha256": "67cc859e005b8920c65183c5a346624fa3f2b159c2f5e8bb8b1d7d7793595935",
+  "vaultSha256": "0a56ce1f2b0f2a1e2578c0cf5019659a31c5a84c6b59314157d83a616d3f1c7a",
   "bookSha256": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a",
-  "mid": "23806286742728",
+  "mid": "22301708146361",
   "steps": [
     {
       "label": "DIA: push the Lazer prices, fresh",
@@ -40,7 +40,7 @@
     },
     {
       "label": "S0 get-config: pyth-fee-budget defaults to u0",
-      "raw": "(tuple (dia-band-bps u1000) (jing-market SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5) (jing-router SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6) (last-router-swap u0) (leeway-bps u500) (maker-spread-bps u1) (max-chunk-sats u1000000) (no-pyth-slippage-bps u1000) (pyth-fee-budget u0) (router-cooldown-blocks u1) (slippage-bps u100) (stx-destination SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx) (window-blocks u288))"
+      "raw": "(tuple (dia-band-bps u1000) (jing-market SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5) (jing-router SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6-1) (last-router-swap u0) (leeway-bps u500) (maker-spread-bps u1) (max-chunk-sats u1000000) (no-pyth-slippage-bps u1000) (pyth-fee-budget u0) (router-cooldown-blocks u1) (slippage-bps u100) (stx-destination SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx) (window-blocks u288))"
     },
     {
       "label": "S1 stranger set-pyth-fee-budget 10 -> u16000",
@@ -56,7 +56,7 @@
     },
     {
       "label": "S2 get-config: pyth-fee-budget = 10 STX",
-      "raw": "(tuple (dia-band-bps u1000) (jing-market SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5) (jing-router SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6) (last-router-swap u0) (leeway-bps u500) (maker-spread-bps u1) (max-chunk-sats u1000000) (no-pyth-slippage-bps u1000) (pyth-fee-budget u10000000) (router-cooldown-blocks u1) (slippage-bps u100) (stx-destination SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx) (window-blocks u288))"
+      "raw": "(tuple (dia-band-bps u1000) (jing-market SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5) (jing-router SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6-1) (last-router-swap u0) (leeway-bps u500) (maker-spread-bps u1) (max-chunk-sats u1000000) (no-pyth-slippage-bps u1000) (pyth-fee-budget u10000000) (router-cooldown-blocks u1) (slippage-bps u100) (stx-destination SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx) (window-blocks u288))"
     },
     {
       "label": "proxy set-pyth-fee-budget 0",
@@ -64,7 +64,7 @@
     },
     {
       "label": "S3 get-config: pyth-fee-budget back to u0",
-      "raw": "(tuple (dia-band-bps u1000) (jing-market SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5) (jing-router SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6) (last-router-swap u0) (leeway-bps u500) (maker-spread-bps u1) (max-chunk-sats u1000000) (no-pyth-slippage-bps u1000) (pyth-fee-budget u0) (router-cooldown-blocks u1) (slippage-bps u100) (stx-destination SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx) (window-blocks u288))"
+      "raw": "(tuple (dia-band-bps u1000) (jing-market SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5) (jing-router SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6-1) (last-router-swap u0) (leeway-bps u500) (maker-spread-bps u1) (max-chunk-sats u1000000) (no-pyth-slippage-bps u1000) (pyth-fee-budget u0) (router-cooldown-blocks u1) (slippage-bps u100) (stx-destination SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx) (window-blocks u288))"
     },
     {
       "label": "F0 live oracle fee on the fork (before)",
@@ -96,11 +96,11 @@
     },
     {
       "label": "fund-from-treasury opens a batch",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100000) (batch-start (some u976672)) (opened true)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100000) (batch-start (some u979208)) (opened true)))))"
     },
     {
       "label": "fixture: an sBTC whale routes up to 20000000 sats down to mid - 1% (min-out 0)",
-      "raw": "(ok (tuple (dlmm-in u786) (dlmm-out u1854320) (jing-in u3717) (jing-ok true) (jing-out u8805654) (out u10659964) (unsold u19995497) (velar-in u0) (velar-out u0) (xyk-in u0) (xyk-out u0) (zest-in u0) (zest-out u0)))"
+      "raw": "(ok (tuple (dlmm-in u5796825) (dlmm-out u12819270314) (jing-in u1279) (jing-ok true) (jing-out u2839390) (out u14098858539) (unsold u13623625) (velar-in u381693) (velar-out u842733992) (xyk-in u196574) (xyk-out u434014845) (zest-in u4) (zest-out u8)))"
     },
     {
       "label": "STX whale rests a 600 STX bid pegged at the mid",
@@ -108,7 +108,15 @@
     },
     {
       "label": "bid: bid pending?",
-      "raw": "false"
+      "raw": "true"
+    },
+    {
+      "label": "fork clock (stacks-block-time)",
+      "raw": "u1796684778"
+    },
+    {
+      "label": "bid: keeper settle-token-y-deposit",
+      "raw": "(ok u600000000)"
     },
     {
       "label": "vault STX = 0",
@@ -184,11 +192,11 @@
     },
     {
       "label": "C1 budget 20 = 2 x fee: a 0-STX caller runs router-swap, it fills through the book leg",
-      "raw": "(ok (tuple (notification \"router-swap\") (payload (tuple (amount u100000) (limit-price u23687255309014) (mid u23806286742728) (out u237349145) (unsold u0)))))"
+      "raw": "(ok (tuple (notification \"router-swap\") (payload (tuple (amount u100000) (limit-price u22190199605629) (mid u22301708146361) (out u222348466) (unsold u0)))))"
     },
     {
       "label": "C2 vault STX after router-swap",
-      "raw": "u237349155"
+      "raw": "u222348476"
     },
     {
       "label": "E1 the caller still holds 0 STX: the vault paid both verifies",
@@ -196,7 +204,7 @@
     },
     {
       "label": "C3 vault empty after the sale",
-      "raw": "(tuple (empty true) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u237349155))"
+      "raw": "(tuple (empty true) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u222348476))"
     },
     {
       "label": "whale sends 100000 more sats to the treasury",
@@ -204,11 +212,11 @@
     },
     {
       "label": "fund-from-treasury opens the next batch",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100000) (batch-start (some u976672)) (opened true)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100000) (batch-start (some u979208)) (opened true)))))"
     },
     {
       "label": "D4 stranger fuel-fair-book sweeps the router-swap proceeds, keeps the budget",
-      "raw": "(ok (tuple (notification \"fuel-fair-book\") (payload (tuple (amount u237349135) (book SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx)))))"
+      "raw": "(ok (tuple (notification \"fuel-fair-book\") (payload (tuple (amount u222348456) (book SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx)))))"
     },
     {
       "label": "D5 vault keeps exactly the 20 uSTX budget",
@@ -220,15 +228,15 @@
     },
     {
       "label": "C5 budget 20 = 2 x fee: jing-take fills the bid",
-      "raw": "(ok (tuple (notification \"jing-take\") (payload (tuple (amount u100000) (limit-price u23687255309014) (out u237349155)))))"
+      "raw": "(ok (tuple (notification \"jing-take\") (payload (tuple (amount u100000) (limit-price u22190199605629) (out u222348476)))))"
     },
     {
       "label": "C6 vault STX after jing-take",
-      "raw": "u237349155"
+      "raw": "u222348476"
     },
     {
       "label": "C7 vault sBTC 0 after the take",
-      "raw": "(tuple (empty true) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u237349155))"
+      "raw": "(tuple (empty true) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u222348476))"
     },
     {
       "label": "fixture: oracle fee back to its live value",
@@ -240,7 +248,7 @@
     },
     {
       "label": "fuel-fair-book sweeps the float and proceeds",
-      "raw": "(ok (tuple (notification \"fuel-fair-book\") (payload (tuple (amount u237349155) (book SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx)))))"
+      "raw": "(ok (tuple (notification \"fuel-fair-book\") (payload (tuple (amount u222348476) (book SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx)))))"
     },
     {
       "label": "vault STX 0 after the sweep (the float goes with it)",

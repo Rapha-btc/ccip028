@@ -16,7 +16,7 @@ See `README-ccip028-activation.md` for deployment and activation, and
 | --- | --- |
 | `contracts/extensions/ccd015-*.clar`, `ccd016-*.clar`, `contracts/proposals/ccip028-*.clar` | The CCIP-028 contracts |
 | `tests` | Clarinet SDK suites and Rendezvous fuzzing, all on the current sources: see [tests/README.md](tests/README.md) |
-| `simulations` | stxer mainnet-fork simulations and saved reports |
+| `simulations` | stxer mainnet-fork simulations (`npm run sim`) and saved reports |
 
 ```sh
 npm ci && npm test
@@ -40,11 +40,6 @@ The book and vault are rebound to these instead of local stand-ins; sBTC, MIA, J
 oracles stay local fixtures. `settings/Devnet.toml` (simnet accounts) is copied from
 citycoins/protocol `main` (`1f72c8d`).
 
-## External requirement
-
-Most vault simulations import `_lazer.js` from a checkout of `jing-contracts-v3`
-(default `~/projects/jing-contracts-v3`; override with `JING_SIM` / `JING_REPO` / `JING_SRC`).
-
 ## Status
 
 The tests target the PR's final sources (vault `0a56ce1f…`, router
@@ -53,7 +48,7 @@ tests pinned to older vault and book versions; here they were adapted to the fin
 (see the git history), and the regression suite for the 2026-11-26 vault changes from
 `Rapha-btc/citycoins-protocol@b8797cf` was added as `tests/vault/unit`.
 
-The simulations and their saved reports are unchanged from the PR: they describe older vault
-builds (Jing v6-4/v5-5) and pin older source hashes, so they do not yet run against the final
-vault. The Jing v6-3/v6-4 recovery simulations were left out; `_jing-v6-3.mjs` and
-`_vault-recovery-v6-3.mjs` are kept because `stxer-ccd016-v2-emergency.cjs` imports them.
+The simulations run on the same final sources against the live Jing market v6-5 and router
+v6-1: 21 runs, 1,566/1,566 checks, including new runs for the vault's `sweep` and its Zest leg
+(`npm run sim`; see [simulations/README-ccip028-simulations.md](simulations/README-ccip028-simulations.md),
+which also lists what today's mainnet state means for keepers: Zest pool u3 is still empty).

@@ -1,7 +1,7 @@
 // stxer-ccd016-v2-maker-spread.js
 // stxer MAINNET-FORK proof (nothing is broadcast) for ccd016-swap-vault-mia-v2
 // maker-spread-bps (0462e6a, default u1, max u50) on the LIVE Jing stack:
-// markets-sbtc-stx-jing-v6-5 + swap-router-sbtc-stx-jing-v6 (jing repo bytes, deployed first) + the seated
+// markets-sbtc-stx-jing-v6-5 + swap-router-sbtc-stx-jing-v6-1 + the seated
 // jing-{buy,sell}-stx-20-v2 rungs, at their real principals and live state.
 // (Ported 2026-11-18 from v6-4 / v5-5: the vault now binds v6-5 / v5-6. The
 // live v6-5 book has no spread-0 rung: jing-buy-stx-20-v2 rests an sBTC ask at
@@ -32,17 +32,13 @@
 // than the fork clock. Senders: DEP as the keeper that settles on mainnet.
 // Run from the repo root: node simulations/stxer-ccd016-v2-maker-spread.js
 import fs from "node:fs";
-import { createHash } from "node:crypto";
 import {
   ClarityVersion, uintCV, noneCV, someCV, listCV, tupleCV, stringAsciiCV, bufferCV, falseCV,
   contractPrincipalCV, standardPrincipalCV, deserializeCV, cvToString,
 } from "@stacks/transactions";
 import { SimulationBuilder, getSimulationResult, getSimulationTip, submitSimulationSteps, callContract } from "stxer";
 
-const JING_SIM = process.env.JING_SIM || `${process.env.HOME}/projects/jing-contracts-v3/simulations`;
-const { fetchLazerUpdateAny, lazerFeedTimes } = await import(`${JING_SIM}/_lazer.js`);
-const NODE = process.env.STACKS_API_URL || "http://77.42.3.101/stacks-api";
-process.env.STACKS_API_URL ||= NODE;
+import { NODE, fetchLazerUpdateAny, lazerFeedTimes, pinnedSource, PINS, fetchJson } from "./_env.mjs";
 
 const DEP = "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22";
 const KEEPER = DEP;
@@ -57,10 +53,11 @@ const TREASURY = `${DAO}.ccd002-treasury-mia-rewards-v3`;
 const SBTC = "SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token";
 const WSTX = "SM1793C4R5PZ4NS4VQ4WMP7SKKYVH8JZEWSZ9HCCR.token-stx-v-1-2";
 const DIA = `${DIA_UPDATER}.dia-oracle`;
-// router v6 is not on mainnet: deployed first (S0) from the jing repo bytes as DEP
-const { routerV6Source, ROUTER_V6, ROUTER_V6_ID, ROUTER_V6_CLARITY } = await import("./_router-v6.mjs");
+// router v6-1 is LIVE (./_router-v6.mjs): nothing of Jing is deployed
+const { ROUTER_V6_ID, routerV6Note } = await import("./_router-v6.mjs");
 const MK = `${DEP}.markets-sbtc-stx-jing-v6-5`, ROUTER = ROUTER_V6_ID;
-const B0 = `${DEP}.jing-buy-stx-20-v2`, B0_SPREAD = 20n;
+const RUNG = `${DEP}.jing-buy-stx-20-v2`, B0_SPREAD = 20n;
+let B0 = RUNG; // the 20 bp maker the vault is compared with
 const BOOK = "ccd015-redemption-book-mia-stx", VAULT = "ccd016-swap-vault-mia-v2", PROXY = "sim-dao-proxy";
 const V = `${DEP}.${VAULT}`, PX = `${DEP}.${PROXY}`;
 const P = (s) => (s.includes(".") ? contractPrincipalCV(...s.split(".")) : standardPrincipalCV(s));
@@ -68,12 +65,12 @@ const sbtcT = P(SBTC), wstxT = P(WSTX);
 const FUND = 100_000n, TOPUP = 10_000n, HUGE = 999_999_999_999_999n;
 
 // ---- sources: repo bytes, comment-only lines stripped (deploy form) ----
-const strip = (f) => fs.readFileSync(f, "utf8").split("\n").filter((l) => !/^\s*;;/.test(l)).join("\n");
+const strip = (f) => pinnedSource(f).split("\n").filter((l) => !/^\s*;;/.test(l)).join("\n");
 const vaultFile = `contracts/extensions/${VAULT}.clar`;
 const vaultSrc = strip(vaultFile), bookSrc = strip(`contracts/extensions/${BOOK}.clar`);
 if (!vaultSrc.includes(`'${MK})`) || !vaultSrc.includes(`'${ROUTER})`)) throw new Error("vault does not bind live market v6-5 / router v6");
 if (!/\(define-data-var maker-spread-bps uint u1\)/.test(vaultSrc)) throw new Error("vault has no maker-spread-bps var at u1");
-const vaultSha = createHash("sha256").update(fs.readFileSync(vaultFile)).digest("hex");
+const vaultSha = PINS[vaultFile];
 const PROXY_SRC = `
 (define-public (is-dao-or-extension) (ok true))
 (define-public (callback (sender principal) (memo (buff 34))) (ok true))
@@ -81,7 +78,6 @@ const PROXY_SRC = `
 (define-public (refloor (update (buff 8192))) (contract-call? '${V} jing-refloor update))
 (define-public (set-spread (bps uint)) (contract-call? '${V} set-maker-spread-bps bps))
 `;
-const fetchJson = async (p) => { const r = await fetch(`${NODE}${p}`); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json(); };
 const baseDaoSrc = (await fetchJson(`/extended/v1/contract/${BASE_DAO}`)).source_code;
 const needle = "(default-to false (map-get? Extensions extension))";
 if (!baseDaoSrc.includes(needle)) throw new Error("base-dao is-extension body changed; update the patch");
@@ -150,8 +146,7 @@ let b = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(tipBlock.h
 const plan = [];
 const add = (id, label, f, want) => { b = f(b); plan.push({ id, label, want }); };
 const deploy = (name, src) => (bb) => bb.withSender(DEP).addContractDeploy({ contract_name: name, source_code: src, clarity_version: ClarityVersion.Clarity6 });
-const routerV6 = routerV6Source();
-add("S0", `deploy ${ROUTER_V6} (jing repo, sha ${routerV6.sha.slice(0, 12)}, not on mainnet)`, (bb) => bb.withSender(DEP).addContractDeploy({ contract_name: ROUTER_V6, source_code: routerV6.source, clarity_version: ROUTER_V6_CLARITY }), (v) => !v.includes("ERR"));
+console.log(`router: ${routerV6Note(tipBlock.height)}`);
 add("S1", `deploy ${BOOK} (repo, comments stripped)`, deploy(BOOK, bookSrc), (v) => !v.includes("ERR"));
 add("S2", `deploy ${VAULT} (repo, sha ${vaultSha.slice(0, 12)}, comments stripped)`, deploy(VAULT, vaultSrc), (v) => !v.includes("ERR"));
 add("S3", `deploy ${PROXY} (passed-proposal stand-in)`, deploy(PROXY, PROXY_SRC), (v) => !v.includes("ERR"));
@@ -175,9 +170,18 @@ await tx("S6", "proxy allows sBTC on the treasury (idempotent)", DEP, PX, "allow
 
 // ---- L: the live book on the fork ----
 const b0Ask = (mid * (10000n + B0_SPREAD)) / 10000n;
-await ev("L1", "live: jing-buy-stx-20-v2 rests sBTC on X", MK, xdep(B0), (v) => /^u[1-9]/.test(v), "u > 0");
-await ev("L2", "live: its order is a peg at spread (some u20)", MK, `(get-token-x-order '${B0})`, has("(spread-bps (some u20))"));
-await ev("L3", "live: its ask at the update mid = mid + 20 bp", MK, `(token-x-limit-at '${B0} u${mid})`, `u${b0Ask}`);
+// The live rung rests sBTC only some of the time. When it is empty, a real
+// sBTC holder rests the same order (a 20 bp peg) in its place (FIXTURE).
+if (U(await ev("L0", "live: jing-buy-stx-20-v2 sats on X", MK, xdep(RUNG), () => true)) === 0n) {
+  B0 = SBTC_WHALE;
+  await tx("L0a", "FIXTURE the rung is empty: a real sBTC holder rests 50,000 sats pegged at mid + 20 bp", SBTC_WHALE, MK, "deposit-token-x",
+    [uintCV(50_000n), uintCV((mid * 90n) / 100n), someCV(uintCV(B0_SPREAD)), sbtcT, stringAsciiCV("sbtc-token")], "(ok u50000)");
+  if ((await ev("L0b", "its deposit pending?", MK, `(is-some (get-token-x-pending-deposit '${B0}))`, () => true)) === "true")
+    await tx("L0c", "keeper settles it", KEEPER, MK, "settle-token-x-deposit", [P(B0), u1.cv, sbtcT, stringAsciiCV("sbtc-token")], "(ok u50000)");
+}
+await ev("L1", "the 20 bp maker rests sBTC on X", MK, xdep(B0), (v) => /^u[1-9]/.test(v), "u > 0");
+await ev("L2", "its order is a peg at spread (some u20)", MK, `(get-token-x-order '${B0})`, has("(spread-bps (some u20))"));
+await ev("L3", "its ask at the update mid = mid + 20 bp", MK, `(token-x-limit-at '${B0} u${mid})`, `u${b0Ask}`);
 await ev("L4", "live: the Y list is non-empty (X deposits go pending)", MK, `(> (len (get-token-y-depositors ${cyc})) u0)`, "true");
 await ev("L5", "baseline: no live Y bid at the mid (would-take-as-x mid, mid)", MK, `(would-take-as-x u${mid} u${mid})`, "false");
 await ev("L6", "baseline: no live X ask at or below the mid (would-take-as-y mid, mid)", MK, `(would-take-as-y u${mid} u${mid})`, "false");
@@ -202,11 +206,11 @@ let r = await tx("A5", "keeper settle-token-x-deposit(vault, update)", KEEPER, M
 check("A6", "settle placed it: deposit-x event, no pending-refund", prints(r), (v) => v.includes('"deposit-x"') && !v.includes("pending-refund"), "deposit-x, no pending-refund-x");
 await ev("A7", "vault rests on X at spread (some u1)", MK, `{ dep: ${xdep(V)}, order: (get-token-x-order '${V}) }`, has(`(dep u${FUND})`, "(spread-bps (some u1))"));
 await ev("A8", "its ask at the mid = mid + 1 bp", MK, `(token-x-limit-at '${V} u${mid})`, `u${ask}`);
-await ev("A9", "buy-20-v2 still at mid + 20 bp, behind it", MK, `(token-x-limit-at '${B0} u${mid})`, `u${b0Ask}`);
+await ev("A9", "the 20 bp maker still at mid + 20 bp, behind it", MK, `(token-x-limit-at '${B0} u${mid})`, `u${b0Ask}`);
 await ev("A10", "get-status: resting, nothing escrowed", V, "(get-status)", has(`(jing-resting u${FUND})`, "(jing-escrowed u0)"));
 
 // ---- B: the gist condition (a Y bid AT the mid) ----
-const d0 = U(await ev("B0", "buy-20-v2 sats before the taker", MK, xdep(B0), (v) => /^u[1-9]/.test(v), "u > 0"));
+const d0 = U(await ev("B0", "the 20 bp maker's sats before the taker", MK, xdep(B0), (v) => /^u[1-9]/.test(v), "u > 0"));
 // net = amount * 1e4 / (1e4 + 20); sats bought at price p = net * 1e10 / p.
 // Size: ~20k sats of the vault at mid+1bp (the best ask; buy-20-v2 sits above the limit).
 const WANT_V = 20_000n;
@@ -217,7 +221,7 @@ r = await tx("B1", `real STX holder swaps ${amount} uSTX for sBTC, limit mid + 1
 const matches = prints(r).split(" | ").filter((e) => e.includes('"match"'));
 console.log(`         match events: ${matches.map((e) => e.slice(0, 260)).join("\n                       ")}`);
 check("B2", "the walk matched the vault at mid + 1 bp", matches.find((e) => e.includes(V)) ?? "", has(`(price u${ask})`), `match with maker ${V} at u${ask}`);
-await ev("B3", "no X ask at or below the mid; buy-20-v2 untouched", MK, `{ t: (would-take-as-y u${mid} u${mid}), d: ${xdep(B0)} }`, `(tuple (d u${d0}) (t false))`);
+await ev("B3", "no X ask at or below the mid; the 20 bp maker untouched", MK, `{ t: (would-take-as-y u${mid} u${mid}), d: ${xdep(B0)} }`, `(tuple (d u${d0}) (t false))`);
 const rest = U(await ev("B4", "vault still rests part of the batch", MK, xdep(V), (v) => U(v) > 0n && U(v) < FUND, `0 < u < ${FUND}`));
 r = await tx("B5", "real STX holder bids 300 STX pegged AT the mid (spread (some u0)) on Y", STX_WHALE, MK, "deposit-token-y", [uintCV(300_000_000), uintCV(HUGE), someCV(uintCV(0)), wstxT, stringAsciiCV("wstx")], (v) => ok(v), "(ok ...)");
 if (r.v.startsWith("(ok") && (await ev("B5a", "is the bid pending (X list non-empty)?", MK, `(is-some (get-token-y-pending-deposit '${STX_WHALE}))`)) === "true") {

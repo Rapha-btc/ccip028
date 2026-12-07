@@ -45,7 +45,7 @@ import { createHash } from 'node:crypto';
 import { Cl, cvToString, deserializeCV, getAddressFromPrivateKey } from '@stacks/transactions';
 import { SimulationBuilder, getSimulationResult, getSimulationTip, submitSimulationSteps, callContract } from 'stxer';
 
-const NODE = process.env.STACKS_API_URL || 'http://77.42.3.101/stacks-api';
+import { NODE, PINS } from './_env.mjs';
 const DEP = 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22';
 const DAO = 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH';
 const BASE = `${DAO}.base-dao`, DIRECT = `${DAO}.ccd001-direct-execute`;
@@ -62,7 +62,7 @@ const D = 'SP3TF26QFS3YMYHC9N3ZZTZQKCM4AFYMVW1WMFRTT'; // 100M
 const E = 'SP1FJ0MY8M18KZF43E85WJN48SDXYS1EC4BCQW02S'; // 475M
 const BOOK_NAME = 'ccd015-redemption-book-mia-stx', BOOK = `${DEP}.${BOOK_NAME}`;
 const BOOK_FILE = `contracts/extensions/${BOOK_NAME}.clar`;
-const BOOK_SHA = 'b3526d4ce89e615108c1b6781bf67b6f8354e3880adb404883a30fbdd36ec65f';
+const BOOK_SHA = PINS['contracts/extensions/ccd015-redemption-book-mia-stx.clar'];
 const PAR_SCALE = 100000000n, MICRO = 1000000n, M = (n) => BigInt(n) * MICRO;
 const MAX_ASK = 1000000000000000n, CAP = M(10000000), RAISE = 1000000000000n; // 1M STX
 const OUT = process.env.SIM_RESULTS_DIR || 'simulations/results/ccd015';
@@ -133,7 +133,7 @@ async function govern(name, lastExpected = '(ok u3)') {
 async function startFork(label, proposals) {
   const source = fs.readFileSync(BOOK_FILE, 'utf8');
   report.sourceHashes[BOOK_FILE] = createHash('sha256').update(source).digest('hex');
-  check('book source unchanged (sha256 pinned)', report.sourceHashes[BOOK_FILE], BOOK_SHA);
+  check('book source pinned (tests/source-hashes.json)', report.sourceHashes[BOOK_FILE], BOOK_SHA);
   const tip = (await (await fetch(`${NODE}/extended/v1/block?limit=1`)).json()).results[0];
   const height = Number(process.env.SIM_BLOCK_HEIGHT || tip.height);
   let b = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(height).withSender(DEP)

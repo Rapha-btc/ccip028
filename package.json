@@ -13,8 +13,8 @@
     "check": "python3 tests/build.py --check",
     "fuzz:book": "bash tests/fuzz/run.sh book invariant",
     "fuzz:vault": "bash tests/fuzz/run.sh vault invariant && bash tests/fuzz/run.sh vault test",
-    "sim:ccip028": "node simulations/stxer-ccip028-activation.mjs",
-    "sim:ccd016": "node simulations/stxer-ccd016-v2-coverage.js"
+    "sim": "node simulations/run.mjs",
+    "sim:activation": "node simulations/run.mjs stxer-ccip028-activation"
   },
   "author": "",
   "license": "ISC",

@@ -137,14 +137,17 @@ Source hashes are emitted into `tests/.build/activation/source-hashes.json`.
 
 ## Mainnet-fork activation rehearsal
 
-[stxer run: d45fb46db676464d470f9c016a7cf5d4](https://stxer.xyz/simulations/mainnet/d45fb46db676464d470f9c016a7cf5d4) — **47/47 checks passed**.
-Parent Stacks block **9421465**, hash
-`0x8fbe7956a7f2ffc3d3ee59e466c365c6a305e63667193852ea2c150bf8fd0acf`; the result artifact records the full block metadata,
+[stxer run: f3480f21273472861986f22137fdc428](https://stxer.xyz/simulations/mainnet/f3480f21273472861986f22137fdc428) — **49/49 checks passed**
+(2026-12-07, `node simulations/stxer-ccip028-activation.mjs`).
+Parent Stacks block **9669355**, hash
+`0x87e12ebc6ba1e378f484edc7199c1190725915589a8f4c5d52fe003a882fb287`; the result artifact
+([result.json](simulations/results/ccip028-activation/result.json)) records the full block metadata,
 source hashes, signed Pyth updates and transaction receipts.
-Both checkouts also passed **8/8** local activation tests with 10% leeway.
 
 Book, vault and CCIP-028 were deployed from
-`SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22` using exact repository bytes.
+`SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22` using the exact repository bytes pinned in
+`tests/source-hashes.json`. The vault runs against the live `markets-sbtc-stx-jing-v6-5` and
+`swap-router-sbtc-stx-jing-v6-1`.
 All five real approvers were recognized by the live Direct Execute contract;
 the simulated signals from `SP7DGES…`, `SP3YYGC…` and `SPN4Y5Q…` activated the
 proposal on the third signal. The vault remained disabled after the first two.
@@ -160,16 +163,10 @@ privileged state was injected through Eval. Eval steps only read state.
 | Leeway / Pyth fee budget | 1,000 bps / 0 micro-STX |
 | Placement and settlement | 100,000 sats rested on the live Jing market |
 | Window expiry | 289 synthetic Bitcoin blocks, with the configured 288-block window unchanged |
-| Reclaim and router swap | 100,000 sats reclaimed; 223.166660 STX received; 1 sat dust remained |
-| Book funding | All 223.166660 STX forwarded to the book |
+| Reclaim and router swap | 100,000 sats reclaimed and sold through router v6-1 for 221.589741 STX |
+| Book funding | All 221.589741 STX forwarded to the book |
 | Crossing and burn | Seller paid 100 STX; real MIA supply reduced by exactly 100,000 MIA |
-| Remaining balances | 123.166660 STX in the book; 1 sat and 0 STX in the vault |
-
-2026-11-19 rerun on router v6 (deployed on the fork first from jing repo bytes):
-49/49 with `OFFER_ASK_USTX=5000000`
-(https://stxer.xyz/simulations/mainnet/1a2b710441fb70a0ae4b9771ad5875d3). The live
-AMMs were more than 1% below the Lazer mid, so the router sold only the book
-leg (about 8.8 STX). The 100 STX ask fails the same way on router v5-6.
+| Remaining balances | 121.589741 STX in the book; the vault is empty (0 sats, 0 STX) |
 
 The rewards treasury was empty at the pinned block, so an existing sBTC holder
 transferred 100,000 sats into it **on the fork**. An existing MIA holder offered

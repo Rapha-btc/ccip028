@@ -30,7 +30,7 @@ import { createHash } from 'node:crypto';
 import { Cl, cvToString, deserializeCV, getAddressFromPrivateKey } from '@stacks/transactions';
 import { SimulationBuilder, getSimulationResult, submitSimulationSteps, callContract } from 'stxer';
 
-const NODE = process.env.STACKS_API_URL || 'http://77.42.3.101/stacks-api';
+import { NODE, PINS } from './_env.mjs';
 const DEP = 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22';
 const DAO = 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH';
 const BASE = `${DAO}.base-dao`, DIRECT = `${DAO}.ccd001-direct-execute`;
@@ -41,9 +41,9 @@ const BOOK_NAME = 'ccd015-redemption-book-mia-stx', VAULT_NAME = 'ccd016-swap-va
 const BOOK = `${DEP}.${BOOK_NAME}`, VAULT = `${DEP}.${VAULT_NAME}`, PROPOSAL = `${DEP}.${PROPOSAL_NAME}`;
 const SHA = {
   // feat/ccd015-redemption-book 2440559 (bounty mw4761 fixes); env-overridable
-  [BOOK_NAME]: process.env.BOOK_SHA || '8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a',
-  [VAULT_NAME]: process.env.VAULT_SHA || '9516a3afb21785fc4a8f9fb2a234284003b63c438d699d95a6d72750bcc49e05',
-  [PROPOSAL_NAME]: process.env.PROPOSAL_SHA || '8826bc5d6abe38b7509a6693c1157b3479ecd357c646dddae733d2369dff6130',
+  [BOOK_NAME]: PINS[`contracts/extensions/${BOOK_NAME}.clar`],
+  [VAULT_NAME]: PINS[`contracts/extensions/${VAULT_NAME}.clar`],
+  [PROPOSAL_NAME]: PINS[`contracts/proposals/${PROPOSAL_NAME}.clar`],
 };
 const FILES = { [BOOK_NAME]: `contracts/extensions/${BOOK_NAME}.clar`, [VAULT_NAME]: `contracts/extensions/${VAULT_NAME}.clar`, [PROPOSAL_NAME]: `contracts/proposals/${PROPOSAL_NAME}.clar` };
 const APPROVERS = ['SP7DGES13508FHRWS1FB0J3SZA326FP6QRMB6JDE', 'SP3YYGCGX1B62CYAH4QX7PQE63YXG7RDTXD8BQHJQ', 'SPN4Y5QPGQA8882ZXW90ADC2DHYXMSTN8VAR8C3X'];
