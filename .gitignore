@@ -1,0 +1,14 @@
+node_modules
+.env
+.cache
+.cache/
+history.txt
+*.lcov
+# generated build fixtures
+tests/activation/.build/
+tests/vault/.build/
+tests/vault/.build-rv/
+tests/vault/__pycache__/
+tests/rv/.build/
+tests/rv/.build-book/
+tests/rv/ccd016-final/.build/

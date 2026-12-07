@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "2440559",
+  "sourceSha256": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a",
+  "status": "passed",
+  "publicFunctions": 22,
+  "publicFunctionsHit": 22,
+  "lineHits": 219,
+  "lineTotal": 221,
+  "branchHits": 76,
+  "branchTotal": 76,
+  "functionHits": 30,
+  "functionTotal": 30,
+  "uncoveredBranches": []
+}

@@ -1,0 +1,868 @@
+{
+  "simulationId": "6602c66200e4016df6b594ab9c27c1c5",
+  "url": "https://stxer.xyz/simulations/mainnet/6602c66200e4016df6b594ab9c27c1c5",
+  "checks": 174,
+  "failures": 0,
+  "failed": [],
+  "liveStack": {
+    "market": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5",
+    "router": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6",
+    "routerFromRepoSha256": "8325e0c5300b3c9b65dc6d89ba70c1f4067add9515640efd2ca325c32b4e7a84"
+  },
+  "fork": {
+    "synthetic": false,
+    "stacks_height": 9525393,
+    "burn_height": 976672,
+    "coinbase_height": 262876,
+    "block_time": 1795142962,
+    "burn_block_time": 1795142962,
+    "index_block_hash": "67cb85927d85eadf375e9ce41639d6f8e1eb122a051278c258ff716a4bf51672",
+    "consensus_hash": "44e083eeb9c5aaad96d18372f3824f6696226e73",
+    "burn_header_hash": "00000000000000000000c2ae4c25135e89a6319b8f94cecdbb5c368785bb6569",
+    "sortition_id": "7def4ffa11c5ea2791fefaa9211b5010ab125f98562daad832bec511dd6d5fb0",
+    "epoch": "4.0"
+  },
+  "vaultSha256": "67cc859e005b8920c65183c5a346624fa3f2b159c2f5e8bb8b1d7d7793595935",
+  "bookSha256": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a",
+  "mid": "23760163052174",
+  "liveOpenMakers": "0",
+  "fillers": 39,
+  "steps": [
+    {
+      "label": "DIA: push the Lazer prices, fresh",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "proxy allows sBTC on the treasury (idempotent)",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "L0 the market reserves 10 seats per side",
+      "raw": "u10"
+    },
+    {
+      "label": "L0 live non-seated makers in the open region",
+      "raw": "u0"
+    },
+    {
+      "label": "P0 treasury sats (live)",
+      "raw": "(ok u0)"
+    },
+    {
+      "label": "P0 whale sends 1,000 sats to the treasury",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 fund-from-treasury -> window opens",
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000) (batch-start (some u976672)) (opened true)))))"
+    },
+    {
+      "label": "P0 stranger jing-place: 1,000 sats as the peg",
+      "raw": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u1000) (floor u22572154899565)))))"
+    },
+    {
+      "label": "P0: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0: keeper settle-token-x-deposit",
+      "raw": "(ok u1000)"
+    },
+    {
+      "label": "P0 fund filler 1",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 1 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 1 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 1 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 2",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 2 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 2 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 2 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 3",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 3 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 3 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 3 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 4",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 4 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 4 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 4 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 5",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 5 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 5 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 5 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 6",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 6 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 6 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 6 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 7",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 7 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 7 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 7 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 8",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 8 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 8 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 8 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 9",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 9 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 9 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 9 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 10",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 10 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 10 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 10 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 11",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 11 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 11 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 11 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 12",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 12 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 12 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 12 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 13",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 13 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 13 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 13 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 14",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 14 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 14 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 14 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 15",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 15 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 15 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 15 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 16",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 16 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 16 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 16 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 17",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 17 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 17 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 17 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 18",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 18 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 18 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 18 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 19",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 19 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 19 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 19 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 20",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 20 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 20 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 20 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 21",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 21 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 21 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 21 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 22",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 22 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 22 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 22 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 23",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 23 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 23 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 23 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 24",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 24 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 24 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 24 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 25",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 25 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 25 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 25 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 26",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 26 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 26 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 26 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 27",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 27 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 27 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 27 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 28",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 28 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 28 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 28 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 29",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 29 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 29 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 29 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 30",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 30 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 30 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 30 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 31",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 31 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 31 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 31 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 32",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 32 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 32 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 32 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 33",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 33 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 33 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 33 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 34",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 34 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 34 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 34 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 35",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 35 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 35 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 35 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 36",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 36 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 36 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 36 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 37",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 37 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 37 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 37 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 38",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 38 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 38 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 38 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 fund filler 39",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P0 filler 39 rests a 2,000-sat peg at the mid",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 filler 39 rests a 2,000-sat peg at the mid: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P0 filler 39 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P0 open region full: 40 non-seated makers",
+      "raw": "u40"
+    },
+    {
+      "label": "P0 vault: 1,000 resting",
+      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u0) (jing-resting u1000) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u0))"
+    },
+    {
+      "label": "P1 newcomer (whale) rests a 5,000-sat peg at the mid on the full side",
+      "raw": "(ok u5000)"
+    },
+    {
+      "label": "P1 settle the full-side entrant",
+      "raw": "(ok u5000)"
+    },
+    {
+      "label": "P1 the vault is parked with its 1,000 sats",
+      "raw": "u1000"
+    },
+    {
+      "label": "P1 nothing of the vault rests",
+      "raw": "u0"
+    },
+    {
+      "label": "P1 status: parked 1,000, resting 0, not empty",
+      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u1000) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u0))"
+    },
+    {
+      "label": "P1 open region still 40",
+      "raw": "u40"
+    },
+    {
+      "label": "P2 stranger jing-reclaim while open -> u16031",
+      "raw": "(err u16031)"
+    },
+    {
+      "label": "P2 proxy dao-reclaim: the parked amount comes home",
+      "raw": "(ok (tuple (notification \"jing-reclaim\") (payload (tuple (amount u1000)))))"
+    },
+    {
+      "label": "P2 1,000 home, parked 0",
+      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u1000) (stx-balance u0))"
+    },
+    {
+      "label": "P3 jing-place again: smallest size on a full side -> submits",
+      "raw": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u1000) (floor u22572154899565)))))"
+    },
+    {
+      "label": "P3 settle refunds the too-small entrant",
+      "raw": "(ok u1000)"
+    },
+    {
+      "label": "P3 1,000 still home",
+      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u1000) (stx-balance u0))"
+    },
+    {
+      "label": "P3 filler 3 cancels: room",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P3 jing-place lands",
+      "raw": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u1000) (floor u22572154899565)))))"
+    },
+    {
+      "label": "P3: vault deposit pending?",
+      "raw": "true"
+    },
+    {
+      "label": "P3: keeper settle-token-x-deposit",
+      "raw": "(ok u1000)"
+    },
+    {
+      "label": "P3 1,000 resting again",
+      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u0) (jing-resting u1000) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u0))"
+    },
+    {
+      "label": "P3 open region 40 again",
+      "raw": "u40"
+    },
+    {
+      "label": "P3 fund a fresh maker",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P3 a fresh 5,000-sat peg: the size rule parks the smallest, the vault",
+      "raw": "(ok u5000)"
+    },
+    {
+      "label": "P3 settle the full-side entrant",
+      "raw": "(ok u5000)"
+    },
+    {
+      "label": "P3 parked 1,000 once more",
+      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u1000) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u0))"
+    },
+    {
+      "label": "P4 stranger readmit-token-x(vault) on a full side submits",
+      "raw": "(ok u1000)"
+    },
+    {
+      "label": "P4 settle full-side readmit refuses without moving parked funds",
+      "raw": "(ok u0)"
+    },
+    {
+      "label": "P4 filler 1 cancels: room",
+      "raw": "(ok u2000)"
+    },
+    {
+      "label": "P4 stranger readmit-token-x(vault): back on the book, nobody asked the vault",
+      "raw": "(ok u1000)"
+    },
+    {
+      "label": "P4 settle readmit into the free seat",
+      "raw": "(ok u1000)"
+    },
+    {
+      "label": "P4 resting 1,000 again, parked 0 (harmless: the peg rests at mid + 1 bp)",
+      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u0) (jing-resting u1000) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u0))"
+    },
+    {
+      "label": "P4 still the vault's peg (some u1)",
+      "raw": "(tuple (limit u22572154899565) (set-at u1795144142) (spread-bps (some u1)))"
+    },
+    {
+      "label": "P5 fund another fresh maker",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P5 another fresh 5,000-sat peg: the vault is parked a third time",
+      "raw": "(ok u5000)"
+    },
+    {
+      "label": "P5 settle the full-side entrant",
+      "raw": "(ok u5000)"
+    },
+    {
+      "label": "P5 parked 1,000",
+      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u1000) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u0))"
+    },
+    {
+      "label": "P5 proxy set-window-blocks 1",
+      "raw": "(ok true)"
+    },
+    {
+      "label": "P5 window elapsed",
+      "raw": "(tuple (batch-start (some u976672)) (burn-height u976674) (window-elapsed true) (window-ends (some u976673)) (window-open false))"
+    },
+    {
+      "label": "P5 stranger jing-reclaim: the PARKED amount comes home",
+      "raw": "(ok (tuple (notification \"jing-reclaim\") (payload (tuple (amount u1000)))))"
+    },
+    {
+      "label": "P5 1,000 home, nothing parked, nothing resting, not empty",
+      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u1000) (stx-balance u0))"
+    },
+    {
+      "label": "P5 jing-reclaim again -> nothing remains, amount zero",
+      "raw": "(ok (tuple (notification \"jing-reclaim\") (payload (tuple (amount u0)))))"
+    },
+    {
+      "label": "P5 stranger router-swap the 1,000 sats at the floor (fresh update) -> unsold 0, empty",
+      "raw": "(ok (tuple (notification \"router-swap\") (payload (tuple (amount u1000) (limit-price u23522561421652) (mid u23760163052174) (out u2358617) (unsold u0)))))"
+    },
+    {
+      "label": "P5 empty",
+      "raw": "(tuple (empty true) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u2358617))"
+    },
+    {
+      "label": "P5 clock cleared",
+      "raw": "(tuple (batch-start none) (burn-height u976674) (window-elapsed false) (window-ends none) (window-open false))"
+    }
+  ]
+}
