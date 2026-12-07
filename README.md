@@ -20,20 +20,23 @@ See `README-ccip028-activation.md` for deployment and activation, and
 | `tests/rv` | Rendezvous invariants |
 | `simulations` | stxer mainnet-fork simulations and saved reports |
 
-## Vendored from citycoins/protocol
+## Mainnet requirements
 
-The local activation suite deploys the real DAO contracts. These files are copied unchanged
-from citycoins/protocol `main` at `1f72c8de6ff4dced9ea5d9bd9c93625a414e9b40`:
+The contracts need nothing from the citycoins/protocol repository. On mainnet they call
+deployed contracts only (base-dao, ccd001, ccd002 treasuries, MIA tokens,
+ccd014-pox5-staking-mia, Jing, sBTC, DIA).
 
-- `contracts/base-dao.clar`
-- `contracts/extensions/ccd001-direct-execute.clar`
-- `contracts/extensions/ccd002-treasury-v3.clar`
-- `contracts/traits/{proposal-trait,stacking-trait,ccd002-trait,sip009-nft-trait}.clar`
-- `settings/Devnet.toml` (used by the Rendezvous builds)
+The local activation suite (`tests/activation/build.py`) loads the DAO contracts from mainnet
+as Clarinet `[[project.requirements]]` at their mainnet principals (with their dependencies
+such as `proposal-trait` and `extension-trait`):
 
-The contracts themselves need nothing from the protocol repo. On mainnet they call deployed
-contracts only (base-dao, ccd001, ccd002 treasuries, MIA tokens, ccd014-pox5-staking-mia,
-Jing, sBTC, DIA).
+- `SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.base-dao`
+- `SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.ccd001-direct-execute`
+- `SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.ccd002-treasury-mia-rewards-v3`
+
+The book and vault are rebound to these instead of local stand-ins; sBTC, MIA, Jing and the
+oracles stay local fixtures. `settings/Devnet.toml` is copied from citycoins/protocol `main`
+(`1f72c8d`) for the Rendezvous builds.
 
 ## External requirement
 
@@ -42,14 +45,16 @@ Most vault simulations import `_lazer.js` from a checkout of `jing-contracts-v3`
 
 ## Known state (as extracted)
 
-The PR's last three commits (2026-11-26) changed the vault to SHA-256
+The PR's last four commits (2026-11-25/26, from `098ab07`) changed the vault to SHA-256
 `0a56ce1f2b0f2a1e2578c0cf5019659a31c5a84c6b59314157d83a616d3f1c7a` and its router to
 `swap-router-sbtc-stx-jing-v6-1`. The tests, simulations and docs were not updated:
 
 - The hash pins still name older vault versions (`237e2f…`, `ac0c305f…`, `9516a3…`, `00f06f…`)
   and an older book (`b3526d4c…` in `tests/rv/build-book.py`), so the builds abort.
 - With the vault pin bumped, all 11 activation cases fail: the local fixtures don't provide
-  the v6-1 router (`unresolved contract …mock-router-1`).
+  the v6-1 router (`unresolved contract …mock-router-1`). With the last matching vault
+  (`237e2f…`, protocol commit `5604366`) the activation suite passes 11/11 on the
+  mainnet requirements.
 - The saved stxer reports and the READMEs describe older vault builds on Jing v6-4/v5-5.
 
 The simulations for the old Jing v6-3/v6-4 recovery runs were left out. `_jing-v6-3.mjs`

@@ -6,7 +6,11 @@ import { readFileSync } from 'node:fs';
 const PROPOSAL = 'ccip028-activate-mia-fair-redemption';
 const BOOK = 'ccd015-redemption-book-mia-stx';
 const VAULT = 'ccd016-swap-vault-mia-v2';
-const DIRECT = 'ccd001-direct-execute';
+const DAO = 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH';
+// Mainnet requirements (see build.py); the DAO deployer is base-dao's initial executive.
+const BASE_DAO = `${DAO}.base-dao`;
+const DIRECT = `${DAO}.ccd001-direct-execute`;
+const TREASURY = `${DAO}.ccd002-treasury-mia-rewards-v3`;
 const BACKING = ['ST3NBRSFKX28FQ2ZJ1MAKX58HKHSDGNV5N7R21XCP', 'STNHKEPYEPJ8ET55ZZ0M5A34J0R3N5FM2CMMMAZ6'];
 
 function result(receipt: any) { return cvToString(receipt.result); }
@@ -30,9 +34,9 @@ async function setup() {
   function activate() { for (const who of approvers.slice(0, 3)) ok(signal(who)); }
   function stx(who: string) { return sim.getAssetsMap().get('STX')?.get(who) ?? 0n; }
   function ft(who: string) { return read('mock-ft', 'get-balance', [Cl.principal(who)]).value.value; }
-  function extension(name: string) { return cvToString(read('base-dao', 'is-extension', [cp(name)])); }
+  function extension(name: string) { return cvToString(read(BASE_DAO, 'is-extension', [cp(name)])); }
   ok(call('bootstrap', 'configure', [Cl.list(approvers.map(function principal(who) { return Cl.principal(who); }))], deployer));
-  ok(call('base-dao', 'construct', [cp('bootstrap')], deployer));
+  ok(call(BASE_DAO, 'construct', [cp('bootstrap')], DAO));
   return { sim, deployer, approvers, stranger, cp, call, read, signal, activate, stx, ft, extension };
 }
 
@@ -41,7 +45,7 @@ test('strangers, deployer and approvers cannot invoke activation directly or thr
   for (const who of [w.stranger, w.deployer, w.approvers[0]]) {
     expect(result(w.call(PROPOSAL, 'execute', [Cl.principal(w.approvers[0])], who))).toBe('(err u28000)');
     expect(result(w.call('forwarder', 'run', [Cl.principal(who)], who))).toBe('(err u28000)');
-    expect(result(w.call('base-dao', 'execute', [w.cp(PROPOSAL), Cl.principal(who)], who))).toBe('(err u900)');
+    expect(result(w.call(BASE_DAO, 'execute', [w.cp(PROPOSAL), Cl.principal(who)], who))).toBe('(err u900)');
   }
   expect(result(w.signal(w.stranger))).toBe('(err u1001)');
   expect(w.extension(VAULT)).toBe('false');
@@ -50,8 +54,8 @@ test('strangers, deployer and approvers cannot invoke activation directly or thr
 
 test('three distinct approvers activate without a vote; duplicates do not count; no funds move', async function () {
   const w = await setup();
-  const treasury = `${w.deployer}.mock-treasury`;
-  ok(w.call('mock-ft', 'mint', [Cl.uint(123456), w.cp('mock-treasury')]));
+  const treasury = TREASURY;
+  ok(w.call('mock-ft', 'mint', [Cl.uint(123456), Cl.principal(TREASURY)]));
   const backing = w.read(BOOK, 'get-treasury-balance');
   const par = w.read(BOOK, 'calculate-par').value;
   expect(result(w.signal(w.approvers[0]))).toBe('(ok u1)');
@@ -65,7 +69,7 @@ test('three distinct approvers activate without a vote; duplicates do not count;
   expect(w.extension(PROPOSAL)).toBe('false');
   expect(w.read(BOOK, 'get-par-scaled')).toEqual(par);
   expect(w.read(BOOK, 'get-treasury-balance')).toEqual(backing);
-  expect(cvToString(w.read('mock-treasury', 'is-allowed', [w.cp('mock-ft')]))).toBe('true');
+  expect(cvToString(w.read(TREASURY, 'is-allowed', [w.cp('mock-ft')]))).toBe('true');
   expect(w.ft(treasury)).toBe(123456n);
   expect(w.ft(`${w.deployer}.${VAULT}`)).toBe(0n);
   expect(w.read(VAULT, 'get-clock').value['batch-start']).toEqual(Cl.none());
@@ -117,8 +121,8 @@ test('failed par initialization rolls back extension, allowlist, proposal execut
   ok(w.signal(w.approvers[0])); ok(w.signal(w.approvers[1]));
   expect(result(w.signal(w.approvers[2]))).toBe('(err u15012)');
   expect(w.extension(VAULT)).toBe('false');
-  expect(cvToString(w.read('mock-treasury', 'is-allowed', [w.cp('mock-ft')]))).toBe('false');
-  expect(cvToString(w.read('base-dao', 'executed-at', [w.cp(PROPOSAL)]))).toBe('none');
+  expect(cvToString(w.read(TREASURY, 'is-allowed', [w.cp('mock-ft')]))).toBe('false');
+  expect(cvToString(w.read(BASE_DAO, 'executed-at', [w.cp(PROPOSAL)]))).toBe('none');
   expect(cvToString(w.read(DIRECT, 'get-signals', [w.cp(PROPOSAL)]))).toBe('u2');
   expect(cvToString(w.read(DIRECT, 'has-signalled', [w.cp(PROPOSAL), Cl.principal(w.approvers[2])]))).toBe('false');
   for (let i = 0; i < BACKING.length; i++) if (saved[i] > 0n) ok(w.sim.transferSTX(saved[i], BACKING[i], w.deployer));
@@ -127,10 +131,10 @@ test('failed par initialization rolls back extension, allowlist, proposal execut
 
 test('treasury withdrawals and governance settings remain inaccessible to ordinary callers', async function () {
   const w = await setup();
-  ok(w.call('mock-ft', 'mint', [Cl.uint(100000), w.cp('mock-treasury')]));
+  ok(w.call('mock-ft', 'mint', [Cl.uint(100000), Cl.principal(TREASURY)]));
   expect(result(w.call(VAULT, 'fund-from-treasury'))).toBe('(err u2000)');
   w.activate();
-  expect(result(w.call('mock-treasury', 'withdraw-ft', [w.cp('mock-ft'), Cl.uint(1), Cl.principal(w.stranger)]))).toBe('(err u2000)');
+  expect(result(w.call(TREASURY, 'withdraw-ft', [w.cp('mock-ft'), Cl.uint(1), Cl.principal(w.stranger)]))).toBe('(err u2000)');
   expect(result(w.call(BOOK, 'update-par'))).toBe('(err u15000)');
   expect(result(w.call(VAULT, 'set-pyth-fee-budget', [Cl.uint(1)]))).toBe('(err u16000)');
   expect(result(w.call(VAULT, 'dao-recall-sbtc'))).toBe('(err u16000)');
@@ -144,7 +148,7 @@ test('permissionless funding, maker placement, expired-window swap, book funding
   ok(w.call('mock-mia', 'mint', [Cl.uint(mia), Cl.principal(w.stranger)]));
   w.activate();
   ok(w.call(BOOK, 'place-offer', [Cl.uint(mia), Cl.uint(100000000)]));
-  ok(w.call('mock-ft', 'mint', [Cl.uint(100000), w.cp('mock-treasury')]));
+  ok(w.call('mock-ft', 'mint', [Cl.uint(100000), Cl.principal(TREASURY)]));
   ok(w.sim.transferSTX(1000000000n, `${w.deployer}.mock-router`, w.deployer));
   ok(w.call(VAULT, 'fund-from-treasury'));
   const update = Cl.buffer(new Uint8Array());
@@ -170,14 +174,14 @@ for (const disable of [false, true]) {
     // Arrange: real base-dao/direct-execute and treasury withdrawal policies.
     const w = await setup();
     w.activate();
-    ok(w.call('mock-ft', 'mint', [Cl.uint(100000), w.cp('mock-treasury')]));
+    ok(w.call('mock-ft', 'mint', [Cl.uint(100000), Cl.principal(TREASURY)]));
     ok(w.call(VAULT, 'fund-from-treasury'));
     const proposal = disable ? 'disable-and-recall' : 'recall-only';
-    const code = `(impl-trait .proposal-trait.proposal-trait)
+    const code = `(impl-trait '${DAO}.proposal-trait.proposal-trait)
       (define-public (execute (sender principal))
         (begin
-          (asserts! (is-eq contract-caller .base-dao) (err u1))
-          ${disable ? `(try! (contract-call? .base-dao set-extension .${VAULT} false))` : ''}
+          (asserts! (is-eq contract-caller '${BASE_DAO}) (err u1))
+          ${disable ? `(try! (contract-call? '${BASE_DAO} set-extension .${VAULT} false))` : ''}
           (try! (contract-call? .${VAULT} dao-recall-sbtc))
           (ok true)))`;
     expect(result(w.sim.deployContract(proposal, code, { clarityVersion: 2 }, w.deployer))).toBe('true');
@@ -192,19 +196,19 @@ for (const disable of [false, true]) {
     // Assert: recall still authenticates through tx-sender = base-dao after disable.
     expect(w.extension(VAULT)).toBe(disable ? 'false' : 'true');
     expect(w.ft(`${w.deployer}.${VAULT}`)).toBe(0n);
-    expect(w.ft(`${w.deployer}.mock-treasury`)).toBe(100000n);
+    expect(w.ft(TREASURY)).toBe(100000n);
     expect(w.read(VAULT, 'get-clock').value['batch-start']).toEqual(Cl.none());
-    expect(w.read('mock-treasury', 'is-allowed', [w.cp('mock-ft')])).toEqual(Cl.bool(true));
+    expect(w.read(TREASURY, 'is-allowed', [w.cp('mock-ft')])).toEqual(Cl.bool(true));
     const beforeClock = w.read(VAULT, 'get-clock');
     const refund = w.call(VAULT, 'fund-from-treasury');
     if (disable) {
       expect(result(refund)).toBe('(err u2000)');
-      expect(w.ft(`${w.deployer}.mock-treasury`)).toBe(100000n);
+      expect(w.ft(TREASURY)).toBe(100000n);
       expect(w.ft(`${w.deployer}.${VAULT}`)).toBe(0n);
       expect(w.read(VAULT, 'get-clock')).toEqual(beforeClock);
     } else {
       expect(ok(refund).value.payload.value.opened).toEqual(Cl.bool(true));
-      expect(w.ft(`${w.deployer}.mock-treasury`)).toBe(0n);
+      expect(w.ft(TREASURY)).toBe(0n);
       expect(w.ft(`${w.deployer}.${VAULT}`)).toBe(100000n);
     }
   });
@@ -216,16 +220,16 @@ test('mw4761 book STX recall requires DAO authority and sends the whole budget t
   w.activate();
   const book = `${w.deployer}.${BOOK}`;
   const miningBefore = w.stx(BACKING[0]);
-  const rewardsBefore = w.stx(`${w.deployer}.mock-treasury`);
+  const rewardsBefore = w.stx(TREASURY);
   ok(w.sim.transferSTX(1234567n, book, w.deployer));
   for (const sender of [w.stranger, w.deployer, w.approvers[0]]) {
     expect(result(w.call(BOOK, 'dao-recall-stx', [], sender))).toBe('(err u15000)');
     expect(w.stx(book)).toBe(1234567n);
   }
-  const source = `(impl-trait .proposal-trait.proposal-trait)
+  const source = `(impl-trait '${DAO}.proposal-trait.proposal-trait)
     (define-public (execute (sender principal))
       (begin
-        (asserts! (is-eq contract-caller .base-dao) (err u1))
+        (asserts! (is-eq contract-caller '${BASE_DAO}) (err u1))
         (try! (contract-call? .${BOOK} dao-recall-stx))
         (ok true)))`;
   expect(result(w.sim.deployContract('recall-book-stx', source, { clarityVersion: 2 }, w.deployer))).toBe('true');
@@ -238,7 +242,7 @@ test('mw4761 book STX recall requires DAO authority and sends the whole budget t
   // Assert: all STX goes to mining backing, none to rewards or an approver.
   expect(w.stx(book)).toBe(0n);
   expect(w.stx(BACKING[0])).toBe(miningBefore + 1234567n);
-  expect(w.stx(`${w.deployer}.mock-treasury`)).toBe(rewardsBefore);
+  expect(w.stx(TREASURY)).toBe(rewardsBefore);
   // A second, independently approved proposal reaches the empty-budget guard.
   expect(result(w.sim.deployContract('recall-empty-book', source, { clarityVersion: 2 }, w.deployer))).toBe('true');
   ok(w.signal(w.approvers[0], 'recall-empty-book'));
