@@ -5,8 +5,8 @@ All suites test the current production sources, pinned in
 
 | Contract | SHA-256 |
 | --- | --- |
-| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `602cbbb7…` |
-| `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `8a4f73b6…` |
+| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `06d81b88…` |
+| `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `9ad9cb18…` |
 | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `3512c08b…` |
 
 A changed contract fails every build until its pin is updated there.

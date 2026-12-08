@@ -31,6 +31,7 @@
 (define-constant RV-SCALE u10000000000) ;; PRICE_PRECISION * DECIMAL_FACTOR
 (define-constant RV-MARKET-FEE-BPS u10) ;; fixture market FEE_BPS
 (define-constant RV-REBATE-BPS u20) ;; fixture market TAKER_REBATE_BPS
+(define-constant RV-TAKE-ROUND-SATS u6) ;; fixture market seats: per-maker fill rounding
 (define-constant RV-MID-LO u24000000000000)
 (define-constant RV-MID-HI u40000000000000)
 (define-constant RV-UPDATE 0x01)
@@ -193,8 +194,10 @@
         p (< (+ proceeds 3) (to-int (floor-out sold (get limit p))))
         e false))
       RV-V-FLOOR name)
+;; the market floors each maker's fill to whole units: a take that crosses
+    ;; several makers may come up to one sat per maker short (6 seats)
     (rv-flag (and (> sold u0) take
-      (< (* (+ proceeds 2) (to-int BPS_PRECISION))
+      (< (* (+ proceeds 2 (to-int (floor-out RV-TAKE-ROUND-SATS fl))) (to-int BPS_PRECISION))
          (to-int (* (floor-out sold fl) (- BPS_PRECISION (+ RV-MARKET-FEE-BPS RV-REBATE-BPS))))))
       RV-V-FLOOR name)
     ;; anything else that sold is a maker fill of the resting peg: never under
@@ -410,14 +413,14 @@
     { dlmm: d, xyk: x, velar: (- amount (+ d x)) }))
 
 (define-public (rv-dao-split (raw uint))
-  (let ((amount (chunk-amount)) (l (rv-legs amount raw)))
+  (let ((amount (chunk-amount (sbtc-balance))) (l (rv-legs amount raw)))
     (var-set rv-dao true)
     (try! (router-swap-split amount u0 u0 (list) (get dlmm l) (get xyk l) (get velar l) RV-UPDATE none))
     (var-set rv-dao false)
     (ok true)))
 
 (define-public (rv-dao-split-dia (raw uint))
-  (let ((amount (chunk-amount)) (l (rv-legs amount raw)))
+  (let ((amount (chunk-amount (sbtc-balance))) (l (rv-legs amount raw)))
     (var-set rv-dao true)
     (try! (router-swap-split-dia amount u0 (list) (get dlmm l) (get xyk l) (get velar l) none))
     (var-set rv-dao false)
@@ -570,7 +573,7 @@
     (unwrap-panic (contract-call? .mock-router set-knobs (+ u9000 (rv-r q u1101))
       (if (is-eq (rv-r f u2) u0) u10000 (rv-r f u10001))))
     (let (
-        (amount (chunk-amount))
+        (amount (chunk-amount (sbtc-balance)))
         (mid (contract-call? .mock-lazer-oracle get-mid))
         (limit (floor-of mid))
         (v0 (sbtc-balance))
@@ -608,7 +611,7 @@
     (unwrap-panic (contract-call? .mock-router set-knobs (+ u9000 (rv-r q u1101))
       (if (is-eq (rv-r legs u3) u0) (rv-r q u10001) u10000)))
     (let (
-        (amount (chunk-amount))
+        (amount (chunk-amount (sbtc-balance)))
         (l (rv-legs amount legs))
         (mid (contract-call? .mock-lazer-oracle get-mid))
         (limit (floor-of mid))
@@ -649,7 +652,7 @@
       (if (is-eq (rv-r w u13) u0) u1 (rv-band-mid w))))
     (unwrap-panic (contract-call? .mock-router set-knobs (+ u4000 (rv-r q u7001)) u10000))
     (let (
-        (amount (chunk-amount))
+        (amount (chunk-amount (sbtc-balance)))
         (l (rv-legs amount legs))
         (price (get-no-pyth-price))
         (v0 (sbtc-balance))
@@ -810,7 +813,7 @@
           (f0 (contract-call? .mock-lazer-oracle get-fees))
           (caller0 (stx-get-balance tx-sender))
           (v0 (sbtc-balance))
-          (amount (chunk-amount))
+          (amount (chunk-amount (sbtc-balance)))
           (r (router-swap RV-UPDATE))
           (f1 (contract-call? .mock-lazer-oracle get-fees))
         )
@@ -857,7 +860,7 @@
     (rv-healthy-world (rv-band-mid legs))
     (let (
         (v0 (sbtc-balance))
-        (amount (chunk-amount))
+        (amount (chunk-amount (sbtc-balance)))
         (l (rv-legs amount legs))
       )
       (if (window-open)

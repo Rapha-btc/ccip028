@@ -1,6 +1,6 @@
 {
-  "simulationId": "b7f0292935d3e7e3cc77f7f052b65b42",
-  "url": "https://stxer.xyz/simulations/mainnet/b7f0292935d3e7e3cc77f7f052b65b42",
+  "simulationId": "9385c06856ac4fed1a7abbc87eb5bec4",
+  "url": "https://stxer.xyz/simulations/mainnet/9385c06856ac4fed1a7abbc87eb5bec4",
   "checks": 96,
   "failures": 0,
   "failed": [],
@@ -11,19 +11,19 @@
   },
   "fork": {
     "synthetic": false,
-    "stacks_height": 9674897,
-    "burn_height": 979291,
-    "coinbase_height": 264749,
-    "block_time": 1796740109,
-    "burn_block_time": 1796740109,
-    "index_block_hash": "2c33ab55b47246814b6c1dd689ddfc02749ccb0db8e1aad3c81802f342320726",
-    "consensus_hash": "a2ce5b9fd4e90d31758f064dfedeabdca7ea8f2a",
-    "burn_header_hash": "00000000000000000000dad8d1b42d472b3afe736d369185e627ddc2fe980d6a",
-    "sortition_id": "448ca5a39a63c15b66a25f01335d6371f1aaeef53a825151cab2c528df73ad55",
+    "stacks_height": 9675185,
+    "burn_height": 979296,
+    "coinbase_height": 264753,
+    "block_time": 1796743451,
+    "burn_block_time": 1796743451,
+    "index_block_hash": "a0d5da4668c78c9ada6f5a36ed84d36f3c38430113b9bd7c473365adc5ec9bf8",
+    "consensus_hash": "0f48d5d6d63745f41a5c46c6c1981f1b9807ba06",
+    "burn_header_hash": "000000000000000000014b7115dddfa0089afd628162076bb9856eaa9fbf8643",
+    "sortition_id": "5da15d3b44b2323aa846cf771cbc368abf9b36b10067e4a61b44f2c033ae3852",
     "epoch": "4.0"
   },
-  "vaultSha256": "8a4f73b68fc62fa0a18b5bb909205d93c1cf0907e62dbe98062724793b48a717",
-  "bookSha256": "602cbbb70150cc607b772f14a85cdac3dd6e1bfd97ccf733bd4399b8119c40f4",
+  "vaultSha256": "9ad9cb18b416d9fbecaa507a54332dcfcc5a27f24216fd2a7a3ec46e36db0c79",
+  "bookSha256": "06d81b882c6b07a73564978e07d6f65151e80300af38f49ae7b9090a55306a79",
   "steps": [
     {
       "label": "S0 live treasury holds no sBTC (amounts below are exact)",
@@ -35,7 +35,7 @@
     },
     {
       "label": "S0 no clock",
-      "raw": "(tuple (batch-start none) (burn-height u979291) (window-elapsed false) (window-ends none) (window-open false))"
+      "raw": "(tuple (batch-start none) (burn-height u979296) (window-elapsed false) (window-ends none) (window-open false))"
     },
     {
       "label": "S0 close-batch with no clock -> u16032",
@@ -51,11 +51,11 @@
     },
     {
       "label": "S1 stranger fund-from-treasury -> 1M sats in, window opens (vault was empty)",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000000) (batch-start (some u979291)) (opened true)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000000) (batch-start (some u979296)) (opened true)))))"
     },
     {
       "label": "S1 clock: open",
-      "raw": "(tuple (batch-start (some u979291)) (burn-height u979291) (window-elapsed false) (window-ends (some u979579)) (window-open true))"
+      "raw": "(tuple (batch-start (some u979296)) (burn-height u979296) (window-elapsed false) (window-ends (some u979584)) (window-open true))"
     },
     {
       "label": "S1 1M home, not empty",
@@ -67,11 +67,11 @@
     },
     {
       "label": "S1 fund-from-treasury while open -> joins, opens nothing",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100) (batch-start (some u979291)) (opened false)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100) (batch-start (some u979296)) (opened false)))))"
     },
     {
       "label": "S1 clock unchanged by the top-up",
-      "raw": "(tuple (batch-start (some u979291)) (burn-height u979291) (window-elapsed false) (window-ends (some u979579)) (window-open true))"
+      "raw": "(tuple (batch-start (some u979296)) (burn-height u979296) (window-elapsed false) (window-ends (some u979584)) (window-open true))"
     },
     {
       "label": "S1 reclaim while open -> u16031",
@@ -83,7 +83,7 @@
     },
     {
       "label": "S2 window elapsed, leftovers home",
-      "raw": "(tuple (batch-start (some u979291)) (burn-height u979293) (window-elapsed true) (window-ends (some u979292)) (window-open false))"
+      "raw": "(tuple (batch-start (some u979296)) (burn-height u979298) (window-elapsed true) (window-ends (some u979297)) (window-open false))"
     },
     {
       "label": "S2 1,000,100 home, not empty",
@@ -99,7 +99,7 @@
     },
     {
       "label": "S3 fund-from-treasury on a non-empty vault -> pulls the sat, opens nothing (was: re-armed)",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1) (batch-start (some u979291)) (opened false)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1) (batch-start (some u979296)) (opened false)))))"
     },
     {
       "label": "S3 still elapsed: the sat joined the liquidation phase",
@@ -139,7 +139,7 @@
     },
     {
       "label": "S4 the exit cleared the clock",
-      "raw": "(tuple (batch-start none) (burn-height u979293) (window-elapsed false) (window-ends none) (window-open false))"
+      "raw": "(tuple (batch-start none) (burn-height u979298) (window-elapsed false) (window-ends none) (window-open false))"
     },
     {
       "label": "S4 close-batch with no clock -> u16032",
@@ -151,7 +151,7 @@
     },
     {
       "label": "S5 the treasury has the recalled sats: fund again -> fresh window (opened true)",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000101) (batch-start (some u979293)) (opened true)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000101) (batch-start (some u979298)) (opened true)))))"
     },
     {
       "label": "S5 window open",
@@ -163,7 +163,7 @@
     },
     {
       "label": "S5 clock cleared",
-      "raw": "(tuple (batch-start none) (burn-height u979293) (window-elapsed false) (window-ends none) (window-open false))"
+      "raw": "(tuple (batch-start none) (burn-height u979298) (window-elapsed false) (window-ends none) (window-open false))"
     },
     {
       "label": "S6 whale sends 1000 sats straight to the empty vault",
@@ -171,7 +171,7 @@
     },
     {
       "label": "S6 no clock: neither open nor elapsed",
-      "raw": "(tuple (batch-start none) (burn-height u979293) (window-elapsed false) (window-ends none) (window-open false))"
+      "raw": "(tuple (batch-start none) (burn-height u979298) (window-elapsed false) (window-ends none) (window-open false))"
     },
     {
       "label": "S6 reclaim with no clock -> u16031",
@@ -187,7 +187,7 @@
     },
     {
       "label": "S6 fund-from-treasury: vault not empty but no clock -> opens (the stray sats join)",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000301) (batch-start (some u979293)) (opened true)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000301) (batch-start (some u979298)) (opened true)))))"
     },
     {
       "label": "S6 window open",
@@ -211,7 +211,7 @@
     },
     {
       "label": "S6 clock cleared, empty",
-      "raw": "(tuple (batch-start none) (burn-height u979295) (window-elapsed false) (window-ends none) (window-open false))"
+      "raw": "(tuple (batch-start none) (burn-height u979300) (window-elapsed false) (window-ends none) (window-open false))"
     },
     {
       "label": "S6 empty",
@@ -263,7 +263,7 @@
     },
     {
       "label": "S8 start: empty, no clock",
-      "raw": "(tuple (batch-start none) (burn-height u979295) (window-elapsed false) (window-ends none) (window-open false))"
+      "raw": "(tuple (batch-start none) (burn-height u979300) (window-elapsed false) (window-ends none) (window-open false))"
     },
     {
       "label": "S8a 40 sats land in the treasury",
@@ -271,11 +271,11 @@
     },
     {
       "label": "S8a empty vault: fund-from-treasury opens (opened true)",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u40) (batch-start (some u979295)) (opened true)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u40) (batch-start (some u979300)) (opened true)))))"
     },
     {
       "label": "S8a batch-start = this burn height",
-      "raw": "(some u979295)"
+      "raw": "(some u979300)"
     },
     {
       "label": "S8a batch-start is the current burn height",
@@ -295,11 +295,11 @@
     },
     {
       "label": "S8b window open but the vault holds only dust: funding opens a fresh window (opened true)",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u20) (batch-start (some u979296)) (opened true)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u20) (batch-start (some u979301)) (opened true)))))"
     },
     {
       "label": "S8b batch-start moved",
-      "raw": "(some u979296)"
+      "raw": "(some u979301)"
     },
     {
       "label": "S8b batch-start is the current burn height",
@@ -319,11 +319,11 @@
     },
     {
       "label": "S8c elapsed + dust: funding opens a fresh window (opened true)",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000000) (batch-start (some u979299)) (opened true)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000000) (batch-start (some u979304)) (opened true)))))"
     },
     {
       "label": "S8c batch-start moved",
-      "raw": "(some u979299)"
+      "raw": "(some u979304)"
     },
     {
       "label": "S8c batch-start is the current burn height",
@@ -331,7 +331,7 @@
     },
     {
       "label": "S8c window open again",
-      "raw": "(tuple (batch-start (some u979299)) (burn-height u979299) (window-elapsed false) (window-ends (some u979302)) (window-open true))"
+      "raw": "(tuple (batch-start (some u979304)) (burn-height u979304) (window-elapsed false) (window-ends (some u979307)) (window-open true))"
     },
     {
       "label": "S8c router-swap on the new rewards -> u16031 (they rest at the mid first)",
@@ -351,11 +351,11 @@
     },
     {
       "label": "S8d elapsed + more than 72 sats: funding joins (opened false)",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1) (batch-start (some u979299)) (opened false)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1) (batch-start (some u979304)) (opened false)))))"
     },
     {
       "label": "S8d batch-start unchanged",
-      "raw": "(some u979299)"
+      "raw": "(some u979304)"
     },
     {
       "label": "S8d still elapsed: no re-arm",

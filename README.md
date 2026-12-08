@@ -49,7 +49,7 @@ citycoins/protocol `main` (`1f72c8d`).
 
 Ready for mainnet deployment (pending the deployer choice and the governance discussion):
 
-- `npm test`: the local suites on the pinned sources (vault `8a4f73b6…`, book `602cbbb7…`,
+- `npm test`: the local suites on the pinned sources (vault `9ad9cb18…`, book `06d81b88…`,
   proposal `3512c08b…`), compiled as Clarity 7 in Epoch 4.1: from Bitcoin block 979,500
   mainnet deploys every new contract as Clarity 7. The sources needed no change for it.
 - `clarinet check`: the three contracts compile as Clarity 7 against the live mainnet contracts.

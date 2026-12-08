@@ -1,48 +1,27 @@
 ;; Title: CCD015 - MiamiCoin Redemption Book, STX-denominated (MIA)
-;; Version: 0.1.0 (DRAFT - unaudited, not deployed)
-;; Summary: Vault-converted STX crosses a book of MIA sell offers at or below par; the MIA bought is burned.
-;; Description:
-;;   Solution 2's book. A fork of SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22
-;;   .mia-fair-faktory-v2 (in production against ccd013 since cycle 138),
-;;   reusing its sorted offer book, insertion sort, and frontier partial fill.
-;;   Three changes turn a settler marketplace into a DAO retirement mechanism:
+;; Version: 1.0.0
+;; Summary: STX from the ccd016 vault buys MIA sell offers at or below par,
+;; cheapest first; the MIA bought is burned.
 ;;
-;;   1. THE CONTRACT IS THE ONLY BUYER. Upstream, a settler spends their own STX
-;;      and receives the par-equivalent MIA, keeping the book's surplus in the
-;;      contract. Here `cross-book` spends only the STX this contract already
-;;      holds - pushed in by the ccd016 one-way vault after it converts the
-;;      DAO's sBTC rewards. Anyone may trigger it, and it takes no arguments:
-;;      funding is a plain transfer in, the budget IS the balance.
-;;   2. MIA IS BURNED, not delivered. No settler leg, no surplus accounting,
-;;      no seeding - everything acquired leaves supply permanently.
-;;   3. PAR IS THE DAO'S SNAPSHOT, not ccd013's frozen ratio. The same
-;;      formula-locked `update-par` as ccd015: a proposal decides WHEN par
-;;      moves, never WHAT it moves to. Asks are in uSTX, so the par check is a
-;;      direct comparison - no native price, no oracle, nothing to calibrate.
-;;      This is Solution 2's simplification: execution quality at the vault
-;;      replaced the oracle the sats-denominated book needs.
+;; Forked from SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.mia-fair-faktory-v2
+;; (sorted offer book, insertion sort, frontier partial fill), with three
+;; changes:
+;;   1. The contract is the only buyer: cross-book (anyone, no arguments)
+;;      spends only the STX it holds, pushed in by the vault.
+;;   2. MIA is burned, not delivered: no settler leg, no surplus accounting.
+;;   3. Par is the DAO's formula-locked snapshot (update-par): a proposal
+;;      decides when par moves, never what to. Asks are in uSTX, so the par
+;;      check is a direct comparison, with no oracle.
 ;;
-;;   Offers are gated at or below par at placement AND at cross time, so a
-;;   par refresh between rounds can never strand the book above the ceiling.
-;;
-;;   Accounting: a fill BURNS MIA AT PAR - extinguishing a claim worth
-;;   (par * amount) on the STX treasury - while PAYING ONLY the uSTX ask.
-;;   Because the payment is converted yield and never debits the STX treasury,
-;;   T is unchanged and only supply shrinks:
-;;
-;;       par_before = T / S        par_after = T / (S - burned)
-;;
-;;   So the full (par * amount) of retired claim accrues to holders who did not
-;;   sell. The ask discount does not create that surplus; it sets how much MIA
-;;   is retired per uSTX of yield - which is why the book fills cheapest first.
+;; Offers must be at or below par at placement and at cross time. A fill
+;; burns MIA worth par * amount of claim on the treasury T but pays only the
+;; ask from converted yield, so T stays and supply S shrinks:
+;;   par_before = T / S, par_after = T / (S - burned)
 
 ;; TRAITS
 
-;; Every principal in this file is a fully qualified mainnet address - trait,
-;; base-dao, treasuries, tokens - exactly like deployed ccd013, which lives at
-;; a different address than the DAO it serves. The file as written IS the
-;; mainnet artifact: no qualification pass at deployment, deployable from any
-;; address.
+;; Every principal is a fully qualified mainnet address: the file deploys as
+;; written, from any address.
 
 (impl-trait 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.extension-trait.extension-trait)
 
@@ -66,31 +45,21 @@
 (define-constant ONE_MILLION_MIA (* u1000000 MICRO_CITYCOINS))
 (define-constant MAX_OFFERS u50)
 (define-constant MAX_ASK u1000000000000000)
-;; Per-offer ceiling, as in the production book: keeps one seller from parking
-;; a position that soaks the crossing budget round after round - the queue
-;; stays competitive across many sellers. Enforced in change-offer too, so an
-;; offer cannot grow past it.
+;; per-offer ceiling (change-offer too): no seller soaks the budget every round
 (define-constant MAX_PER_TRANSACTION (* u10000000 MICRO_CITYCOINS)) ;; 10M MIA
 
-;; Offers, burns, and transfers are v2 only (v1 was migrated out by CCIP-013).
-;; v1 appears in exactly one place: the par formula's supply denominator, which
-;; the DAO ratified as combined v1 + v2 supply (see ccd013 initialize-redemption).
+;; Offers, burns and transfers are MIA v2 only; v1 counts only in par's supply
+;; (combined v1 + v2, as ratified for ccd013).
 (define-constant MIA_TOKEN_V2 'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2)
 
-;; The same treasury principals ccd014-pox5-staking-mia and the sats book hard-code,
-;; kept under the same names so the contracts read as one system.
 ;; STX backing the par formula counts, alongside the pox5 stake
 (define-constant MINING_TREASURY 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.ccd002-treasury-mia-mining-v3)
 ;; the pox5 staking contract CCIP-027 moved the mining treasury into
 (define-constant POX5_STAKING 'SPN4Y5QPGQA8882ZXW90ADC2DHYXMSTN8VAR8C3X.ccd014-pox5-staking-mia)
 
 ;; --- par -------------------------------------------------------------------
-;; Same model as ccd015: `update-par` (DAO-gated) commits the ratified
-;; formula's output - total STX backing over combined v1+v2 supply - scaled by
-;; PAR_SCALE. Frozen between DAO actions, refreshed between rounds by proposal,
-;; never settable to an arbitrary number. Starts at u0: the book accepts no
-;; offers and cannot cross until the DAO commits an initial par, because
-;; sellers cannot price an ask against a par that does not exist yet.
+;; update-par (DAO) commits the formula: STX backing over combined v1 + v2
+;; supply, scaled by PAR_SCALE. u0 until then: no offers, no crossing.
 (define-constant PAR_SCALE (pow u10 u8))
 
 ;; DATA VARS
@@ -98,7 +67,6 @@
 (define-data-var paused bool false)
 (define-data-var min-deposit uint (* u100000 MICRO_CITYCOINS))
 
-;; See the par section above. u0 until the DAO commits the first snapshot.
 (define-data-var par-scaled uint u0)
 
 (define-data-var offer-book (list 50 {
@@ -145,10 +113,8 @@
   )
 )
 
-;; Governance exit for the STX budget (bounty mw4761 H5): cross-book is the
-;; only other way STX leaves the book. Sends the whole balance to the MIA
-;; mining treasury, which par already counts as backing. Sellers are paid at
-;; fill time, so the book's STX is all unspent budget.
+;; DAO exit for the unspent STX budget (bounty mw4761 H5): all of it to the
+;; mining treasury, which par already counts as backing.
 (define-public (dao-recall-stx)
   (let ((balance (stx-get-balance current-contract)))
     (try! (is-dao-or-extension))
@@ -178,9 +144,7 @@
   )
 )
 
-;; Commit the ratified formula's current output as the fixed par. Serves both
-;; initialization and the between-rounds refresh; being formula-locked, a
-;; proposal can decide WHEN par moves but never WHAT it moves to.
+;; Commit the formula's current output as par (initialization and refresh).
 (define-public (update-par)
   (let ((snapshot (unwrap! (calculate-par) ERR_PAR_CALCULATION)))
     (try! (is-dao-or-extension))
@@ -329,22 +293,16 @@
 
 ;; --- crossing (the DAO side) ----------------------------------------------
 
-;; Spend the contract's own STX against the book, cheapest first, skipping
-;; anything above par, then burn everything acquired.
-;; Permissionless to CALL but not to fund: the STX allowance is bounded by the
-;; contract's own balance, so a caller can only ever trigger retirement using
-;; funds already committed here. There is nothing to extract - the MIA does not
-;; go to the caller, it is burned. Unlike the upstream settler model, the payer
-;; is this contract, so a resting seller may safely be the caller.
+;; Spend the contract's own STX on the book, cheapest first, skipping offers
+;; above par, and burn the MIA bought. Anyone may call; the payer is this
+;; contract and nothing goes to the caller, so a seller may call it too.
 (define-public (cross-book)
   (let ((budget (stx-get-balance current-contract)))
     (asserts! (not (var-get paused)) ERR_PAUSED)
     (asserts! (> budget u0) ERR_NO_BUDGET)
     (asserts! (> (var-get par-scaled) u0) ERR_PAR_NOT_SET)
     (let (
-        ;; as-contract? switches tx-sender to this contract so settle-step can
-        ;; pay from current-contract, and caps total STX out at `budget` - a
-        ;; runtime backstop that holds even if the fill arithmetic is wrong.
+        ;; the allowance caps STX out at `budget`, even if the fill math is wrong
         (res (try! (as-contract? ((with-stx budget))
           (fold settle-step (var-get offer-book) {
             remaining: budget,
@@ -383,13 +341,7 @@
 
 ;; READ ONLY FUNCTIONS
 
-;; Is `ask` uSTX for `amount` micro-MIA at or below par? Direct comparison -
-;; both sides are STX-denominated, so no price bridge is needed:
-;;   ask <= amount * par-scaled / PAR_SCALE
-;; cross-multiplied to avoid a truncating division:
-;;   ask * PAR_SCALE <= amount * par-scaled
-;; "At or below" matches the production book and the CCIP text; buying at par
-;; still accretes to holders because payment is yield, never treasury STX.
+;; ask <= amount * par-scaled / PAR_SCALE, cross-multiplied (no truncation)
 (define-read-only (at-or-below-par?
     (amount uint)
     (ask uint)
@@ -449,12 +401,9 @@
   )
 )
 
-;; The mining treasury, exactly as ccd013's ratified formula scopes it - just
-;; followed to where the funds now sit. ccd013 reads mining-v3 via stx-account
-;; (locked plus unlocked); CCIP-027 moved that treasury into
-;; ccd014-pox5-staking-mia, where it stacks under PoX-5, so this reads both.
-;; stx-account rather than stx-get-balance because the stacked STX is locked -
-;; a plain balance read sees it as zero.
+;; The mining treasury as ccd013's formula scopes it, now split between
+;; mining-v3 and ccd014-pox5-staking-mia (CCIP-027). stx-account counts the
+;; locked (stacked) STX that stx-get-balance would miss.
 (define-read-only (get-treasury-balance)
   (let (
       (mining-v3 (stx-account MINING_TREASURY))
@@ -466,11 +415,8 @@
   )
 )
 
-;; Combined v1 + v2 supply, exactly as ccd013's initialize-redemption counts it:
-;; v1 carries no decimals so it is scaled to micro before adding v2 (6 decimals).
-;; Literal principals, not constants: a contract-call? through a constant cannot
-;; be statically resolved, so the checker assumes it may write and rejects it
-;; inside define-read-only.
+;; Combined supply as ccd013 counts it: v1 (no decimals) scaled to micro, plus
+;; v2. Literal principals: a call through a constant is rejected in read-only.
 (define-read-only (get-mia-total-supply)
   (+
     (* MICRO_CITYCOINS
@@ -619,15 +565,10 @@
   )
 )
 
-;; Runs inside cross-book's as-contract?, so tx-sender is this contract and the
-;; STX allowance caps total payout at the budget. The par re-check makes a par
-;; refresh between placement and cross harmless: anything the new par no longer
-;; admits is kept, not filled. Frontier partial fill as in the production book:
-;; `taken` floors, so the owner is paid `remaining` for slightly less than
-;; pro-rata MIA (never worse than their ask), and the leftover record's implied
-;; price is <= its original price <= par, preserving both the par invariant and
-;; the ascending sort. After a partial, remaining is u0, so no later (pricier)
-;; offer can jump the queue - strict price priority.
+;; Inside cross-book's as-contract?. Re-checks par (an offer the current par
+;; no longer admits is kept, not filled). A frontier partial fill floors
+;; `taken`, so the seller never gets less than their ask and the remainder's
+;; price stays <= par and sorted; it ends the round (strict price priority).
 (define-private (settle-step
     (entry {
       owner: principal,

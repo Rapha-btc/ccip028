@@ -1,6 +1,6 @@
 {
-  "simulationId": "ccfbb69eae40252101d80c8ec9fa5a33",
-  "url": "https://stxer.xyz/simulations/mainnet/ccfbb69eae40252101d80c8ec9fa5a33",
+  "simulationId": "406fe670b5e19e8d7ee9b541c666c2ab",
+  "url": "https://stxer.xyz/simulations/mainnet/406fe670b5e19e8d7ee9b541c666c2ab",
   "checks": 32,
   "failures": 0,
   "failed": [],
@@ -11,22 +11,22 @@
   },
   "fork": {
     "synthetic": false,
-    "stacks_height": 9674892,
-    "burn_height": 979291,
-    "coinbase_height": 264749,
-    "block_time": 1796740109,
-    "burn_block_time": 1796740109,
-    "index_block_hash": "19ea42a9afa5896a9f93c9eb2526ff7bf785cb050454b1827ebc099ac6c01816",
-    "consensus_hash": "a2ce5b9fd4e90d31758f064dfedeabdca7ea8f2a",
-    "burn_header_hash": "00000000000000000000dad8d1b42d472b3afe736d369185e627ddc2fe980d6a",
-    "sortition_id": "448ca5a39a63c15b66a25f01335d6371f1aaeef53a825151cab2c528df73ad55",
+    "stacks_height": 9675181,
+    "burn_height": 979296,
+    "coinbase_height": 264753,
+    "block_time": 1796743451,
+    "burn_block_time": 1796743451,
+    "index_block_hash": "96666e0b9b885829000e3698e4e82d7e88d466d40e4a7bcf0911e8f7f41667f6",
+    "consensus_hash": "0f48d5d6d63745f41a5c46c6c1981f1b9807ba06",
+    "burn_header_hash": "000000000000000000014b7115dddfa0089afd628162076bb9856eaa9fbf8643",
+    "sortition_id": "5da15d3b44b2323aa846cf771cbc368abf9b36b10067e4a61b44f2c033ae3852",
     "epoch": "4.0"
   },
-  "vaultSha256": "8a4f73b68fc62fa0a18b5bb909205d93c1cf0907e62dbe98062724793b48a717",
-  "bookSha256": "602cbbb70150cc607b772f14a85cdac3dd6e1bfd97ccf733bd4399b8119c40f4",
-  "mid": "21762406201750",
-  "midTick": "-773",
-  "seedTick": "-773",
+  "vaultSha256": "9ad9cb18b416d9fbecaa507a54332dcfcc5a27f24216fd2a7a3ec46e36db0c79",
+  "bookSha256": "06d81b882c6b07a73564978e07d6f65151e80300af38f49ae7b9090a55306a79",
+  "mid": "21908130210996",
+  "midTick": "-774",
+  "seedTick": "-774",
   "poolStx": "5000000000",
   "steps": [
     {
@@ -47,7 +47,7 @@
     },
     {
       "label": "fund-from-treasury",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u200000) (batch-start (some u979291)) (opened true)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u200000) (batch-start (some u979296)) (opened true)))))"
     },
     {
       "label": "proxy sets the router cooldown to 0 (several splits in one block)",
@@ -55,14 +55,14 @@
     },
     {
       "label": "router zest-tick of the mid in uSTX per sat",
-      "raw": "772"
+      "raw": "773"
     },
     {
-      "label": "bin -773 holds the mid: 1 / price(-772) <= mid < 1 / price(-773)",
-      "raw": "(tuple (hi (ok u456644326308622)) (lo (ok u461210769571708)))"
+      "label": "bin -774 holds the mid: 1 / price(-773) <= mid < 1 / price(-774)",
+      "raw": "(tuple (hi (ok u452123095355071)) (lo (ok u456644326308622)))"
     },
     {
-      "label": "Z3 Zest quote for 20000 sats into the empty bin -773",
+      "label": "Z3 Zest quote for 20000 sats into the empty bin -774",
       "raw": "(ok (tuple (fee u1) (in u2) (out u4)))"
     },
     {
@@ -74,7 +74,7 @@
       "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u200000) (stx-balance u0))"
     },
     {
-      "label": "Z3a split 20000 sats on Zest at the mid's bin -773 of the empty pool -> the router refuses the Zest leg (u3002)",
+      "label": "Z3a split 20000 sats on Zest at the mid's bin -774 of the empty pool -> the router refuses the Zest leg (u3002)",
       "raw": "(err u3002)"
     },
     {
@@ -91,7 +91,7 @@
     },
     {
       "label": "Z4 Zest with no ticks, fallback DLMM (u1): Zest fills 0, DLMM re-sells all 20000",
-      "raw": "(ok (tuple (notification \"router-swap-split\") (payload (tuple (amount u20000) (dlmm u0) (jing u0) (limit-price u21544782139732) (mid u21762406201750) (out u43452074) (unsold u0) (velar u0) (velar-limit u21631831764539) (xyk u0) (zest u20000)))))"
+      "raw": "(ok (tuple (notification \"router-swap-split\") (payload (tuple (amount u20000) (dlmm u0) (jing u0) (limit-price u21689048908886) (mid u21908130210996) (out u43648937) (unsold u0) (velar u0) (velar-limit u21776681429730) (xyk u0) (zest u20000)))))"
     },
     {
       "label": "pool u3 is sBTC (x) / wstx (y)",
@@ -102,40 +102,40 @@
       "raw": "(ok u0)"
     },
     {
-      "label": "FIXTURE a real STX holder adds 5000 STX (y only) to bin -773 (the mid's bin)",
-      "raw": "(ok (tuple (dx u0) (dy u5000000000) (fee-x u0) (fee-y u1) (shares u1248079665848)))"
+      "label": "FIXTURE a real STX holder adds 5000 STX (y only) to bin -774 (the mid's bin)",
+      "raw": "(ok (tuple (dx u0) (dy u5000000000) (fee-x u0) (fee-y u1) (shares u1248671944431)))"
     },
     {
-      "label": "quote 50000 sats into bin -773",
-      "raw": "(ok (tuple (fee u150) (in u50000) (out u109154096)))"
+      "label": "quote 50000 sats into bin -774",
+      "raw": "(ok (tuple (fee u150) (in u50000) (out u110245517)))"
     },
     {
-      "label": "quote 50000 sats into bin -773",
-      "raw": "(ok (tuple (fee u150) (in u50000) (out u109154096)))"
+      "label": "quote 50000 sats into bin -774",
+      "raw": "(ok (tuple (fee u150) (in u50000) (out u110245517)))"
     },
     {
-      "label": "bin -773 holds the STX",
+      "label": "bin -774 holds the STX",
       "raw": "u5000000003"
     },
     {
       "label": "vault STX before Z1",
-      "raw": "u43452074"
+      "raw": "u43648937"
     },
     {
-      "label": "Z1 split 50000 sats all on Zest, ticks (-773)",
-      "raw": "(ok (tuple (notification \"router-swap-split\") (payload (tuple (amount u50000) (dlmm u0) (jing u0) (limit-price u21544782139732) (mid u21762406201750) (out u109154096) (unsold u0) (velar u0) (velar-limit u21631831764539) (xyk u0) (zest u50000)))))"
+      "label": "Z1 split 50000 sats all on Zest, ticks (-774)",
+      "raw": "(ok (tuple (notification \"router-swap-split\") (payload (tuple (amount u50000) (dlmm u0) (jing u0) (limit-price u21689048908886) (mid u21908130210996) (out u110245517) (unsold u0) (velar u0) (velar-limit u21776681429730) (xyk u0) (zest u50000)))))"
     },
     {
       "label": "vault STX after Z1",
-      "raw": "u152606170"
+      "raw": "u153894454"
     },
     {
-      "label": "Z2 split 60000 sats: 30000 Zest (tick -773) + 30000 DLMM",
-      "raw": "(ok (tuple (notification \"router-swap-split\") (payload (tuple (amount u60000) (dlmm u30000) (jing u0) (limit-price u21544782139732) (mid u21762406201750) (out u130658589) (unsold u0) (velar u0) (velar-limit u21631831764539) (xyk u0) (zest u30000)))))"
+      "label": "Z2 split 60000 sats: 30000 Zest (tick -774) + 30000 DLMM",
+      "raw": "(ok (tuple (notification \"router-swap-split\") (payload (tuple (amount u60000) (dlmm u30000) (jing u0) (limit-price u21689048908886) (mid u21908130210996) (out u131282548) (unsold u0) (velar u0) (velar-limit u21776681429730) (xyk u0) (zest u30000)))))"
     },
     {
       "label": "vault after the splits",
-      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u70000) (stx-balance u283264759))"
+      "raw": "(tuple (empty false) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u70000) (stx-balance u285177002))"
     }
   ]
 }
