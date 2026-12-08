@@ -11,7 +11,7 @@ const testDir = dirname(fileURLToPath(import.meta.url));
 const bookManifest = resolve(testDir, '../.build/harness/Clarinet.toml');
 
 test('ccd015 redemption book against the source-pinned Clarinet manifest', async function () {
-  const sim = await initSimnet(bookManifest, true, { trackCoverage: true });
+  const sim = await initSimnet(bookManifest, true, { trackCoverage: true, trackCosts: process.env.TEST_COSTS === '1' });
   const accounts = sim.getAccounts();
   const admin = accounts.get('deployer');
   const alice = accounts.get('wallet_1');
@@ -204,7 +204,7 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
 });
 test('mw4761 partly filled offers below 100k MIA can reprice but cannot add below the minimum', async function () {
   // Arrange: default minimum is 100k whole MIA, with six token decimals.
-  const sim = await initSimnet(bookManifest, true);
+  const sim = await initSimnet(bookManifest, true, { trackCosts: process.env.TEST_COSTS === '1' });
   const accounts = sim.getAccounts();
   const dao = accounts.get('deployer')!;
   const seller = accounts.get('wallet_1')!;

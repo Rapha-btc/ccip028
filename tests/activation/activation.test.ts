@@ -21,7 +21,7 @@ const PROPOSAL_CLARITY = Number(process.env.CLARITY_VERSION || 7);
 function ok(receipt: any) { expect(result(receipt)).toMatch(/^\(ok /); return receipt.result.value; }
 
 async function setup() {
-  const sim = await initSimnet('tests/.build/activation/Clarinet.toml', true);
+  const sim = await initSimnet('tests/.build/activation/Clarinet.toml', true, { trackCosts: process.env.TEST_COSTS === '1' });
   const accounts = sim.getAccounts();
   const deployer = accounts.get('deployer')!;
   const approvers: string[] = [];
@@ -253,4 +253,42 @@ test('mw4761 book STX recall requires DAO authority and sends the whole budget t
   ok(w.signal(w.approvers[1], 'recall-empty-book'));
   expect(result(w.signal(w.approvers[2], 'recall-empty-book'))).toBe('(err u15010)');
   expect(w.stx(BACKING[0])).toBe(miningBefore + 1234567n);
+});
+
+test('a contract that is not a DAO extension cannot drive the vault, whoever signs', async function () {
+  // Arrange: an active, funded vault and an attacker contract that relays the DAO-only calls.
+  const w = await setup();
+  w.activate();
+  ok(w.call('mock-ft', 'mint', [Cl.uint(500000), Cl.principal(TREASURY)]));
+  ok(w.call(VAULT, 'fund-from-treasury'));
+  const vault = `${w.deployer}.${VAULT}`;
+  const held = w.ft(vault);
+  expect(held).toBe(500000n);
+  const config = w.read(VAULT, 'get-config');
+  const attacker = `(define-public (sweep) (contract-call? '${vault} sweep))
+    (define-public (recall) (contract-call? '${vault} dao-recall-sbtc))
+    (define-public (window) (contract-call? '${vault} set-window-blocks u0))`;
+  expect(deployed(w.sim.deployContract('attacker', attacker, { clarityVersion: PROPOSAL_CLARITY }, w.stranger))).toBe(true);
+  const relay = `${w.stranger}.attacker`;
+
+  // Act and assert: refused for every signer, including an approver and the deployer.
+  for (const sender of [w.stranger, w.deployer, w.approvers[0]]) {
+    for (const fn of ['sweep', 'recall', 'window']) {
+      expect(result(w.call(relay, fn, [], sender))).toBe('(err u16000)');
+    }
+  }
+  expect(w.ft(vault)).toBe(held);
+  expect(w.ft(TREASURY)).toBe(0n);
+  expect(w.read(VAULT, 'get-config')).toEqual(config);
+
+  // Control: the same call made by a DAO-approved proposal goes through.
+  const proposal = `(impl-trait '${DAO}.proposal-trait.proposal-trait)
+    (define-public (execute (sender principal))
+      (begin
+        (asserts! (is-eq contract-caller '${BASE_DAO}) (err u1))
+        (try! (contract-call? .${VAULT} set-window-blocks u0))
+        (ok true)))`;
+  expect(deployed(w.sim.deployContract('window-zero', proposal, { clarityVersion: PROPOSAL_CLARITY }, w.deployer))).toBe(true);
+  for (const who of w.approvers.slice(0, 3)) ok(w.signal(who, 'window-zero'));
+  expect(w.read(VAULT, 'get-config').value['window-blocks']).toEqual(Cl.uint(0));
 });

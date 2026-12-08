@@ -12,7 +12,7 @@ function ok(receipt: any) {
 }
 
 async function setup() {
-  const sim = await initSimnet('tests/.build/harness/Clarinet.toml', true);
+  const sim = await initSimnet('tests/.build/harness/Clarinet.toml', true, { trackCosts: process.env.TEST_COSTS === '1' });
   const accounts = sim.getAccounts();
   const dao = accounts.get('deployer')!;
   const caller = accounts.get('wallet_1')!;

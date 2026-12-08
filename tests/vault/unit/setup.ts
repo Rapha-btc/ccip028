@@ -6,7 +6,7 @@ export {Cl};
 export const u = Cl.uint;
 export const ok = (r: any) => {expect(r.result.type, Cl.prettyPrint(r.result)).toBe('ok'); return r.result.value;};
 export async function boot() {
- const sim = await initSimnet('tests/.build/vault-unit/Clarinet.toml', true, {trackCoverage:true,trackCosts:false});
+ const sim = await initSimnet('tests/.build/vault-unit/Clarinet.toml', true, {trackCoverage:true,trackCosts: process.env.TEST_COSTS === '1'});
  track(sim);
  const admin = sim.getAccounts().get('deployer')!;
  const outsider = sim.getAccounts().get('wallet_1')!;

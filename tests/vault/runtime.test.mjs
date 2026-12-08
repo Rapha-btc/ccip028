@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 // (tests/harness); ends with a coverage gate written to tests/.build/reports.
 test('vault runtime walk', async () => {
 const harness=fileURLToPath(new URL('../.build/harness/',import.meta.url));
-const sim=await initSimnet(harness+'Clarinet.toml',true,{trackCoverage:true});
+const sim=await initSimnet(harness+'Clarinet.toml',true,{trackCoverage:true,trackCosts: process.env.TEST_COSTS === '1'});
 const accounts=sim.getAccounts(),admin=accounts.get('deployer'),alice=accounts.get('wallet_1'),bob=accounts.get('wallet_2');
 const V='ccd016-swap-vault-mia-v2',B='ccd015-redemption-book-mia-stx',u=Cl.uint,update=Cl.buffer(new Uint8Array()),zl=Cl.list([]),p=n=>`${admin}.${n}`,cp=n=>Cl.contractPrincipal(admin,n);
 let checks=0;const call=(n,f,a=[],sender=alice)=>sim.callPublicFn(n,f,a,sender);

@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "test": "vitest run",
+    "test:costs": "TEST_COSTS=1 vitest run",
     "test:activation": "vitest run --project activation",
     "test:book": "vitest run --project book",
     "test:vault": "vitest run --project vault --project vault-unit",

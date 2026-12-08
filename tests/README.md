@@ -22,6 +22,7 @@ as Clarity 6 until a Rendezvous release can load Epoch 4.1 (see `tests/fuzz/run.
 ```sh
 npm ci
 npm test             # all Clarinet SDK suites (builds the projects first)
+npm run test:costs   # the same with cost tracking (receipts carry costs; catches cost-limit failures)
 npm run coverage     # merged coverage of book and vault from the last `npm test`
 npm run check        # clarinet check of every generated project (needs the clarinet CLI)
 npm run fuzz:book    # Rendezvous: book invariants
@@ -37,7 +38,7 @@ the Clarity 7 build with a Rendezvous on clarinet-sdk 4.2 (stx-labs/rendezvous#3
 
 | Suite | Files | What it covers |
 | --- | --- | --- |
-| activation | [`activation/activation.test.ts`](activation/activation.test.ts) (11) | CCIP-028 through the real base-dao / ccd001-direct-execute / rewards treasury (mainnet requirements): who may execute, 3-of-5 signals, sunset, replay, atomic rollback, funding → swap → book → burn, DAO recalls |
+| activation | [`activation/activation.test.ts`](activation/activation.test.ts) (12) | CCIP-028 through the real base-dao / ccd001-direct-execute / rewards treasury (mainnet requirements): who may execute, 3-of-5 signals, sunset, replay, atomic rollback, funding → swap → book → burn, DAO recalls, a non-extension contract relaying the vault's DAO-only calls (refused for any signer) |
 | book | [`book/book.test.ts`](book/book.test.ts) (2) | every book function and branch; partly filled offers below the minimum |
 | vault | [`vault/harness.test.ts`](vault/harness.test.ts) (27) | when funding restarts the window (bounty mw4761 H2, incl. the 72-sat dust line), rejecting updates with an elevated taker rebate, Zest split legs (v6-1 route), split fallback venue |
 | | [`vault/runtime.test.mjs`](vault/runtime.test.mjs) (1) | one long walk through every vault entry point and guard |
