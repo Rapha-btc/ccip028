@@ -5,6 +5,8 @@ Deploy the book, vault and activation proposal from the same address, then have 
 The proposal requires no tokenholder ballot and preserves Direct Execute's approval threshold and sunset.
 It initializes a formula-based par, enables treasury funding for the vault, and fixes the launch configuration with a zero Pyth fee budget.
 After activation, anyone can submit the funding, conversion and redemption calls; recurring execution still needs a caller or runner.
+Activation itself moves no funds: it only sets par, the vault settings and the treasury permission.
+The governance discussion is [citycoins/governance#53](https://github.com/citycoins/governance/issues/53).
 
 ## Contracts
 
