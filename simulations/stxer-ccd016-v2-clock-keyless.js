@@ -31,7 +31,7 @@
 // Run: node simulations/stxer-ccd016-v2-clock-keyless.js
 import { uintCV, noneCV, standardPrincipalCV } from "@stacks/transactions";
 import {
-  liveSession, freshUpdate, patchedBaseDao, strip, assertVaultBindsLive, makeCheck, writeResult, bare, field,
+  liveSession, freshUpdate, patchedBaseDao, repoSource, assertVaultBindsLive, makeCheck, writeResult, bare, field,
   DEP, SBTC, P, SBTC_WHALE, STRANGER, REWARDS_TREASURY, DAO, BASE_DAO,
 } from "./_vault-live-v6-5.mjs";
 const DEPLOYER = DEP;
@@ -75,11 +75,11 @@ const RESTORE_SRC = `
 const st = makeCheck(), check = st.check;
 async function main() {
   console.log("=== ccd016-swap-vault-mia-v2 CLOCK, vault on the live Jing v6-5 stack, mainnet fork, keyless ===");
-  const vaultSrc = strip(`contracts/extensions/${VAULT}.clar`); assertVaultBindsLive(vaultSrc);
+  const vaultSrc = repoSource(`contracts/extensions/${VAULT}.clar`); assertVaultBindsLive(vaultSrc);
   const PROP = "ccip027-ccd016-dia-band-off", PROP_ID = `${DEPLOYER}.${PROP}`, RESTORE = "ccip-ccd016-dia-band-restore", RESTORE_ID = `${DEPLOYER}.${RESTORE}`;
   const propSrc = BAND_OFF_SRC;
   if (!propSrc.includes(".ccd016-swap-vault-mia-v2 set-dia-band-bps u0")) throw new Error("proposal does not set the band to 0");
-  const S = await liveSession({ deploys: [[BOOK, strip(`contracts/extensions/${BOOK}.clar`)], [VAULT, vaultSrc], [PROXY, PROXY_SRC], [PROP, propSrc], [RESTORE, RESTORE_SRC]], patches: [[BASE_DAO, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
+  const S = await liveSession({ deploys: [[BOOK, repoSource(`contracts/extensions/${BOOK}.clar`)], [VAULT, vaultSrc], [PROXY, PROXY_SRC], [PROP, propSrc], [RESTORE, RESTORE_SRC]], patches: [[BASE_DAO, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
   const { tx, ev, advance } = S;
   const lz = S.started(await freshUpdate(Number(S.tip0.block_time)));
   const UPD = lz.cv;

@@ -24,7 +24,7 @@
 // Run: node simulations/stxer-ccd016-v2-happy-path.js
 import { uintCV, noneCV, stringAsciiCV, falseCV, standardPrincipalCV, someCV } from "@stacks/transactions";
 import {
-  liveSession, freshUpdate, patchedBaseDao, strip, assertVaultBindsLive, makeCheck, writeResult, diaPush, num, bare, field,
+  liveSession, freshUpdate, patchedBaseDao, repoSource, assertVaultBindsLive, makeCheck, writeResult, diaPush, num, bare, field,
   DEP, MKT_ID, SBTC, WSTX, P, STX_WHALE, SBTC_WHALE, STRANGER, DIA, DIA_UPDATER, REWARDS_TREASURY, DAO,
 } from "./_vault-live-v6-5.mjs";
 
@@ -55,8 +55,8 @@ const PROXY_SRC = `
 const st = makeCheck(), check = st.check;
 async function main() {
   console.log("=== ccd016 v2 HAPPY PATH on the live Jing v6-5 stack: three windows (mainnet fork, Lazer) ===");
-  const vaultSrc = strip(`contracts/extensions/${VAULT}.clar`); assertVaultBindsLive(vaultSrc);
-  const S = await liveSession({ deploys: [[BOOK, strip(`contracts/extensions/${BOOK}.clar`)], [VAULT, vaultSrc], [PROXY, PROXY_SRC]], patches: [[`${DAO}.base-dao`, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
+  const vaultSrc = repoSource(`contracts/extensions/${VAULT}.clar`); assertVaultBindsLive(vaultSrc);
+  const S = await liveSession({ deploys: [[BOOK, repoSource(`contracts/extensions/${BOOK}.clar`)], [VAULT, vaultSrc], [PROXY, PROXY_SRC]], patches: [[`${DAO}.base-dao`, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
   const { tx, ev, advance } = S;
   const lz = S.started(await freshUpdate(Number(S.tip0.block_time)));
   const UPD = lz.cv, MID = lz.mid, ASK = (MID * (BPS + 1n)) / BPS;

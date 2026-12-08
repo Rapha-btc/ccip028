@@ -7,7 +7,7 @@
 // Fixtures kept from the v2 harnesses (disclosed in each file): base-dao is
 // patched (SetContractCode) so is-extension is true for the vault and for a
 // proxy contract that plays a passed proposal; DIA is pushed from its real
-// updater key with the Lazer prices. Book and vault deploy comment-stripped,
+// updater key with the Lazer prices. Book and vault deploy their exact bytes,
 // after their files are checked against tests/source-hashes.json.
 //
 // Steps run one at a time on one session (callContract / submitSimulationSteps)
@@ -32,7 +32,9 @@ export const DAO = "SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH";
 export const BASE_DAO = `${DAO}.base-dao`;
 export const P = (s) => (s.includes(".") ? contractPrincipalCV(...s.split(".")) : standardPrincipalCV(s));
 
-export const strip = (f) => (/contracts\/(extensions|proposals)\/(ccd01[56]|ccip028)-/.test(f) ? pinnedSource(f.replace(/^\.\//, "")) : fs.readFileSync(f, "utf8")).split("\n").filter((l) => !/^\s*;;/.test(l)).join("\n");
+// the exact repository bytes (the pinned files are checked against tests/source-hashes.json),
+// so trace-coverage.mjs counts these deployments by sha256
+export const repoSource = (f) => (/contracts\/(extensions|proposals)\/(ccd01[56]|ccip028)-/.test(f) ? pinnedSource(f.replace(/^\.\//, "")) : fs.readFileSync(f, "utf8"));
 export const sha = (f) => createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 const cv = (hex) => cvToString(deserializeCV(hex));
 export const fetchJson = (p) => fetchAny(p);

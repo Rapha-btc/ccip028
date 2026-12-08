@@ -1,105 +1,185 @@
 # Trace coverage: ccd015-redemption-book-mia-stx
 
-From `simulations/trace-coverage.mjs` on 2026-11-06, source at `contracts/extensions/ccd015-redemption-book-mia-stx.clar` at commit 37af4b4: 4 simulations, 211 transactions (12 without a trace), every evaluated expression read from the stxer debug traces. Counted by source: only deployments whose code has sha256 `b3526d4ce89e615108c1b6781bf67b6f8354e3880adb404883a30fbdd36ec65f` (the current file).
+From `simulations/trace-coverage.mjs` on 2026-12-08, source at contracts/extensions/ccd015-redemption-book-mia-stx.clar at 1d9fc01: 25 simulations, 927 transactions (49 without a trace), every evaluated expression read from the stxer debug traces.
+
+The 25 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from `results/`). The regenerate command writes the tool output only, without this paragraph. A sim counts only where it deployed the exact pinned bytes. Regenerate after `npm run sim`:
+
+```sh
+IDS=$(grep -rhoE 'mainnet/[0-9a-f]{32}' simulations/results | sed 's#.*/##' | sort -u | paste -sd,)
+node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redemption-book-mia-stx.clar --contract ccd015-redemption-book-mia-stx --clarity 6 --by-source --md --sims $IDS \
+  > simulations/TRACE-COVERAGE-ccd015-redemption-book-mia-stx.md
+```
 
 | metric | value |
 |---|---|
-| expressions executed / total | 312 / 433 (72.1%) |
-| code lines touched / total | 167 / 216 (77.3%) |
-| function-body lines touched / total (top-level definitions excluded) | 167 / 185 (90.3%) |
-| branch nodes: full / partial / never reached | 50: 29 / 20 / 1 |
+| expressions executed / total | 330 / 450 (73.3%) |
+| code lines touched / total | 174 / 223 (78.0%) |
+| function body lines touched / total (top-level definitions excluded) | 174 / 192 (90.6%) |
+| branch nodes (if / match / asserts! / try! / unwrap! family; guard arms = pass and fail) | 54: 35 full, 18 partial, 1 never reached |
 
-Branch nodes are `if` and `match` (two arms) and every guard: `asserts!`, `try!`, `unwrap!`, `unwrap-err!`, `unwrap-panic` (arms = pass and fail). A guard's fail arm counts only when the guard itself produced the error, not when an error from an argument passed through it. Expression totals exclude syntactic lists the evaluator never records (tuple key/value pairs, `let` binding lists, `as-contract?` allowance lists); their atoms count with the enclosing call. These rules are stricter than the Jing copy of the tool (which counted a reached `asserts!` as full), so the numbers are not comparable with the historical report.
+## Branches with one arm never taken (18)
 
-## Uncovered branch arms (21)
+| line | function | kind | state |
+|---|---|---|---|
+| 146 | dao-recall-stx | try! | one arm (pass only, fail never) |
+| 147 | dao-recall-stx | try! | one arm (pass only, fail never) |
+| 166 | update-par | unwrap! | one arm (pass only, fail never) |
+| 168 | update-par | asserts! | one arm (pass only, fail never) |
+| 197 | place-offer | unwrap-panic | one arm (pass only, fail never) |
+| 202 | place-offer | try! | one arm (pass only, fail never) |
+| 258 | cancel-offer | try! | one arm (pass only, fail never) |
+| 258 | cancel-offer | unwrap-panic | one arm (pass only, fail never) |
+| 284 | cross-book | try! | one arm (pass only, fail never) |
+| 297 | cross-book | try! | one arm (pass only, fail never) |
+| 298 | cross-book | try! | one arm (pass only, fail never) |
+| 357 | calculate-par | if | one arm (else only) |
+| 391 | get-mia-total-supply | unwrap-panic | one arm (pass only, fail never) |
+| 393 | get-mia-total-supply | unwrap-panic | one arm (pass only, fail never) |
+| 418 | push-rec | unwrap-panic | one arm (pass only, fail never) |
+| 445 | refund-rec | try! | one arm (pass only, fail never) |
+| 500 | settle-step | unwrap-panic | one arm (pass only, fail never) |
+| 511 | settle-step | unwrap-panic | one arm (pass only, fail never) |
 
-Fork column: **yes** = a reasonable new stxer scenario on the live fork reaches it; **fixture** = needs a patched contract (`setContractCode`); **no** = unreachable with the live dependencies.
+## Branch nodes never reached (1)
 
-| line | function | kind | arm never taken | reason | fork |
-|---|---|---|---|---|---|
-| 151 | update-par | unwrap! | fail | calculate-par returns none only with zero supply or an empty mining treasury | yes |
-| 153 | update-par | asserts! | fail | snapshot = treasury * 1e8 / supply is 0 only with a dust treasury | yes |
-| 179 | place-offer | try! | fail | place-offer with more MIA than the seller holds not exercised | yes |
-| 182 | place-offer | unwrap-panic | fail | element-at? on a full book (len = MAX_OFFERS > 0) is always some | no |
-| 187 | place-offer | try! | fail | refund of the evicted offer: the book always holds that escrow | no |
-| 219 | change-offer | asserts! | fail | ERR_BELOW_MIN_DEPOSIT in change-offer needs min-deposit raised after the offer was placed | yes |
-| 223 | change-offer | try! | fail | change-offer adding more MIA than the seller holds not exercised | yes |
-| 226 | change-offer | if | else | change-offer always re-inserted the offer; never appended at the end (only offer, or the worst price) | yes |
-| 239 | cancel-offer | try! | fail | cancel refund: the book always holds the offer's escrow | no |
-| 239 | cancel-offer | unwrap-panic | fail | element-at? mine u0 after (> (len mine) u0) is always some | no |
-| 265 | cross-book | try! | fail | with-stx budget backstop: settle-step pays at most `remaining` | no |
-| 278 | cross-book | try! | fail | with-ft allowance = acquired, burn moves exactly acquired | no |
-| 279 | cross-book | try! | fail | burn of MIA the book holds cannot fail | no |
-| 338 | calculate-par | if | then | calculate-par's none arm (zero supply or empty treasury) | yes |
-| 372 | get-mia-total-supply | unwrap-panic | fail | MIA v1 get-total-supply always returns ok | no |
-| 374 | get-mia-total-supply | unwrap-panic | fail | MIA v2 get-total-supply always returns ok | no |
-| 399 | push-rec | unwrap-panic | fail | the book is capped at MAX_OFFERS <= 50 before every append | no |
-| 411 | find-owner-step | if | both (node never reached) | find-owner-step only runs from get-offer, a read-only never called inside a traced tx | yes |
-| 426 | refund-rec | try! | fail | refund of MIA the book holds cannot fail | no |
-| 481 | settle-step | unwrap-panic | fail | STX payout inside the with-stx budget, to a non-contract owner, cannot fail | no |
-| 492 | settle-step | unwrap-panic | fail | partial-fill STX payout, same as above | no |
-
-## Uncovered function-body lines (18)
-
-| function | lines | reason |
+| line | function | kind |
 |---|---|---|
-| callback | 125 | public no-op `(ok true)`; nothing calls it |
-| get-par-ustx | 308 | read-only, not called inside any traced tx |
-| get-par-ustx-per-1m-mia | 313 | read-only, not called inside any traced tx |
-| get-offer | 325 | read-only, not called inside any traced tx |
-| get-book-totals | 328 | read-only, not called inside any traced tx |
-| get-info | 380, 381, 382, 383, 384, 385, 387, 388, 389 | read-only, not called inside any traced tx |
-| find-owner-step | 411, 412, 413 | only called from get-offer (read-only, untraced) |
-| sum-step | 421 | only called from get-book-totals (read-only, untraced) |
+| 430 | find-owner-step | if |
 
-**Top-level definitions** (31 lines: 47, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 65, 66, 67, 68, 73, 78, 83, 85, 94, 98, 99, 102, 104, 105, 106, 108, 110, 111): Constants, error codes, data vars and trait lines execute only at deploy (no trace).
+## Uncovered code lines by function
 
-## What a new fork scenario could still reach
+| function | lines |
+|---|---|
+| (top) | 47, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 65, 66, 67, 68, 73, 78, 83, 85, 94, 98, 99, 102, 104, 105, 106, 108, 110, 111 |
+| get-info | 399, 400, 401, 402, 403, 404, 406, 407, 408 |
+| find-owner-step | 430, 431, 432 |
+| callback | 125 |
+| get-par-ustx | 327 |
+| get-par-ustx-per-1m-mia | 332 |
+| get-offer | 344 |
+| sum-step | 440 |
+| get-book-totals | 347 |
 
-- **Par cannot be computed** (L151, L153, L338 then-arm): a sim-dao-proxy withdraws the MIA mining treasury's STX (all of it for L151/L338, all but dust for L153), then `update-par`.
-- **Seller lacks the MIA** (L179, L223): `place-offer` / `change-offer` with an amount above the seller's balance.
-- **Min deposit raised under an offer** (L219): place at the 100,000 MIA min, sim-dao-proxy `set-min-deposit` higher, `change-offer none <ask>`.
-- **Offer re-appended** (L226 else-arm): `change-offer` on the only offer in the book, or to an ask worse than every other offer.
-- **get-offer and the other read-onlys** (L411 and the uncovered body lines): call them inside a tx (a sim-only wrapper contract), since stxer traces transactions, not read-only evaluations. Pure reporting code, low value.
+## Expressions not executed, by function
 
-## Unreachable with the live dependencies
-
-Unwraps on SIP-010 `get-total-supply` (L372, L374), escrow refunds and burns of MIA the book holds (L187, L239 try!, L279, L426), exact-amount / budget allowances (L265, L278), STX payouts inside the budget (L481, L492), `element-at?` after a length check (L182, L239 unwrap-panic) and the 50-cap append (L399).
+| function | expressions |
+|---|---|
+| (top) | 79 |
+| get-info | 10 |
+| find-owner-step | 7 |
+| sum-step | 7 |
+| get-offer | 4 |
+| get-par-ustx | 3 |
+| get-par-ustx-per-1m-mia | 3 |
+| get-book-totals | 3 |
+| get-offer-count | 2 |
+| callback | 1 |
+| get-offer-book | 1 |
 
 ## Per simulation (cumulative executed expressions of ccd015-redemption-book-mia-stx)
 
 | sim | txs | before | after |
 |---|---|---|---|
-| `7b6d5d12` | 6 | 0 | 67 |
-| `c867b81a` | 80 | 67 | 526 |
-| `010ec971` | 110 | 526 | 553 |
-| `d45fb46d` | 15 | 553 | 554 |
+| `06ead5b7` | 14 | 0 | 91 |
+| `0907a9cf` | 78 | 91 | 91 |
+| `0be4d4a2` | 14 | 91 | 91 |
+| `12e47d66` | 31 | 91 | 91 |
+| `1d08724c` | 22 | 91 | 91 |
+| `1f00ae1a` | 18 | 91 | 91 |
+| `22a0b5a1` | 29 | 91 | 91 |
+| `22ce026a` | 10 | 91 | 91 |
+| `2475c595` | 26 | 91 | 91 |
+| `4d455cf3` | 21 | 91 | 91 |
+| `50142e76` | 74 | 91 | 91 |
+| `52117a87` | 80 | 91 | 531 |
+| `5938b1a2` | 20 | 531 | 556 |
+| `6300e680` | 49 | 556 | 556 |
+| `6c0294e6` | 29 | 556 | 561 |
+| `7172ed27` | 6 | 561 | 561 |
+| `80f9082c` | 110 | 561 | 588 |
+| `97500824` | 13 | 588 | 588 |
+| `9c19b95f` | 34 | 588 | 588 |
+| `9d783eb7` | 10 | 588 | 588 |
+| `a0a8b6f8` | 15 | 588 | 588 |
+| `abd3ffdf` | 150 | 588 | 588 |
+| `e4f0e93f` | 49 | 588 | 588 |
+| `ecf34365` | 10 | 588 | 588 |
+| `f3480f21` | 15 | 588 | 588 |
 
 ## Provenance and trace diagnostics
 
-source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 37af4b4, sha256 `b3526d4ce89e615108c1b6781bf67b6f8354e3880adb404883a30fbdd36ec65f`. Only deployments with that exact code are counted.
+source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 1d9fc01, sha256 `8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a`. Only deployments with that exact code are counted.
 
 | item | count |
 |---|---|
-| transactions | 211 |
-| no trace returned by stxer | 12 |
+| transactions | 927 |
+| no trace returned by stxer | 49 |
 | trace decode errors | 0 |
-| calls to a counted instance | 102 |
+| calls to a counted market instance | 141 |
 | ... of which without a trace | 0 |
 | ... of which decode errors | 0 |
 
 | sim | counted instances |
 |---|---|
-| `7b6d5d12` | ccd015-redemption-book-mia-stx |
-| `c867b81a` | ccd015-redemption-book-mia-stx |
-| `010ec971` | ccd015-redemption-book-mia-stx |
-| `d45fb46d` | ccd015-redemption-book-mia-stx |
+| `06ead5b7` | ccd015-redemption-book-mia-stx |
+| `0907a9cf` | ccd015-redemption-book-mia-stx |
+| `0be4d4a2` | ccd015-redemption-book-mia-stx |
+| `12e47d66` | ccd015-redemption-book-mia-stx |
+| `1d08724c` | ccd015-redemption-book-mia-stx |
+| `1f00ae1a` | ccd015-redemption-book-mia-stx |
+| `22a0b5a1` | none |
+| `22ce026a` | ccd015-redemption-book-mia-stx |
+| `2475c595` | ccd015-redemption-book-mia-stx |
+| `4d455cf3` | ccd015-redemption-book-mia-stx |
+| `50142e76` | ccd015-redemption-book-mia-stx |
+| `52117a87` | ccd015-redemption-book-mia-stx |
+| `5938b1a2` | ccd015-redemption-book-mia-stx |
+| `6300e680` | ccd015-redemption-book-mia-stx |
+| `6c0294e6` | ccd015-redemption-book-mia-stx |
+| `7172ed27` | ccd015-redemption-book-mia-stx |
+| `80f9082c` | ccd015-redemption-book-mia-stx |
+| `97500824` | ccd015-redemption-book-mia-stx |
+| `9c19b95f` | ccd015-redemption-book-mia-stx |
+| `9d783eb7` | ccd015-redemption-book-mia-stx |
+| `a0a8b6f8` | ccd015-redemption-book-mia-stx |
+| `abd3ffdf` | ccd015-redemption-book-mia-stx |
+| `e4f0e93f` | ccd015-redemption-book-mia-stx |
+| `ecf34365` | ccd015-redemption-book-mia-stx |
+| `f3480f21` | ccd015-redemption-book-mia-stx |
 
 | excluded deployment (name@hash) | sims |
 |---|---|
-| ccd016-swap-vault-mia-v2@ac0c305f8bfc | 1 |
-| ccip028-activate-mia-fair-redemption@8826bc5d6abe | 1 |
+| ccd015-redemption-book-mia-stx@b73604e285d9 | 1 |
+| ccd016-swap-vault-mia-v2@0a56ce1f2b0f | 21 |
+| ccd016-swap-vault-mia-v2@7f26ee7c13e0 | 1 |
+| ccip-ccd016-dia-band-restore@b64ffa43801f | 1 |
+| ccip027-ccd016-dia-band-off@0c6f63f09035 | 1 |
+| ccip028-activate-mia-fair-redemption@8826bc5d6abe | 12 |
 | sim-ccd015-update-par@1c5bb282b8ff | 1 |
+| sim-dao-proxy@160bef279362 | 1 |
+| sim-dao-proxy@1cc88a8bee4f | 1 |
+| sim-dao-proxy@2efc1a6f5b1a | 1 |
+| sim-dao-proxy@b2e163b1f4a0 | 1 |
+| sim-dao-proxy@b2feebef6685 | 1 |
+| sim-dao-proxy@b5060b6ab25a | 1 |
+| sim-dao-proxy@d18facde311a | 1 |
+| sim-dao-proxy@e23dd667a8d3 | 1 |
+| sim-emergency-dao-proxy@e0a690594abf | 2 |
+| sim-neg-b-min-200k@7cd2a98aedfc | 1 |
+| sim-neg-b-par-first@1c5bb282b8ff | 1 |
+| sim-neg-v-1@6705135d318e | 1 |
+| sim-neg-v-2@68995ac77da1 | 1 |
+| sim-neg-v-3@fad4a3f80029 | 1 |
+| sim-neg-v-4@399e11ef5bb3 | 1 |
+| sim-neg-v-5@cf1d4c176200 | 1 |
+| sim-neg-v-6@0c205d4486fe | 1 |
+| sim-neg-v-7@f93b9724d044 | 1 |
+| sim-neg-v-band-1@1cb6b8835b4f | 1 |
+| sim-neg-v-dia-split@c568d1d37685 | 1 |
+| sim-neg-v-recall-empty@bded9a96b1b4 | 1 |
+| sim-neg-v-slippage-0@528a4e94970d | 1 |
+| sim-neg-v-spread-51@cec8a8bebf8c | 1 |
+| sim-neg-v-trim-500@68a6675e9d8f | 1 |
 | sim-p-min-100k@41548ba2174e | 1 |
 | sim-p-min-200k@7cd2a98aedfc | 1 |
 | sim-p-min-zero@46f422a84e3d | 1 |
@@ -109,3 +189,11 @@ source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 37af4b4, sha2
 | sim-p-unpause@9a9084e8e297 | 1 |
 | sim-p-withdraw-par3@39883a96e862 | 1 |
 | sim-stx-send@312add0774bb | 2 |
+| sim-stx-send@ee7fd5652ae8 | 3 |
+| test-recall-fixed@b139bb0e9554 | 1 |
+| test-recall-plain@a4316bf7d4a0 | 1 |
+| test-recall-stx-empty@70d483226f01 | 1 |
+| test-recall-stx@70d483226f01 | 1 |
+| test-sweep-empty@a524fda62337 | 1 |
+| test-sweep@a524fda62337 | 1 |
+

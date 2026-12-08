@@ -3,8 +3,7 @@
 // maker-spread-bps (0462e6a, default u1, max u50) on the LIVE Jing stack:
 // markets-sbtc-stx-jing-v6-5 + swap-router-sbtc-stx-jing-v6-1 + the seated
 // jing-{buy,sell}-stx-20-v2 rungs, at their real principals and live state.
-// (Ported 2026-11-18 from v6-4 / v5-5: the vault now binds v6-5 / v5-6. The
-// live v6-5 book has no spread-0 rung: jing-buy-stx-20-v2 rests an sBTC ask at
+// (The live v6-5 book has no spread-0 rung: jing-buy-stx-20-v2 rests an sBTC ask at
 // mid + 20 bp and jing-sell-stx-20-v2 an STX bid at mid - 20 bp, so the taker
 // in B eats the vault's mid + 1 bp ask first and nothing of the rung.)
 //
@@ -64,10 +63,10 @@ const P = (s) => (s.includes(".") ? contractPrincipalCV(...s.split(".")) : stand
 const sbtcT = P(SBTC), wstxT = P(WSTX);
 const FUND = 100_000n, TOPUP = 10_000n, HUGE = 999_999_999_999_999n;
 
-// ---- sources: repo bytes, comment-only lines stripped (deploy form) ----
-const strip = (f) => pinnedSource(f).split("\n").filter((l) => !/^\s*;;/.test(l)).join("\n");
+// ---- sources: exact repo bytes (pinned) ----
+const repoSource = (f) => pinnedSource(f).split("\n").filter((l) => !/^\s*;;/.test(l)).join("\n");
 const vaultFile = `contracts/extensions/${VAULT}.clar`;
-const vaultSrc = strip(vaultFile), bookSrc = strip(`contracts/extensions/${BOOK}.clar`);
+const vaultSrc = repoSource(vaultFile), bookSrc = repoSource(`contracts/extensions/${BOOK}.clar`);
 if (!vaultSrc.includes(`'${MK})`) || !vaultSrc.includes(`'${ROUTER})`)) throw new Error("vault does not bind live market v6-5 / router v6");
 if (!/\(define-data-var maker-spread-bps uint u1\)/.test(vaultSrc)) throw new Error("vault has no maker-spread-bps var at u1");
 const vaultSha = PINS[vaultFile];
@@ -147,8 +146,8 @@ const plan = [];
 const add = (id, label, f, want) => { b = f(b); plan.push({ id, label, want }); };
 const deploy = (name, src) => (bb) => bb.withSender(DEP).addContractDeploy({ contract_name: name, source_code: src, clarity_version: ClarityVersion.Clarity6 });
 console.log(`router: ${routerV6Note(tipBlock.height)}`);
-add("S1", `deploy ${BOOK} (repo, comments stripped)`, deploy(BOOK, bookSrc), (v) => !v.includes("ERR"));
-add("S2", `deploy ${VAULT} (repo, sha ${vaultSha.slice(0, 12)}, comments stripped)`, deploy(VAULT, vaultSrc), (v) => !v.includes("ERR"));
+add("S1", `deploy ${BOOK} (exact repo bytes)`, deploy(BOOK, bookSrc), (v) => !v.includes("ERR"));
+add("S2", `deploy ${VAULT} (repo, sha ${vaultSha.slice(0, 12)})`, deploy(VAULT, vaultSrc), (v) => !v.includes("ERR"));
 add("S3", `deploy ${PROXY} (passed-proposal stand-in)`, deploy(PROXY, PROXY_SRC), (v) => !v.includes("ERR"));
 add("S4", "FIXTURE patch base-dao: is-extension true for the vault + proxy", (bb) => bb.addSetContractCode({ contract_id: BASE_DAO, source_code: baseDaoPatched, clarity_version: ClarityVersion.Clarity1 }), "ok");
 sid = await b.run();

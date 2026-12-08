@@ -1,7 +1,6 @@
 // stxer-ccd016-v2-fixes.js
 // SELF-VERIFYING stxer mainnet-fork harness for the ccd016-swap-vault-mia-v2
-// fixes from the v6-3 submit + settle audit bounty (jing-contracts-v3
-// README-audit-bounty-v6-3-submit-settle.md):
+// fixes from the v6-3 submit + settle audit bounty (citycoins/protocol#92):
 //   Nested Quinn L-1  router-swap sells what fits inside the floor, keeps the
 //                     rest, and reverts u16047 when ROUTER_SLACK_SATS (72) or
 //                     fewer sats sold
@@ -28,7 +27,7 @@
 import fs from "node:fs";
 import { uintCV, stringAsciiCV, falseCV, noneCV, standardPrincipalCV, deserializeCV, cvToString, someCV } from "@stacks/transactions";
 import {
-  liveSession, freshUpdate, patchedBaseDao, strip, sha, assertVaultBindsLive, makeCheck, writeResult, diaPush, num, bare, field,
+  liveSession, freshUpdate, patchedBaseDao, repoSource, sha, assertVaultBindsLive, makeCheck, writeResult, diaPush, num, bare, field,
   DEP, MKT_ID, ROUTER_ID, SBTC, WSTX, P, STX_WHALE, SBTC_WHALE, STRANGER, DIA, DIA_UPDATER, REWARDS_TREASURY, DAO, BASE_DAO,
 } from "./_vault-live-v6-5.mjs";
 const DEPLOYER = DEP;
@@ -70,7 +69,7 @@ function takeFor(price, target) {
 const st = makeCheck(), check = st.check;
 async function main() {
   console.log("=== ccd016-swap-vault-mia-v2 FIXES on the live Jing v6-5 stack: L-1 partial router-swap / u16047, #7 market dust, #8 allowance ===");
-  const bookSrc = strip(`contracts/extensions/${BOOK}.clar`), vaultSrc = strip(`contracts/extensions/${VAULT}.clar`);
+  const bookSrc = repoSource(`contracts/extensions/${BOOK}.clar`), vaultSrc = repoSource(`contracts/extensions/${VAULT}.clar`);
   assertVaultBindsLive(vaultSrc);
   for (const needle of ["ROUTER_SLACK_SATS u72", "(+ amount (* u2 (get min-token-x mins)))", "(define-private (market-total)", "MAX_WINDOW_BLOCKS u1008"])
     if (!vaultSrc.includes(needle)) throw new Error(`vault source lacks ${needle}`);

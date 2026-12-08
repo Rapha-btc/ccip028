@@ -34,7 +34,7 @@
 // Run: node simulations/stxer-ccd016-v2-pyth-fee.js
 import { uintCV, stringAsciiCV, noneCV, standardPrincipalCV, deserializeCV, cvToString, someCV, getAddressFromPrivateKey } from "@stacks/transactions";
 import {
-  liveSession, freshUpdate, patchedBaseDao, strip, assertVaultBindsLive, makeCheck, writeResult, diaPush, num, bare, field,
+  liveSession, freshUpdate, patchedBaseDao, repoSource, assertVaultBindsLive, makeCheck, writeResult, diaPush, num, bare, field,
   DEP, MKT_ID, ROUTER_ID, SBTC, WSTX, P, STX_WHALE, SBTC_WHALE, STRANGER, DIA, DIA_UPDATER, REWARDS_TREASURY, BASE_DAO,
 } from "./_vault-live-v6-5.mjs";
 const DEPLOYER = DEP;
@@ -66,7 +66,7 @@ const printsOf = (evs, contract) => evs.filter(e => e.type === "contract_event" 
 const st = makeCheck(), check = st.check;
 async function main() {
   console.log("=== ccd016-swap-vault-mia-v2 PYTH FEE BUDGET on the live Jing v6-5 stack (mainnet fork) ===");
-  const bookSrc = strip(`contracts/extensions/${BOOK}.clar`), vaultSrc = strip(`contracts/extensions/${VAULT}.clar`);
+  const bookSrc = repoSource(`contracts/extensions/${BOOK}.clar`), vaultSrc = repoSource(`contracts/extensions/${VAULT}.clar`);
   assertVaultBindsLive(vaultSrc);
   for (const needle of ["(define-constant MAX_PYTH_FEE_BUDGET u10000000)", "(define-data-var pyth-fee-budget uint u0)", "(define-public (set-pyth-fee-budget"])
     if (!vaultSrc.includes(needle)) throw new Error(`vault source lacks ${needle}`);

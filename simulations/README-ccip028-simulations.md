@@ -33,14 +33,14 @@ executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (
 | Vault: when funding restarts the window (bounty mw4761 H2), 4 forks | 104/104 | [A](https://stxer.xyz/simulations/mainnet/0be4d4a2f37b82b74b5eba74f36d7596), [B](https://stxer.xyz/simulations/mainnet/22ce026a513024a03684fa59578f98b0), [C](https://stxer.xyz/simulations/mainnet/06ead5b7d4990a0e633d3152b898bceb), [D](https://stxer.xyz/simulations/mainnet/9d783eb771433778e9a03c07d4cff97d) | [result.json](results/ccd016-window-restart/result.json) |
 | Vault: stale or high-rebate Lazer updates refused by router-swap | 28/28 | [stxer](https://stxer.xyz/simulations/mainnet/ecf34365ecd5b8c0bbc06143ef056c3b) | [result.json](results/ccd016-router-stale/result.json) |
 | **Vault: DAO `sweep`** of sBTC and STX to the rewards treasury; refused for non-DAO callers; empty sweep | 41/41 | [stxer](https://stxer.xyz/simulations/mainnet/4d455cf3dc7acf819d2ad09a77cb6818) | [result.json](results/ccd016-sweep/result.json) |
-| **Vault: Zest leg on router v6-1** (pool u3): empty pool behaviour, then a seeded bin fills the vault's Zest slice and a Zest + DLMM split | 32/32 | [stxer](https://stxer.xyz/simulations/mainnet/45c10ce2f4221d11d4c6ef9c92690ea8) | [zest-leg.json](results/ccd016-v2/zest-leg.json) |
-| Vault coverage (every entry point and guard) | 113/113 | [stxer](https://stxer.xyz/simulations/mainnet/d7983ee3409f7ff298f8ef378cc744e9) | [coverage.json](results/ccd016-v2/coverage.json) |
-| Vault happy path: three windows (sold out by a taker; reclaimed and router-swapped; rests again) | 55/55 | [stxer](https://stxer.xyz/simulations/mainnet/c1ac11d94080478ce11f9c37367f2859) | [happy-path.json](results/ccd016-v2/happy-path.json) |
-| Vault parked on a full book, DAO reclaim, readmit, reclaim and sale | 174/174 | [stxer](https://stxer.xyz/simulations/mainnet/d847806781f1a81216c26c563bfa01bc) | [parked.json](results/ccd016-v2/parked.json) |
-| Vault clock without keys, DIA escape hatch, dust line | 96/96 | [stxer](https://stxer.xyz/simulations/mainnet/ed9f172b2f2ff8d55ce26d9211de6e61) | [clock-keyless.json](results/ccd016-v2/clock-keyless.json) |
-| Vault fixes: partial router sale and u16047, market dust at close-batch, router allowance | 93/93 | [stxer](https://stxer.xyz/simulations/mainnet/4910e9138b5a87ecbdced7f36d6670be) | [fixes.json](results/ccd016-v2/fixes.json) |
-| Vault Pyth fee budget | 65/65 | [stxer](https://stxer.xyz/simulations/mainnet/5786b963aae189bfa71a9a730f9e97f6) | [pyth-fee.json](results/ccd016-v2/pyth-fee.json) |
-| Vault maker spread (rests at mid + 1 bp ahead of a 20 bp maker) | 59/59 | [stxer](https://stxer.xyz/simulations/mainnet/0f2d36044fda85359e72c03246865234) | [maker-spread.json](results/ccd016-v2/maker-spread.json) |
+| **Vault: Zest leg on router v6-1** (pool u3): empty pool behaviour, then a seeded bin fills the vault's Zest slice and a Zest + DLMM split | 32/32 | [stxer](https://stxer.xyz/simulations/mainnet/a0a8b6f8ac11b405416114079cfd667e) | [zest-leg.json](results/ccd016-v2/zest-leg.json) |
+| Vault coverage (every entry point and guard) | 113/113 | [stxer](https://stxer.xyz/simulations/mainnet/50142e76f5fba189c78cbed3bab75bcd) | [coverage.json](results/ccd016-v2/coverage.json) |
+| Vault happy path: three windows (sold out by a taker; reclaimed and router-swapped; rests again) | 55/55 | [stxer](https://stxer.xyz/simulations/mainnet/12e47d6645fd95bff0359b37c37f2bac) | [happy-path.json](results/ccd016-v2/happy-path.json) |
+| Vault parked on a full book, DAO reclaim, readmit, reclaim and sale | 174/174 | [stxer](https://stxer.xyz/simulations/mainnet/abd3ffdfa0b6cc8e4b2adad785f5b2cb) | [parked.json](results/ccd016-v2/parked.json) |
+| Vault clock without keys, DIA escape hatch, dust line | 96/96 | [stxer](https://stxer.xyz/simulations/mainnet/e4f0e93fb4afda5f083ded412651484d) | [clock-keyless.json](results/ccd016-v2/clock-keyless.json) |
+| Vault fixes: partial router sale and u16047, market dust at close-batch, router allowance | 93/93 | [stxer](https://stxer.xyz/simulations/mainnet/6300e680e0072352b35625d4175c1b2e) | [fixes.json](results/ccd016-v2/fixes.json) |
+| Vault Pyth fee budget | 65/65 | [stxer](https://stxer.xyz/simulations/mainnet/9c19b95fd6c61cab024ab7ff1575f709) | [pyth-fee.json](results/ccd016-v2/pyth-fee.json) |
+| Vault maker spread (rests at mid + 1 bp ahead of a 20 bp maker) | 59/59 | [stxer](https://stxer.xyz/simulations/mainnet/22a0b5a10eac8524db21c23cc5f96e06) | [maker-spread.json](results/ccd016-v2/maker-spread.json) |
 | Vault negative paths (exact error codes, nothing moves) | 123/123 | [stxer](https://stxer.xyz/simulations/mainnet/0907a9cf383a1d3dc114eaacf041ebb7) | [ccd016-v2-negatives.json](results/coverage-negatives/ccd016-v2-negatives.json) |
 | Vault emergency sale on DIA (incl. a split that sells nothing: u16050) | 42/42 | [stxer](https://stxer.xyz/simulations/mainnet/2475c5958a50a2afdc1004fa8e9ea0ce) | [emergency-dia.json](results/ccd016-v2/emergency-dia.json) |
 | Vault emergency sale on the native RFQ price | 41/41 | [stxer](https://stxer.xyz/simulations/mainnet/1d08724c3f5715f7e74da6c0e66ffb5b) | [emergency-native.json](results/ccd016-v2/emergency-native.json) |
@@ -80,24 +80,20 @@ Each script lists its fixtures in its header and report. In short:
 - **Live book state moves.** The rung `jing-buy-stx-20-v2` was empty and a live maker's limit
   was off the price; the scripts now handle both instead of assuming them.
 
-## Changes from the PR's simulations
+## Trace coverage
 
-- Router `swap-router-sbtc-stx-jing-v6` → the live `swap-router-sbtc-stx-jing-v6-1`; no
-  checkout of jing-contracts-v3 is needed (Lazer feed times are decoded by the on-chain decoder).
-- Pins come from `tests/source-hashes.json` (the PR pinned five different older vaults and an
-  older book).
-- Expectations follow the final vault: dust line `ROUTER_SLACK_SATS` u72 (was `DUST_SATS` u2 / 8),
-  router allowance `amount + 2 × min-x`, `ERR_NOTHING_SOLD` u16050, H2 window restarts.
-- New: `stxer-ccd016-sweep.mjs`, `stxer-ccd016-zest-leg.mjs`, the runner `run.mjs`.
-- Removed: the Jing v6-3 recovery matrix (`--recovery`, `_jing-v6-3.mjs`,
-  `_vault-recovery-v6-3.mjs`), which deployed an old v6-3 market the vault no longer binds.
+`trace-coverage.mjs` reads the stxer debug trace of every transaction in these runs and reports
+expression, line and branch coverage of each contract, counting only deployments of the exact
+pinned bytes:
 
-## History
+| Contract | Expressions | Function-body lines | Branches (full / partial / never reached) | Report |
+| --- | --- | --- | --- | --- |
+| ccd016-swap-vault-mia-v2 | 621/750 (82.8%) | 482/482 (100.0%) | 84 / 35 / 0 | [TRACE-COVERAGE-ccd016-swap-vault-mia-v2.md](TRACE-COVERAGE-ccd016-swap-vault-mia-v2.md) |
+| ccd015-redemption-book-mia-stx | 330/450 (73.3%) | 174/192 (90.6%) | 35 / 18 / 1 | [TRACE-COVERAGE-ccd015-redemption-book-mia-stx.md](TRACE-COVERAGE-ccd015-redemption-book-mia-stx.md) |
+| ccip028-activate-mia-fair-redemption | 39/46 (84.8%) | 23/23 (100.0%) | 2 / 14 / 0 | [TRACE-COVERAGE-ccip028-activate-mia-fair-redemption.md](TRACE-COVERAGE-ccip028-activate-mia-fair-redemption.md) |
 
-`README-ccd016-v2-verification.md` and the `TRACE-COVERAGE-*.md` files
-record earlier runs against earlier vault revisions and Jing versions (v6 / v6-3 / v6-4, routers
-v5-x / v6), with their stxer links. They are the audit trail behind the bounty verdicts in
-`contracts/extensions/README-ccd016-swap-vault-v2.md`; they do not describe the current sources.
-`trace-coverage.mjs` measures expression coverage from stxer traces
-(`--source <file> --contract <name> --clarity 6 --by-source --sims <ids>`); the trace reports
-have not been regenerated for the current sources.
+A partial branch is mostly a guard whose fail arm no fork run reaches; each report lists them by
+line. The local suites (`npm test`, `npm run coverage`) exercise those arms.
+
+The review history (earlier vault revisions, Jing versions and their runs, bounty findings) is in
+[citycoins/protocol#92](https://github.com/citycoins/protocol/pull/92).

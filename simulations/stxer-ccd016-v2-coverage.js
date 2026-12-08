@@ -31,7 +31,7 @@ import {
   uintCV, intCV, noneCV, listCV, tupleCV, stringAsciiCV, bufferCV, falseCV,
   standardPrincipalCV, someCV,
 } from "@stacks/transactions";
-import { liveSession, freshUpdate, patchedBaseDao, strip, sha, assertVaultBindsLive, DEP, MKT_ID, ROUTER_ID, SBTC, WSTX, P } from "./_vault-live-v6-5.mjs";
+import { liveSession, freshUpdate, patchedBaseDao, repoSource, sha, assertVaultBindsLive, DEP, MKT_ID, ROUTER_ID, SBTC, WSTX, P } from "./_vault-live-v6-5.mjs";
 
 const DEPLOYER = DEP;
 const SBTC_WHALE = "SP2C7BCAP2NH3EYWCCVHJ6K0DMZBXDFKQ56KR7QN2";
@@ -87,8 +87,8 @@ function check(label, actual, want) {
 
 async function main() {
   console.log(`=== ccd016-swap-vault-mia-v2 on the LIVE Jing stack (${MKT_ID}, ${ROUTER_ID}), mainnet fork ===`);
-  const bookSrc = strip(`./contracts/extensions/${BOOK}.clar`);
-  const vaultSrc = strip(VAULT_FILE);
+  const bookSrc = repoSource(`./contracts/extensions/${BOOK}.clar`);
+  const vaultSrc = repoSource(VAULT_FILE);
   assertVaultBindsLive(vaultSrc);
   const baseDaoPatched = await patchedBaseDao(VAULT_ID, PROXY_ID);
   const S = await liveSession({ deploys: [[BOOK, bookSrc], [VAULT, vaultSrc], [PROXY, PROXY_SRC]], patches: [[`${DAO}.base-dao`, baseDaoPatched]], check });

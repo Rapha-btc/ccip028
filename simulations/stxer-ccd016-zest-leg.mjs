@@ -28,7 +28,7 @@
 // Run: node simulations/stxer-ccd016-zest-leg.mjs
 import { uintCV, intCV, listCV, noneCV, someCV, standardPrincipalCV } from "@stacks/transactions";
 import {
-  liveSession, freshUpdate, patchedBaseDao, strip, assertVaultBindsLive, makeCheck, writeResult, diaPush, num, bare, field,
+  liveSession, freshUpdate, patchedBaseDao, repoSource, assertVaultBindsLive, makeCheck, writeResult, diaPush, num, bare, field,
   DEP, ROUTER_ID, SBTC, P, STX_WHALE, SBTC_WHALE, STRANGER, DIA, DIA_UPDATER, REWARDS_TREASURY, BASE_DAO,
 } from "./_vault-live-v6-5.mjs";
 import { ZEST_POOL, ZEST_POOL_ID } from "./_router-v6.mjs";
@@ -54,8 +54,8 @@ const PROXY_SRC = `
 const st = makeCheck(), check = st.check;
 async function main() {
   console.log("=== ccd016 Zest leg on the live router v6-1 (pool u3 seeded on the fork) ===");
-  const vaultSrc = strip(`contracts/extensions/${VAULT}.clar`); assertVaultBindsLive(vaultSrc);
-  const S = await liveSession({ deploys: [[BOOK, strip(`contracts/extensions/${BOOK}.clar`)], [VAULT, vaultSrc], [PROXY, PROXY_SRC]], patches: [[BASE_DAO, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
+  const vaultSrc = repoSource(`contracts/extensions/${VAULT}.clar`); assertVaultBindsLive(vaultSrc);
+  const S = await liveSession({ deploys: [[BOOK, repoSource(`contracts/extensions/${BOOK}.clar`)], [VAULT, vaultSrc], [PROXY, PROXY_SRC]], patches: [[BASE_DAO, await patchedBaseDao(VAULT_ID, PROXY_ID)]], check });
   const { tx, ev } = S;
   const lz = S.started(await freshUpdate(Number(S.tip0.block_time)));
   const UPD = lz.cv, MID = lz.mid, MIDWAD = MID * 100_000_000n;
