@@ -44,6 +44,9 @@ err(vault('jing-place',[update]),16030);err(vault('jing-reclaim',[Cl.some(update
 err(vault('jing-refloor',[update]),16000);err(gov('jing-refloor',[update]),16034);err(vault('jing-take',[u(1),update]),16000);
 err(vault('router-swap-split',[u(1),u(0),u(0),zl,u(1),u(0),u(0),update,Cl.none()]),16000);
 err(vault('router-swap-split-dia',[u(1),u(0),zl,u(1),u(0),u(0),Cl.none()]),16000);
+// An oversized leg fails the guards; the per-leg minimums (leg x price) are not computed first (Rendezvous).
+const MAXU=340282366920938463463374607431768211455n;
+err(vault('router-swap-split',[u(1),u(0),u(0),zl,u(0),u(MAXU),u(0),update,Cl.none()]),16000);
 resetWorld();ok(sim.transferSTX(100000000000n,p('mock-router'),admin));
 // Direct donations do not start the clock; first treasury funding does.
 ok(call('mock-ft','mint',[u(1000),cp(V)]));eq(clock()['batch-start'].type,'none');fund(100000);
@@ -61,6 +64,11 @@ ok(gov('set-maker-spread-bps',[u(1)]));ok(gov('jing-refloor',[update]));eq(sprea
 ok(gov('set-window-blocks',[u(0)]));eq(clock()['window-elapsed'].type,'true');ok(gov('jing-refloor',[update]));
 ok(vault('jing-reclaim',[Cl.some(update)]));ok(vault('jing-reclaim',[Cl.some(update)]));ok(gov('dao-reclaim',[Cl.none()]));
 err(gov('router-swap-split',[u(2),u(0),u(0),zl,u(1),u(0),u(0),update,Cl.none()]),16040);
+err(gov('router-swap-split',[u(1),u(0),u(0),zl,u(0),u(MAXU),u(0),update,Cl.none()]),16040);
+// legs whose sum would pass the largest uint fail the split instead of overflowing
+err(gov('router-swap-split',[u(1),u(0),u(0),zl,u(1),u(MAXU),u(0),update,Cl.none()]),16040);
+err(gov('router-swap-split-dia',[u(1),u(0),zl,u(1),u(MAXU),u(0),Cl.none()]),16040);
+err(gov('router-swap-split',[u(MAXU),u(0),u(0),zl,u(0),u(MAXU),u(0),update,Cl.none()]),16039);
 err(gov('router-swap-split',[u(1000001),u(0),u(0),zl,u(1000001),u(0),u(0),update,Cl.none()]),16039);
 err(gov('router-swap-split',[u(0),u(0),u(0),zl,u(0),u(0),u(0),update,Cl.none()]),16006);
 // DIA cross-check accepts endpoints, rejects divergence and stale feeds.

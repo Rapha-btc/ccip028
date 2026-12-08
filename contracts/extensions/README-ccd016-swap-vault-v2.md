@@ -1,6 +1,6 @@
 # CCD016 swap vault v2: sBTC rewards to STX, nobody holds a key
 
-`ccd016-swap-vault-mia-v2.clar` (sha256 `0a56ce1f…`, pinned in `tests/source-hashes.json`)
+`ccd016-swap-vault-mia-v2.clar` (sha256 `8a4f73b6…`, pinned in `tests/source-hashes.json`)
 holds MiamiCoin's sBTC rewards and does two things with them: sells them for STX and sends the
 STX to the ccd015 redemption book, or returns the sBTC to the rewards treasury. No other
 destination exists. A caller never chooses the price: a signed Pyth Lazer update, verified by
@@ -70,15 +70,6 @@ A split that sells nothing fails with `ERR_NOTHING_SOLD` (`u16050`) and keeps th
   [simulations/README-ccip028-simulations.md](../../simulations/README-ccip028-simulations.md),
   and expression and branch coverage from their traces in
   [simulations/TRACE-COVERAGE-ccd016-swap-vault-mia-v2.md](../../simulations/TRACE-COVERAGE-ccd016-swap-vault-mia-v2.md).
-
-## Known issue
-
-`router-swap-split` computes its per-leg minimums (`floor-out` = leg × limit) in its `let`,
-before the DAO check and the chunk cap. A leg above about 10^25 sats overflows and aborts the
-call instead of returning `u16000` or `u16039`. Rendezvous found it (DAO-only path, nothing
-changes state, no funds at risk). `router-swap-split-dia` checks first and is not affected.
-Moving the minimums after the guards would change the pinned bytes; the fuzz summary counts
-this overflow as a known runtime error (`tests/fuzz/summarize.py`) and fails on any other.
 
 The review history (bounties, findings, earlier revisions and their runs) is in
 [citycoins/protocol#92](https://github.com/citycoins/protocol/pull/92).

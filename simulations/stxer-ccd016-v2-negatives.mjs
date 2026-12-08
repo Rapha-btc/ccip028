@@ -39,7 +39,7 @@ const SBTC = 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token';
 const MARKET = `${DEP}.markets-sbtc-stx-jing-v6-5`;
 const BOOK_NAME = 'ccd015-redemption-book-mia-stx', VAULT_NAME = 'ccd016-swap-vault-mia-v2', PROPOSAL_NAME = 'ccip028-activate-mia-fair-redemption';
 const BOOK = `${DEP}.${BOOK_NAME}`, VAULT = `${DEP}.${VAULT_NAME}`, PROPOSAL = `${DEP}.${PROPOSAL_NAME}`;
-const PROPOSAL_SHA = '8826bc5d6abe38b7509a6693c1157b3479ecd357c646dddae733d2369dff6130';
+const PROPOSAL_SHA = '3512c08bb918b29ccb06ed8610b042eb63219f0ce9e315a75750bf250b560a3a';
 const APPROVERS = ['SP7DGES13508FHRWS1FB0J3SZA326FP6QRMB6JDE', 'SP3YYGCGX1B62CYAH4QX7PQE63YXG7RDTXD8BQHJQ', 'SPN4Y5QPGQA8882ZXW90ADC2DHYXMSTN8VAR8C3X'];
 const STRANGER = 'SP102V8P0F7JX67ARQ77WEA3D3CFB5XW39REDT0AM';
 const OUT = process.env.SIM_RESULTS_DIR || 'simulations/results/coverage-negatives';
@@ -195,7 +195,8 @@ async function main() {
   const bad = Cl.bufferFromHex(truncate(hex));
   await refused('L501', 'jing-place with a tampered update', (l, c) => call(l, STRANGER, VAULT, 'jing-place', [bad], c), '(err u2101)');
   await refused('L534', 'jing-refloor with a tampered update', (l, c) => call(l, STRANGER, VAULT, 'jing-refloor', [bad], c), '(err u2101)');
-  await refused('L682', 'router-swap-split with a tampered update', (l, c) => call(l, STRANGER, VAULT, 'router-swap-split', [u(100500), u(100500), u(0), Cl.list([]), u(0), u(0), u(0), bad, Cl.none()], c), '(err u2101)');
+  // router-swap-split checks the caller before it reads the update (guards first)
+  await refused('L682', 'router-swap-split by a stranger with a tampered update', (l, c) => call(l, STRANGER, VAULT, 'router-swap-split', [u(100500), u(100500), u(0), Cl.list([]), u(0), u(0), u(0), bad, Cl.none()], c), '(err u16000)');
   await refused('L541', 'DAO jing-refloor with nothing resting', (l, c) => governFresh(`(try! (contract-call? '${VAULT} jing-refloor 0x${hex}))`, c), '(err u16034)');
   await refused('L694', 'DAO router-swap-split while the window is open', (l, c) => governFresh(`(try! (contract-call? '${VAULT} router-swap-split u1000 u1000 u0 (list) u0 u0 u0 0x${hex} none))`, c), '(err u16031)');
 

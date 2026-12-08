@@ -9,10 +9,8 @@ from pathlib import Path
 
 # (contract:function in the stack trace, function that failed, error, why)
 KNOWN = [
-    ('ccd016-swap-vault-mia-v2:router-swap-split', 'ccd016-swap-vault-mia-v2:floor-out', 'ArithmeticOverflow',
-     'router-swap-split computes its per-leg minimums (floor-out = amount * limit) in its let, before the '
-     'DAO check and the chunk cap, so a leg amount above ~1e25 sats aborts the call instead of returning '
-     'u16000 / u16039. DAO-only, no state change; fixing it changes the pinned vault.'),
+    # router-swap-split once computed leg x price before its guards and
+    # overflowed on an oversized leg; fixed (guards first), so none are known.
 ]
 
 log,hashes,out=map(Path,sys.argv[1:])

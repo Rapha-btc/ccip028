@@ -392,8 +392,12 @@
       (can-open-window (or
         (is-empty)
         (is-none (var-get batch-start))
-        (and (window-elapsed) (<= (+ (sbtc-balance) (market-total)) ROUTER_SLACK_SATS))
-        (and (>= amount MIN_RESTART_SATS)
+        (and
+          (window-elapsed)
+          (<= (+ (sbtc-balance) (market-total)) ROUTER_SLACK_SATS)
+        )
+        (and
+          (>= amount MIN_RESTART_SATS)
           (>= amount (+ (sbtc-balance) (market-total)))
         )
       ))
@@ -508,8 +512,7 @@
     (try! (check-amount amount))
     (try! (as-contract? ((with-ft SBTC_TOKEN ASSET_SBTC amount))
       (try! (contract-call? JING_MARKET deposit-token-x amount floor
-        (some (var-get maker-spread-bps))
-        SBTC_TOKEN ASSET_SBTC
+        (some (var-get maker-spread-bps)) SBTC_TOKEN ASSET_SBTC
       ))
     ))
     (ok (print {
@@ -573,7 +576,9 @@
     (try! (is-dao-or-extension))
     (asserts! (window-elapsed) ERR_WINDOW_OPEN)
     (try! (check-amount amount))
-    (let ((result (try! (as-contract? ((with-ft SBTC_TOKEN ASSET_SBTC amount)
+    (let ((result (try! (as-contract?
+        (
+          (with-ft SBTC_TOKEN ASSET_SBTC amount)
           (with-stx (var-get pyth-fee-budget))
         )
         (try! (contract-call? JING_MARKET swap amount limit update SBTC_TOKEN
@@ -622,16 +627,20 @@
       (mins (contract-call? JING_MARKET get-min-deposits))
     )
     (asserts! (window-elapsed) ERR_WINDOW_OPEN)
-    (asserts! (<= (contract-call? JING_MARKET get-taker-rebate-bps-for update)
-      JING_BASE_REBATE_BPS
-    ) ERR_STALE_UPDATE)
+    (asserts!
+      (<= (contract-call? JING_MARKET get-taker-rebate-bps-for update)
+        JING_BASE_REBATE_BPS
+      )
+      ERR_STALE_UPDATE
+    )
     (try! (check-amount amount))
     (try! (cooldown-tick))
     (let ((result (try! (as-contract?
         ;; the market refunds the unfilled rest (under min-x), the rebate on it (at
         ;; most 0.7% of min-x) and rebate rounding dust (at most 51 sats), and the
         ;; router re-sells them: 2 x min-x covers it while min-x >= 52 (it is 1000)
-        ((with-ft SBTC_TOKEN ASSET_SBTC (+ amount (* u2 (get min-token-x mins))))
+        (
+          (with-ft SBTC_TOKEN ASSET_SBTC (+ amount (* u2 (get min-token-x mins))))
           (with-stx (var-get pyth-fee-budget))
         )
         (try! (contract-call? JING_ROUTER smart-swap-sbtc-for-stx amount limit
@@ -693,73 +702,79 @@
     (update (buff 8192))
     (fallback (optional uint))
   )
-  (let (
-      (mid (try! (vault-mid update)))
-      (limit (floor-of mid))
-      (velar-limit (/ (* mid (- BPS_PRECISION VELAR_SLIPPAGE_BPS)) BPS_PRECISION))
-      (mins {
-        zest: (floor-out zest limit),
-        dlmm: (floor-out dlmm limit),
-        xyk: (floor-out xyk limit),
-        velar: (floor-out velar velar-limit),
-      })
-      (market-mins (contract-call? JING_MARKET get-min-deposits))
-    )
+  ;; the guards come first: the per-leg minimums multiply each leg by the
+  ;; price, so a caller's oversized leg fails the checks instead of aborting
+  ;; the call with an overflow (found by Rendezvous)
+  (begin
     (try! (is-dao-or-extension))
-    (asserts! (is-eq amount (+ jing zest dlmm xyk velar)) ERR_SPLIT_MISMATCH)
+    (asserts! (split-matches amount (list jing zest dlmm xyk velar))
+      ERR_SPLIT_MISMATCH
+    )
     (asserts! (window-elapsed) ERR_WINDOW_OPEN)
     (asserts! (<= amount (var-get max-chunk-sats)) ERR_CHUNK_TOO_BIG)
     (try! (check-amount amount))
     (try! (cooldown-tick))
-    (let ((result (try! (as-contract?
-        ;; with a fallback the router re-sells the market's refund (unfilled
-        ;; rest < min-x, plus at most 0.7% of min-x and 51 sats of rebate),
-        ;; pulled from the vault again: 2 x min-x covers it (bounty mwofjt42 #27)
-        ((with-ft SBTC_TOKEN ASSET_SBTC
-          (+ amount (* u2 (get min-token-x market-mins))))
-          (with-stx (var-get pyth-fee-budget))
-        )
-        (try! (contract-call? JING_ROUTER swap-sbtc-for-stx amount jing limit
-          (some update) fallback {
-          zest: zest,
-          dlmm: dlmm,
-          xyk: xyk,
-          velar: velar,
-        }
-          mins
-          (+ (floor-out (+ dlmm xyk) limit) (floor-out velar velar-limit))
-          (zest-route zest-ticks)
-        ))
-      ))))
-      ;; the Jing and Zest legs may fill in part: the rest re-sells on `fallback`
-      ;; or, with none, stays unsold; the floor is checked on what sold
-      ;; (bounty mwofjt42). A split that sold nothing fails, so it doesn't use
-      ;; up the router cooldown (bounty mwofjt42 #32, Rare Jett F-2).
-      (asserts! (> (- amount (get unsold result)) u0) ERR_NOTHING_SOLD)
-      (asserts!
-        (>= (get out result)
-          (+ (floor-out (- (+ jing zest dlmm xyk) (get unsold result)) limit)
-            (floor-out velar velar-limit)
-          ))
-        ERR_BELOW_FLOOR
+    (let (
+        (mid (try! (vault-mid update)))
+        (limit (floor-of mid))
+        (velar-limit (/ (* mid (- BPS_PRECISION VELAR_SLIPPAGE_BPS)) BPS_PRECISION))
+        (mins {
+          zest: (floor-out zest limit),
+          dlmm: (floor-out dlmm limit),
+          xyk: (floor-out xyk limit),
+          velar: (floor-out velar velar-limit),
+        })
+        (market-mins (contract-call? JING_MARKET get-min-deposits))
       )
-      (close-if-empty)
-      (ok (print {
-        notification: "router-swap-split",
-        payload: {
-          amount: amount,
-          jing: jing,
-          zest: zest,
-          dlmm: dlmm,
-          xyk: xyk,
-          velar: velar,
-          limit-price: limit,
-          velar-limit: velar-limit,
-          mid: mid,
-          out: (get out result),
-          unsold: (get unsold result),
-        },
-      }))
+      (let ((result (try! (as-contract?
+          ;; with a fallback the router re-sells the market's refund (unfilled
+          ;; rest < min-x, plus at most 0.7% of min-x and 51 sats of rebate),
+          ;; pulled from the vault again: 2 x min-x covers it (bounty mwofjt42 #27)
+          ((with-ft SBTC_TOKEN ASSET_SBTC
+            (+ amount (* u2 (get min-token-x market-mins)))
+          ) (with-stx (var-get pyth-fee-budget)))
+          (try! (contract-call? JING_ROUTER swap-sbtc-for-stx amount jing limit
+            (some update) fallback {
+            zest: zest,
+            dlmm: dlmm,
+            xyk: xyk,
+            velar: velar,
+          }
+            mins
+            (+ (floor-out (+ dlmm xyk) limit) (floor-out velar velar-limit))
+            (zest-route zest-ticks)
+          ))
+        ))))
+        ;; the Jing and Zest legs may fill in part: the rest re-sells on `fallback`
+        ;; or, with none, stays unsold; the floor is checked on what sold
+        ;; (bounty mwofjt42). A split that sold nothing fails, so it doesn't use
+        ;; up the router cooldown (bounty mwofjt42 #32, Rare Jett F-2).
+        (asserts! (> (- amount (get unsold result)) u0) ERR_NOTHING_SOLD)
+        (asserts!
+          (>= (get out result)
+            (+ (floor-out (- (+ jing zest dlmm xyk) (get unsold result)) limit)
+              (floor-out velar velar-limit)
+            ))
+          ERR_BELOW_FLOOR
+        )
+        (close-if-empty)
+        (ok (print {
+          notification: "router-swap-split",
+          payload: {
+            amount: amount,
+            jing: jing,
+            zest: zest,
+            dlmm: dlmm,
+            xyk: xyk,
+            velar: velar,
+            limit-price: limit,
+            velar-limit: velar-limit,
+            mid: mid,
+            out: (get out result),
+            unsold: (get unsold result),
+          },
+        }))
+      )
     )
   )
 )
@@ -776,7 +791,9 @@
   )
   (begin
     (try! (is-dao-or-extension))
-    (asserts! (is-eq amount (+ zest dlmm xyk velar)) ERR_SPLIT_MISMATCH)
+    (asserts! (split-matches amount (list zest dlmm xyk velar))
+      ERR_SPLIT_MISMATCH
+    )
     (asserts! (window-elapsed) ERR_WINDOW_OPEN)
     (asserts! (<= amount (var-get max-chunk-sats)) ERR_CHUNK_TOO_BIG)
     (try! (check-amount amount))
@@ -1065,7 +1082,9 @@
     (and
       (> sbtc u0)
       (try! (as-contract? ((with-ft SBTC_TOKEN ASSET_SBTC sbtc))
-        (try! (contract-call? SBTC_TOKEN transfer sbtc current-contract REWARDS_TREASURY none))
+        (try! (contract-call? SBTC_TOKEN transfer sbtc current-contract
+          REWARDS_TREASURY none
+        ))
       ))
     )
     (and
@@ -1156,6 +1175,28 @@
 )
 
 ;; STX floor for `amount` sats at `limit`: uSTX = sats * price / (1e8 * 100)
+;; the legs add up to amount. The sum is none once it would pass the largest
+;; uint, so oversized legs fail the split instead of overflowing.
+(define-private (split-matches
+    (amount uint)
+    (legs (list 5 uint))
+  )
+  (is-eq (some amount) (fold add-leg legs (some u0)))
+)
+
+(define-private (add-leg
+    (leg uint)
+    (sum (optional uint))
+  )
+  (match sum
+    total (if (<= leg (- u340282366920938463463374607431768211455 total))
+      (some (+ total leg))
+      none
+    )
+    none
+  )
+)
+
 (define-private (floor-out
     (amount uint)
     (limit uint)

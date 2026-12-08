@@ -4,8 +4,8 @@
   "checks": [
     {
       "label": "book source pinned (tests/source-hashes.json)",
-      "actual": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a",
-      "expected": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a",
+      "actual": "602cbbb70150cc607b772f14a85cdac3dd6e1bfd97ccf733bd4399b8119c40f4",
+      "expected": "602cbbb70150cc607b772f14a85cdac3dd6e1bfd97ccf733bd4399b8119c40f4",
       "pass": true
     },
     {
@@ -112,7 +112,7 @@
     },
     {
       "label": "proposal executed by base-dao",
-      "actual": "(some u264729)",
+      "actual": "(some u264749)",
       "expected": "(v) => v.startsWith('(some u')",
       "pass": true
     },
@@ -155,27 +155,27 @@
   ],
   "fixtures": [],
   "sourceHashes": {
-    "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a"
+    "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "602cbbb70150cc607b772f14a85cdac3dd6e1bfd97ccf733bd4399b8119c40f4"
   },
   "dropped": [
     "get-native-price (miner-commit price): the STX book has no oracle; asks are uSTX and compare directly with par.",
     "below-par? with a sats ask and a native price: replaced by at-or-below-par? (amount, uSTX ask), checked at the committed par boundary.",
     "get-par-ustx-per-1m-mia round-trip of a hardcoded PAR_SCALED constant: par is no longer a constant; it is committed by update-par from calculate-par, checked in step 4."
   ],
-  "forkHeight": 9673182,
-  "simulationId": "900969e1d84158ddf8cefb686c054978",
-  "url": "https://stxer.xyz/simulations/mainnet/900969e1d84158ddf8cefb686c054978",
+  "forkHeight": 9674890,
+  "simulationId": "2dbd33c33d3f552618677a5d3bf91db4",
+  "url": "https://stxer.xyz/simulations/mainnet/2dbd33c33d3f552618677a5d3bf91db4",
   "forkTip": {
     "synthetic": false,
-    "stacks_height": 9673182,
-    "burn_height": 979262,
-    "coinbase_height": 264729,
-    "block_time": 1796720833,
-    "burn_block_time": 1796720833,
-    "index_block_hash": "46e755a82701d7f5b57502ae94d7bd77629e744ad2d3284e97c430192c0469ed",
-    "consensus_hash": "184f585ff76c89c7bf1acdb81d23a7638a0043ac",
-    "burn_header_hash": "000000000000000000002d2e01a2b3e739056b9bd333896feb1cbfdf02fc39a4",
-    "sortition_id": "c216b87c0fdbe6d42136f276be969784dfa12e98deee3e48cec172e8c8f59177",
+    "stacks_height": 9674890,
+    "burn_height": 979291,
+    "coinbase_height": 264749,
+    "block_time": 1796740109,
+    "burn_block_time": 1796740109,
+    "index_block_hash": "01d22aa862c9773eaef3ad8a1d7d5d60c8c1495a89bbd73100f1d2173c634107",
+    "consensus_hash": "a2ce5b9fd4e90d31758f064dfedeabdca7ea8f2a",
+    "burn_header_hash": "00000000000000000000dad8d1b42d472b3afe736d369185e627ddc2fe980d6a",
+    "sortition_id": "448ca5a39a63c15b66a25f01335d6371f1aaeef53a825151cab2c528df73ad55",
     "epoch": "4.0"
   },
   "nodeReads": {

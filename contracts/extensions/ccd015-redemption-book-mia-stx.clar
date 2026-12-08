@@ -101,10 +101,11 @@
 ;; See the par section above. u0 until the DAO commits the first snapshot.
 (define-data-var par-scaled uint u0)
 
-(define-data-var offer-book
-  (list 50 { owner: principal, amount: uint, ustx: uint })
-  (list)
-)
+(define-data-var offer-book (list 50 {
+  owner: principal,
+  amount: uint,
+  ustx: uint,
+}) (list))
 (define-data-var target-owner principal 'SP000000000000000000002Q6VF78)
 
 (define-data-var total-burned-mia uint u0)
@@ -113,15 +114,21 @@
 ;; PUBLIC FUNCTIONS
 
 (define-public (is-dao-or-extension)
-  (ok (asserts! (or
-    (is-eq tx-sender 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.base-dao)
-    (contract-call? 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.base-dao
-      is-extension contract-caller
-    )) ERR_UNAUTHORIZED
+  (ok (asserts!
+    (or
+      (is-eq tx-sender 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.base-dao)
+      (contract-call? 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.base-dao
+        is-extension contract-caller
+      )
+    )
+    ERR_UNAUTHORIZED
   ))
 )
 
-(define-public (callback (sender principal) (memo (buff 34)))
+(define-public (callback
+    (sender principal)
+    (memo (buff 34))
+  )
   (ok true)
 )
 
@@ -131,7 +138,10 @@
   (begin
     (try! (is-dao-or-extension))
     (var-set paused pause)
-    (ok (print { notification: "set-paused", payload: { paused: pause } }))
+    (ok (print {
+      notification: "set-paused",
+      payload: { paused: pause },
+    }))
   )
 )
 
@@ -146,7 +156,13 @@
     (try! (as-contract? ((with-stx balance))
       (try! (stx-transfer? balance current-contract MINING_TREASURY))
     ))
-    (ok (print { notification: "dao-recall-stx", payload: { amount: balance, to: MINING_TREASURY } }))
+    (ok (print {
+      notification: "dao-recall-stx",
+      payload: {
+        amount: balance,
+        to: MINING_TREASURY,
+      },
+    }))
   )
 )
 
@@ -155,7 +171,10 @@
     (try! (is-dao-or-extension))
     (asserts! (> amount u0) ERR_INVALID_OFFER)
     (var-set min-deposit amount)
-    (ok (print { notification: "set-min-deposit", payload: { min-deposit: amount } }))
+    (ok (print {
+      notification: "set-min-deposit",
+      payload: { min-deposit: amount },
+    }))
   )
 )
 
@@ -167,20 +186,30 @@
     (try! (is-dao-or-extension))
     (asserts! (> snapshot u0) ERR_PAR_CALCULATION)
     (var-set par-scaled snapshot)
-    (ok (print { notification: "update-par", payload: {
-      par-scaled: snapshot,
-      treasury-ustx: (get-treasury-balance),
-      supply: (get-mia-total-supply),
-    } }))
+    (ok (print {
+      notification: "update-par",
+      payload: {
+        par-scaled: snapshot,
+        treasury-ustx: (get-treasury-balance),
+        supply: (get-mia-total-supply),
+      },
+    }))
   )
 )
 
 ;; --- offer book (sellers) --------------------------------------------------
 
-(define-public (place-offer (amount uint) (ask-ustx uint))
+(define-public (place-offer
+    (amount uint)
+    (ask-ustx uint)
+  )
   (let (
       (owner tx-sender)
-      (nrec { owner: owner, amount: amount, ustx: ask-ustx })
+      (nrec {
+        owner: owner,
+        amount: amount,
+        ustx: ask-ustx,
+      })
       (book (var-get offer-book))
     )
     (asserts! (not (var-get paused)) ERR_PAUSED)
@@ -198,37 +227,57 @@
             ;; a full book only accepts a strictly better price, evicting the worst
             (asserts!
               (< (* ask-ustx (get amount worst)) (* (get ustx worst) amount))
-              ERR_BOOK_FULL)
+              ERR_BOOK_FULL
+            )
             (try! (refund-rec worst))
             (var-set target-owner (get owner worst))
             (filter not-target-owner book)
           )
           book
         ))
-        (res (fold insert-step base { nrec: nrec, out: (list), placed: false }))
+        (res (fold insert-step base {
+          nrec: nrec,
+          out: (list),
+          placed: false,
+        }))
       )
       (var-set offer-book
-        (if (get placed res) (get out res) (push-rec (get out res) nrec)))
+        (if (get placed res)
+          (get out res)
+          (push-rec (get out res) nrec)
+        ))
     )
-    (print { notification: "place-offer", payload: nrec })
+    (print {
+      notification: "place-offer",
+      payload: nrec,
+    })
     (ok true)
   )
 )
 
-(define-public (change-offer (add-amount (optional uint)) (new-ask-ustx uint))
+(define-public (change-offer
+    (add-amount (optional uint))
+    (new-ask-ustx uint)
+  )
   (let (
       (owner tx-sender)
       (adding (default-to u0 add-amount))
       (book (var-get offer-book))
     )
     (asserts! (not (var-get paused)) ERR_PAUSED)
-    (asserts! (and (> new-ask-ustx u0) (<= new-ask-ustx MAX_ASK)) ERR_INVALID_OFFER)
+    (asserts! (and (> new-ask-ustx u0) (<= new-ask-ustx MAX_ASK))
+      ERR_INVALID_OFFER
+    )
     (var-set target-owner owner)
     (let (
         (mine (filter is-target-owner book))
         (cur (unwrap! (element-at? mine u0) ERR_OFFER_NOT_FOUND))
         (namount (+ (get amount cur) adding))
-        (nrec { owner: owner, amount: namount, ustx: new-ask-ustx })
+        (nrec {
+          owner: owner,
+          amount: namount,
+          ustx: new-ask-ustx,
+        })
         (rest (filter not-target-owner book))
       )
       ;; a partial fill can leave an offer under min-deposit: it may still
@@ -238,13 +287,25 @@
       )
       (asserts! (<= namount MAX_PER_TRANSACTION) ERR_INVALID_OFFER)
       (asserts! (at-or-below-par? namount new-ask-ustx) ERR_ABOVE_PAR)
-      (and (> adding u0)
-        (try! (contract-call? MIA_TOKEN_V2 transfer adding owner current-contract none)))
-      (let ((res (fold insert-step rest { nrec: nrec, out: (list), placed: false })))
-        (var-set offer-book
-          (if (get placed res) (get out res) (push-rec (get out res) nrec)))
+      (and
+        (> adding u0)
+        (try! (contract-call? MIA_TOKEN_V2 transfer adding owner current-contract none))
       )
-      (print { notification: "change-offer", payload: nrec })
+      (let ((res (fold insert-step rest {
+          nrec: nrec,
+          out: (list),
+          placed: false,
+        })))
+        (var-set offer-book
+          (if (get placed res)
+            (get out res)
+            (push-rec (get out res) nrec)
+          ))
+      )
+      (print {
+        notification: "change-offer",
+        payload: nrec,
+      })
       (ok true)
     )
   )
@@ -258,7 +319,10 @@
       (try! (refund-rec (unwrap-panic (element-at? mine u0))))
       (var-set offer-book (filter not-target-owner book))
     )
-    (print { notification: "cancel-offer", payload: { owner: tx-sender } })
+    (print {
+      notification: "cancel-offer",
+      payload: { owner: tx-sender },
+    })
     (ok true)
   )
 )
@@ -282,12 +346,13 @@
         ;; pay from current-contract, and caps total STX out at `budget` - a
         ;; runtime backstop that holds even if the fill arithmetic is wrong.
         (res (try! (as-contract? ((with-stx budget))
-              (fold settle-step (var-get offer-book) {
-                remaining: budget,
-                spent: u0,
-                acquired: u0,
-                kept: (list),
-              }))))
+          (fold settle-step (var-get offer-book) {
+            remaining: budget,
+            spent: u0,
+            acquired: u0,
+            kept: (list),
+          })
+        )))
         (acquired (get acquired res))
         (spent (get spent res))
       )
@@ -295,16 +360,23 @@
       (var-set offer-book (get kept res))
       ;; permanently out of supply - this is the whole point
       (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" acquired))
-        (try! (contract-call? MIA_TOKEN_V2 burn acquired current-contract))))
+        (try! (contract-call? MIA_TOKEN_V2 burn acquired current-contract))
+      ))
       (var-set total-burned-mia (+ (var-get total-burned-mia) acquired))
       (var-set total-spent-ustx (+ (var-get total-spent-ustx) spent))
-      (print { notification: "cross-book", payload: {
+      (print {
+        notification: "cross-book",
+        payload: {
+          spent: spent,
+          acquired: acquired,
+          remaining-ustx: (get remaining res),
+          offer-count: (len (var-get offer-book)),
+        },
+      })
+      (ok {
         spent: spent,
         acquired: acquired,
-        remaining-ustx: (get remaining res),
-        offer-count: (len (var-get offer-book)),
-      } })
-      (ok { spent: spent, acquired: acquired })
+      })
     )
   )
 )
@@ -318,7 +390,10 @@
 ;;   ask * PAR_SCALE <= amount * par-scaled
 ;; "At or below" matches the production book and the CCIP text; buying at par
 ;; still accretes to holders because payment is yield, never treasury STX.
-(define-read-only (at-or-below-par? (amount uint) (ask uint))
+(define-read-only (at-or-below-par?
+    (amount uint)
+    (ask uint)
+  )
   (<= (* ask PAR_SCALE) (* amount (var-get par-scaled)))
 )
 
@@ -336,15 +411,28 @@
   (var-get par-scaled)
 )
 
-(define-read-only (get-offer-book) (var-get offer-book))
+(define-read-only (get-offer-book)
+  (var-get offer-book)
+)
 
-(define-read-only (get-offer-count) (len (var-get offer-book)))
+(define-read-only (get-offer-count)
+  (len (var-get offer-book))
+)
 
 (define-read-only (get-offer (owner principal))
-  (get found (fold find-owner-step (var-get offer-book) { target: owner, found: none })))
+  (get found
+    (fold find-owner-step (var-get offer-book) {
+      target: owner,
+      found: none,
+    })
+  )
+)
 
 (define-read-only (get-book-totals)
-  (fold sum-step (var-get offer-book) { ustx: u0, amount: u0 })
+  (fold sum-step (var-get offer-book) {
+    ustx: u0,
+    amount: u0,
+  })
 )
 
 ;; Live STX backing per micro-MIA, scaled by PAR_SCALE - the ratified formula.
@@ -372,10 +460,7 @@
       (mining-v3 (stx-account MINING_TREASURY))
       (staked (stx-account POX5_STAKING))
     )
-    (+
-      (get locked mining-v3)
-      (get unlocked mining-v3)
-      (get locked staked)
+    (+ (get locked mining-v3) (get unlocked mining-v3) (get locked staked)
       (get unlocked staked)
     )
   )
@@ -388,10 +473,14 @@
 ;; inside define-read-only.
 (define-read-only (get-mia-total-supply)
   (+
-    (* MICRO_CITYCOINS (unwrap-panic (contract-call?
-      'SP466FNC0P7JWTNM2R9T199QRZN1MYEDTAR0KP27.miamicoin-token get-total-supply)))
-    (unwrap-panic (contract-call?
-      'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2 get-total-supply))
+    (* MICRO_CITYCOINS
+      (unwrap-panic (contract-call? 'SP466FNC0P7JWTNM2R9T199QRZN1MYEDTAR0KP27.miamicoin-token
+        get-total-supply
+      ))
+    )
+    (unwrap-panic (contract-call? 'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2
+      get-total-supply
+    ))
   )
 )
 
@@ -412,20 +501,49 @@
 ;; PRIVATE FUNCTIONS
 
 (define-private (push-rec
-    (lst (list 50 { owner: principal, amount: uint, ustx: uint }))
-    (r { owner: principal, amount: uint, ustx: uint })
+    (lst (list 50 {
+      owner: principal,
+      amount: uint,
+      ustx: uint,
+    }))
+    (r {
+      owner: principal,
+      amount: uint,
+      ustx: uint,
+    })
   )
   (unwrap-panic (as-max-len? (append lst r) u50))
 )
 
-(define-private (is-target-owner (r { owner: principal, amount: uint, ustx: uint }))
-  (is-eq (get owner r) (var-get target-owner)))
-(define-private (not-target-owner (r { owner: principal, amount: uint, ustx: uint }))
-  (not (is-eq (get owner r) (var-get target-owner))))
+(define-private (is-target-owner (r {
+  owner: principal,
+  amount: uint,
+  ustx: uint,
+}))
+  (is-eq (get owner r) (var-get target-owner))
+)
+(define-private (not-target-owner (r {
+  owner: principal,
+  amount: uint,
+  ustx: uint,
+}))
+  (not (is-eq (get owner r) (var-get target-owner)))
+)
 
 (define-private (find-owner-step
-    (r { owner: principal, amount: uint, ustx: uint })
-    (acc { target: principal, found: (optional { owner: principal, amount: uint, ustx: uint }) })
+    (r {
+      owner: principal,
+      amount: uint,
+      ustx: uint,
+    })
+    (acc {
+      target: principal,
+      found: (optional {
+        owner: principal,
+        amount: uint,
+        ustx: uint,
+      }),
+    })
   )
   (if (is-eq (get owner r) (get target acc))
     (merge acc { found: (some r) })
@@ -434,24 +552,53 @@
 )
 
 (define-private (sum-step
-    (r { owner: principal, amount: uint, ustx: uint })
-    (acc { ustx: uint, amount: uint })
+    (r {
+      owner: principal,
+      amount: uint,
+      ustx: uint,
+    })
+    (acc {
+      ustx: uint,
+      amount: uint,
+    })
   )
-  { ustx: (+ (get ustx acc) (get ustx r)), amount: (+ (get amount acc) (get amount r)) }
+  {
+    ustx: (+ (get ustx acc) (get ustx r)),
+    amount: (+ (get amount acc) (get amount r)),
+  }
 )
 
-(define-private (refund-rec (r { owner: principal, amount: uint, ustx: uint }))
+(define-private (refund-rec (r {
+  owner: principal,
+  amount: uint,
+  ustx: uint,
+}))
   (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" (get amount r)))
-    (try! (contract-call? MIA_TOKEN_V2 transfer (get amount r) current-contract (get owner r) none)))
+    (try! (contract-call? MIA_TOKEN_V2 transfer (get amount r) current-contract
+      (get owner r) none
+    ))
+  )
 )
 
 ;; Keeps the book sorted ascending by price (ustx/amount), compared by
 ;; cross-multiplication so no division truncates the ordering.
 (define-private (insert-step
-    (entry { owner: principal, amount: uint, ustx: uint })
+    (entry {
+      owner: principal,
+      amount: uint,
+      ustx: uint,
+    })
     (acc {
-      nrec: { owner: principal, amount: uint, ustx: uint },
-      out: (list 50 { owner: principal, amount: uint, ustx: uint }),
+      nrec: {
+        owner: principal,
+        amount: uint,
+        ustx: uint,
+      },
+      out: (list 50 {
+        owner: principal,
+        amount: uint,
+        ustx: uint,
+      }),
       placed: bool,
     })
   )
@@ -463,7 +610,10 @@
       (eumia (get amount entry))
     )
     (if (and (not (get placed acc)) (< (* nask eumia) (* eask numia)))
-      (merge acc { out: (push-rec (push-rec (get out acc) nrec) entry), placed: true })
+      (merge acc {
+        out: (push-rec (push-rec (get out acc) nrec) entry),
+        placed: true,
+      })
       (merge acc { out: (push-rec (get out acc) entry) })
     )
   )
@@ -479,12 +629,20 @@
 ;; the ascending sort. After a partial, remaining is u0, so no later (pricier)
 ;; offer can jump the queue - strict price priority.
 (define-private (settle-step
-    (entry { owner: principal, amount: uint, ustx: uint })
+    (entry {
+      owner: principal,
+      amount: uint,
+      ustx: uint,
+    })
     (acc {
       remaining: uint,
       spent: uint,
       acquired: uint,
-      kept: (list 50 { owner: principal, amount: uint, ustx: uint }),
+      kept: (list 50 {
+        owner: principal,
+        amount: uint,
+        ustx: uint,
+      }),
     })
   )
   (let (
@@ -517,7 +675,8 @@
                   (merge entry {
                     amount: (- amount taken),
                     ustx: (- ask remaining),
-                  })),
+                  })
+                ),
               })
             )
             (merge acc { kept: (push-rec (get kept acc) entry) })

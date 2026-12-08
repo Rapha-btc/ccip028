@@ -15,28 +15,28 @@ The proposal's fail arms (wrong caller, par already set, a refused DAO call) are
 | metric | value |
 |---|---|
 | expressions executed / total | 39 / 46 (84.8%) |
-| code lines touched / total | 23 / 27 (85.2%) |
-| function body lines touched / total (top-level definitions excluded) | 23 / 23 (100.0%) |
+| code lines touched / total | 29 / 33 (87.9%) |
+| function body lines touched / total (top-level definitions excluded) | 29 / 29 (100.0%) |
 | branch nodes (if / match / asserts! / try! / unwrap! family; guard arms = pass and fail) | 16: 2 full, 14 partial, 0 never reached |
 
 ## Branches with one arm never taken (14)
 
 | line | function | kind | state |
 |---|---|---|---|
-| 22 | execute | try! | one arm (pass only, fail never) |
-| 24 | execute | try! | one arm (pass only, fail never) |
+| 26 | execute | try! | one arm (pass only, fail never) |
 | 29 | execute | try! | one arm (pass only, fail never) |
-| 30 | execute | try! | one arm (pass only, fail never) |
-| 31 | execute | try! | one arm (pass only, fail never) |
-| 32 | execute | try! | one arm (pass only, fail never) |
-| 33 | execute | try! | one arm (pass only, fail never) |
-| 34 | execute | try! | one arm (pass only, fail never) |
-| 35 | execute | try! | one arm (pass only, fail never) |
 | 36 | execute | try! | one arm (pass only, fail never) |
 | 37 | execute | try! | one arm (pass only, fail never) |
+| 38 | execute | try! | one arm (pass only, fail never) |
+| 39 | execute | try! | one arm (pass only, fail never) |
+| 40 | execute | try! | one arm (pass only, fail never) |
 | 41 | execute | try! | one arm (pass only, fail never) |
 | 42 | execute | try! | one arm (pass only, fail never) |
 | 43 | execute | try! | one arm (pass only, fail never) |
+| 44 | execute | try! | one arm (pass only, fail never) |
+| 48 | execute | try! | one arm (pass only, fail never) |
+| 49 | execute | try! | one arm (pass only, fail never) |
+| 50 | execute | try! | one arm (pass only, fail never) |
 
 ## Branch nodes never reached (0)
 
@@ -59,35 +59,35 @@ The proposal's fail arms (wrong caller, par already set, a refused DAO call) are
 
 | sim | txs | before | after |
 |---|---|---|---|
-| `03a1973e` | 22 | 0 | 0 |
-| `0f28b264` | 18 | 0 | 64 |
-| `21c28a0e` | 74 | 64 | 64 |
-| `5686c3aa` | 80 | 64 | 64 |
-| `58ea6f23` | 78 | 64 | 64 |
-| `64c52763` | 110 | 64 | 64 |
-| `666fabf4` | 49 | 64 | 64 |
-| `6bf1de44` | 20 | 64 | 64 |
-| `71ccfec9` | 13 | 64 | 64 |
-| `757118f7` | 21 | 64 | 64 |
-| `7caa49f1` | 10 | 64 | 64 |
-| `82626661` | 29 | 64 | 64 |
-| `8cc128d2` | 49 | 64 | 64 |
-| `900969e1` | 6 | 64 | 64 |
-| `9234d431` | 14 | 64 | 64 |
-| `9b0e07f6` | 15 | 64 | 64 |
-| `9ccb455d` | 10 | 64 | 64 |
-| `b24188ef` | 15 | 64 | 64 |
-| `cadfa9e2` | 29 | 64 | 66 |
-| `d08e7b4b` | 150 | 66 | 66 |
-| `d601ca0f` | 34 | 66 | 66 |
-| `d80e3e66` | 10 | 66 | 66 |
-| `eb2da712` | 31 | 66 | 66 |
-| `f0fb58ff` | 14 | 66 | 66 |
-| `ffe53e46` | 26 | 66 | 66 |
+| `071d27b4` | 20 | 0 | 64 |
+| `131731b5` | 10 | 64 | 64 |
+| `21e9ffcf` | 150 | 64 | 64 |
+| `244e4e20` | 31 | 64 | 64 |
+| `2ba53f85` | 34 | 64 | 64 |
+| `2dbd33c3` | 6 | 64 | 64 |
+| `38df784f` | 21 | 64 | 64 |
+| `3e6fcfba` | 14 | 64 | 64 |
+| `67242b06` | 14 | 64 | 64 |
+| `6d993b98` | 49 | 64 | 64 |
+| `7439b2e9` | 22 | 64 | 64 |
+| `7ddc524c` | 15 | 64 | 64 |
+| `834335d6` | 29 | 64 | 66 |
+| `8ae5fff9` | 18 | 66 | 66 |
+| `8cdc958f` | 10 | 66 | 66 |
+| `9c6aa5d6` | 78 | 66 | 66 |
+| `b4675499` | 10 | 66 | 66 |
+| `b7f02929` | 49 | 66 | 66 |
+| `c9293e19` | 29 | 66 | 66 |
+| `ca263ab2` | 110 | 66 | 66 |
+| `ccfbb69e` | 15 | 66 | 66 |
+| `d526f852` | 13 | 66 | 66 |
+| `e254fc4b` | 80 | 66 | 66 |
+| `fc8e759d` | 26 | 66 | 66 |
+| `fd28c3f7` | 74 | 66 | 66 |
 
 ## Provenance and trace diagnostics
 
-source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 1d9fc01, sha256 `8826bc5d6abe38b7509a6693c1157b3479ecd357c646dddae733d2369dff6130`. Only deployments with that exact code are counted.
+source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 1d9fc01, sha256 `3512c08bb918b29ccb06ed8610b042eb63219f0ce9e315a75750bf250b560a3a`. Only deployments with that exact code are counted.
 
 | item | count |
 |---|---|
@@ -100,38 +100,38 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 1d9fc01,
 
 | sim | counted instances |
 |---|---|
-| `03a1973e` | none |
-| `0f28b264` | ccip028-activate-mia-fair-redemption |
-| `21c28a0e` | none |
-| `5686c3aa` | none |
-| `58ea6f23` | ccip028-activate-mia-fair-redemption |
-| `64c52763` | none |
-| `666fabf4` | none |
-| `6bf1de44` | ccip028-activate-mia-fair-redemption |
-| `71ccfec9` | ccip028-activate-mia-fair-redemption |
-| `757118f7` | ccip028-activate-mia-fair-redemption |
-| `7caa49f1` | ccip028-activate-mia-fair-redemption |
-| `82626661` | none |
-| `8cc128d2` | none |
-| `900969e1` | none |
-| `9234d431` | ccip028-activate-mia-fair-redemption |
-| `9b0e07f6` | none |
-| `9ccb455d` | ccip028-activate-mia-fair-redemption |
-| `b24188ef` | ccip028-activate-mia-fair-redemption |
-| `cadfa9e2` | ccip028-activate-mia-fair-redemption |
-| `d08e7b4b` | none |
-| `d601ca0f` | none |
-| `d80e3e66` | ccip028-activate-mia-fair-redemption |
-| `eb2da712` | none |
-| `f0fb58ff` | ccip028-activate-mia-fair-redemption |
-| `ffe53e46` | none |
+| `071d27b4` | ccip028-activate-mia-fair-redemption |
+| `131731b5` | ccip028-activate-mia-fair-redemption |
+| `21e9ffcf` | none |
+| `244e4e20` | none |
+| `2ba53f85` | none |
+| `2dbd33c3` | none |
+| `38df784f` | ccip028-activate-mia-fair-redemption |
+| `3e6fcfba` | ccip028-activate-mia-fair-redemption |
+| `67242b06` | ccip028-activate-mia-fair-redemption |
+| `6d993b98` | none |
+| `7439b2e9` | none |
+| `7ddc524c` | ccip028-activate-mia-fair-redemption |
+| `834335d6` | ccip028-activate-mia-fair-redemption |
+| `8ae5fff9` | ccip028-activate-mia-fair-redemption |
+| `8cdc958f` | ccip028-activate-mia-fair-redemption |
+| `9c6aa5d6` | ccip028-activate-mia-fair-redemption |
+| `b4675499` | ccip028-activate-mia-fair-redemption |
+| `b7f02929` | none |
+| `c9293e19` | none |
+| `ca263ab2` | none |
+| `ccfbb69e` | none |
+| `d526f852` | ccip028-activate-mia-fair-redemption |
+| `e254fc4b` | none |
+| `fc8e759d` | none |
+| `fd28c3f7` | none |
 
 | excluded deployment (name@hash) | sims |
 |---|---|
-| ccd015-redemption-book-mia-stx@8982d30e17db | 24 |
-| ccd015-redemption-book-mia-stx@b73604e285d9 | 1 |
-| ccd016-swap-vault-mia-v2@0a56ce1f2b0f | 21 |
-| ccd016-swap-vault-mia-v2@7f26ee7c13e0 | 1 |
+| ccd015-redemption-book-mia-stx@602cbbb70150 | 24 |
+| ccd015-redemption-book-mia-stx@f240083c5a0a | 1 |
+| ccd016-swap-vault-mia-v2@8a4f73b68fc6 | 21 |
+| ccd016-swap-vault-mia-v2@e31883533dc9 | 1 |
 | ccip-ccd016-dia-band-restore@b64ffa43801f | 1 |
 | ccip027-ccd016-dia-band-off@0c6f63f09035 | 1 |
 | sim-ccd015-update-par@1c5bb282b8ff | 1 |
@@ -146,13 +146,13 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 1d9fc01,
 | sim-emergency-dao-proxy@e0a690594abf | 2 |
 | sim-neg-b-min-200k@7cd2a98aedfc | 1 |
 | sim-neg-b-par-first@1c5bb282b8ff | 1 |
-| sim-neg-v-1@c359ce306296 | 1 |
-| sim-neg-v-2@86ce0d250b87 | 1 |
-| sim-neg-v-3@95db7a85c116 | 1 |
-| sim-neg-v-4@f75d7d8b0e0f | 1 |
-| sim-neg-v-5@b2f4e03fc054 | 1 |
-| sim-neg-v-6@59c8546bdcb6 | 1 |
-| sim-neg-v-7@e9b0bd9b999d | 1 |
+| sim-neg-v-1@b0b2979b79bc | 1 |
+| sim-neg-v-2@7bacf342ef50 | 1 |
+| sim-neg-v-3@02a6297e4d3c | 1 |
+| sim-neg-v-4@36d1b7b8ea08 | 1 |
+| sim-neg-v-5@80eb57279e27 | 1 |
+| sim-neg-v-6@726d2dd550f2 | 1 |
+| sim-neg-v-7@b6ef84ab9148 | 1 |
 | sim-neg-v-band-1@1cb6b8835b4f | 1 |
 | sim-neg-v-dia-split@c568d1d37685 | 1 |
 | sim-neg-v-recall-empty@bded9a96b1b4 | 1 |

@@ -12,12 +12,12 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd016-swap-va
 
 | metric | value |
 |---|---|
-| expressions executed / total | 621 / 750 (82.8%) |
-| code lines touched / total | 482 / 540 (89.3%) |
-| function body lines touched / total (top-level definitions excluded) | 482 / 482 (100.0%) |
-| branch nodes (if / match / asserts! / try! / unwrap! family; guard arms = pass and fail) | 119: 84 full, 35 partial, 0 never reached |
+| expressions executed / total | 632 / 763 (82.8%) |
+| code lines touched / total | 496 / 554 (89.5%) |
+| function body lines touched / total (top-level definitions excluded) | 496 / 496 (100.0%) |
+| branch nodes (if / match / asserts! / try! / unwrap! family; guard arms = pass and fail) | 121: 83 full, 38 partial, 0 never reached |
 
-## Branches with one arm never taken (35)
+## Branches with one arm never taken (38)
 
 | line | function | kind | state |
 |---|---|---|---|
@@ -26,36 +26,39 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd016-swap-va
 | 350 | dao-recall-sbtc | try! | one arm (pass only, fail never) |
 | 364 | dao-reclaim | try! | one arm (pass only, fail never) |
 | 378 | fund-from-treasury | unwrap! | one arm (pass only, fail never) |
-| 470 | fuel-fair-book | try! | one arm (pass only, fail never) |
-| 471 | fuel-fair-book | try! | one arm (pass only, fail never) |
-| 509 | jing-place | try! | one arm (pass only, fail never) |
-| 544 | jing-refloor | try! | one arm (pass only, fail never) |
-| 545 | jing-refloor | try! | one arm (pass only, fail never) |
-| 576 | jing-take | try! | one arm (pass only, fail never) |
-| 630 | router-swap | try! | one arm (pass only, fail never) |
-| 637 | router-swap | try! | one arm (pass only, fail never) |
-| 645 | router-swap | asserts! | one arm (pass only, fail never) |
-| 714 | router-swap-split | try! | one arm (pass only, fail never) |
-| 739 | router-swap-split | asserts! | one arm (pass only, fail never) |
-| 794 | router-swap-split-dia | try! | one arm (pass only, fail never) |
-| 807 | router-swap-split-dia | asserts! | one arm (pass only, fail never) |
-| 897 | get-status | unwrap-panic | one arm (pass only, fail never) |
-| 941 | get-no-pyth-price | asserts! | one arm (pass only, fail never) |
-| 950 | get-no-pyth-price | try! | one arm (pass only, fail never) |
-| 969 | get-dia-value | unwrap! | one arm (pass only, fail never) |
-| 976 | get-dia-value | unwrap! | one arm (pass only, fail never) |
-| 993 | get-dia-price | try! | one arm (pass only, fail never) |
-| 996 | get-dia-price | asserts! | one arm (pass only, fail never) |
-| 1067 | sweep | try! | one arm (pass only, fail never) |
-| 1068 | sweep | try! | one arm (pass only, fail never) |
-| 1073 | sweep | try! | one arm (pass only, fail never) |
-| 1074 | sweep | try! | one arm (pass only, fail never) |
-| 1089 | sbtc-balance | unwrap-panic | one arm (pass only, fail never) |
-| 1116 | current-mid | asserts! | one arm (pass only, fail never) |
-| 1118 | current-mid | try! | one arm (pass only, fail never) |
-| 1122 | current-mid | asserts! | one arm (pass only, fail never) |
-| 1206 | reclaim-core | try! | one arm (pass only, fail never) |
-| 1207 | reclaim-core | try! | one arm (pass only, fail never) |
+| 474 | fuel-fair-book | try! | one arm (pass only, fail never) |
+| 475 | fuel-fair-book | try! | one arm (pass only, fail never) |
+| 513 | jing-place | try! | one arm (pass only, fail never) |
+| 547 | jing-refloor | try! | one arm (pass only, fail never) |
+| 548 | jing-refloor | try! | one arm (pass only, fail never) |
+| 579 | jing-take | try! | one arm (pass only, fail never) |
+| 638 | router-swap | try! | one arm (pass only, fail never) |
+| 646 | router-swap | try! | one arm (pass only, fail never) |
+| 654 | router-swap | asserts! | one arm (pass only, fail never) |
+| 718 | router-swap-split | try! | one arm (pass only, fail never) |
+| 729 | router-swap-split | try! | one arm (pass only, fail never) |
+| 753 | router-swap-split | asserts! | one arm (pass only, fail never) |
+| 811 | router-swap-split-dia | try! | one arm (pass only, fail never) |
+| 824 | router-swap-split-dia | asserts! | one arm (pass only, fail never) |
+| 914 | get-status | unwrap-panic | one arm (pass only, fail never) |
+| 958 | get-no-pyth-price | asserts! | one arm (pass only, fail never) |
+| 967 | get-no-pyth-price | try! | one arm (pass only, fail never) |
+| 986 | get-dia-value | unwrap! | one arm (pass only, fail never) |
+| 993 | get-dia-value | unwrap! | one arm (pass only, fail never) |
+| 1010 | get-dia-price | try! | one arm (pass only, fail never) |
+| 1013 | get-dia-price | asserts! | one arm (pass only, fail never) |
+| 1084 | sweep | try! | one arm (pass only, fail never) |
+| 1085 | sweep | try! | one arm (pass only, fail never) |
+| 1092 | sweep | try! | one arm (pass only, fail never) |
+| 1093 | sweep | try! | one arm (pass only, fail never) |
+| 1108 | sbtc-balance | unwrap-panic | one arm (pass only, fail never) |
+| 1135 | current-mid | asserts! | one arm (pass only, fail never) |
+| 1137 | current-mid | try! | one arm (pass only, fail never) |
+| 1141 | current-mid | asserts! | one arm (pass only, fail never) |
+| 1191 | add-leg | match | one arm (then only) |
+| 1192 | add-leg | if | one arm (then only) |
+| 1247 | reclaim-core | try! | one arm (pass only, fail never) |
+| 1248 | reclaim-core | try! | one arm (pass only, fail never) |
 
 ## Branch nodes never reached (0)
 
@@ -72,41 +75,41 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd016-swap-va
 
 | function | expressions |
 |---|---|
-| (top) | 129 |
+| (top) | 131 |
 
 ## Per simulation (cumulative executed expressions of ccd016-swap-vault-mia-v2)
 
 | sim | txs | before | after |
 |---|---|---|---|
-| `03a1973e` | 22 | 0 | 302 |
-| `0f28b264` | 18 | 302 | 408 |
-| `21c28a0e` | 74 | 408 | 978 |
-| `5686c3aa` | 80 | 978 | 978 |
-| `58ea6f23` | 78 | 978 | 1011 |
-| `64c52763` | 110 | 1011 | 1011 |
-| `666fabf4` | 49 | 1011 | 1025 |
-| `6bf1de44` | 20 | 1025 | 1025 |
-| `71ccfec9` | 13 | 1025 | 1025 |
-| `757118f7` | 21 | 1025 | 1066 |
-| `7caa49f1` | 10 | 1066 | 1071 |
-| `82626661` | 29 | 1071 | 1071 |
-| `8cc128d2` | 49 | 1071 | 1087 |
-| `900969e1` | 6 | 1087 | 1087 |
-| `9234d431` | 14 | 1087 | 1087 |
-| `9b0e07f6` | 15 | 1087 | 1088 |
-| `9ccb455d` | 10 | 1088 | 1088 |
-| `b24188ef` | 15 | 1088 | 1088 |
-| `cadfa9e2` | 29 | 1088 | 1088 |
-| `d08e7b4b` | 150 | 1088 | 1092 |
-| `d601ca0f` | 34 | 1092 | 1093 |
-| `d80e3e66` | 10 | 1093 | 1093 |
-| `eb2da712` | 31 | 1093 | 1093 |
-| `f0fb58ff` | 14 | 1093 | 1093 |
-| `ffe53e46` | 26 | 1093 | 1094 |
+| `071d27b4` | 20 | 0 | 118 |
+| `131731b5` | 10 | 118 | 207 |
+| `21e9ffcf` | 150 | 207 | 513 |
+| `244e4e20` | 31 | 513 | 566 |
+| `2ba53f85` | 34 | 566 | 618 |
+| `2dbd33c3` | 6 | 618 | 618 |
+| `38df784f` | 21 | 618 | 659 |
+| `3e6fcfba` | 14 | 659 | 659 |
+| `67242b06` | 14 | 659 | 659 |
+| `6d993b98` | 49 | 659 | 699 |
+| `7439b2e9` | 22 | 699 | 855 |
+| `7ddc524c` | 15 | 855 | 855 |
+| `834335d6` | 29 | 855 | 855 |
+| `8ae5fff9` | 18 | 855 | 855 |
+| `8cdc958f` | 10 | 855 | 856 |
+| `9c6aa5d6` | 78 | 856 | 990 |
+| `b4675499` | 10 | 990 | 990 |
+| `b7f02929` | 49 | 990 | 992 |
+| `c9293e19` | 29 | 992 | 992 |
+| `ca263ab2` | 110 | 992 | 992 |
+| `ccfbb69e` | 15 | 992 | 1037 |
+| `d526f852` | 13 | 1037 | 1037 |
+| `e254fc4b` | 80 | 1037 | 1037 |
+| `fc8e759d` | 26 | 1037 | 1038 |
+| `fd28c3f7` | 74 | 1038 | 1114 |
 
 ## Provenance and trace diagnostics
 
-source contracts/extensions/ccd016-swap-vault-mia-v2.clar at 1d9fc01, sha256 `0a56ce1f2b0f2a1e2578c0cf5019659a31c5a84c6b59314157d83a616d3f1c7a`. Only deployments with that exact code are counted.
+source contracts/extensions/ccd016-swap-vault-mia-v2.clar at 1d9fc01, sha256 `8a4f73b68fc62fa0a18b5bb909205d93c1cf0907e62dbe98062724793b48a717`. Only deployments with that exact code are counted.
 
 | item | count |
 |---|---|
@@ -119,40 +122,40 @@ source contracts/extensions/ccd016-swap-vault-mia-v2.clar at 1d9fc01, sha256 `0a
 
 | sim | counted instances |
 |---|---|
-| `03a1973e` | ccd016-swap-vault-mia-v2 |
-| `0f28b264` | ccd016-swap-vault-mia-v2 |
-| `21c28a0e` | ccd016-swap-vault-mia-v2 |
-| `5686c3aa` | none |
-| `58ea6f23` | ccd016-swap-vault-mia-v2 |
-| `64c52763` | none |
-| `666fabf4` | ccd016-swap-vault-mia-v2 |
-| `6bf1de44` | ccd016-swap-vault-mia-v2 |
-| `71ccfec9` | ccd016-swap-vault-mia-v2 |
-| `757118f7` | ccd016-swap-vault-mia-v2 |
-| `7caa49f1` | ccd016-swap-vault-mia-v2 |
-| `82626661` | none |
-| `8cc128d2` | ccd016-swap-vault-mia-v2 |
-| `900969e1` | none |
-| `9234d431` | ccd016-swap-vault-mia-v2 |
-| `9b0e07f6` | ccd016-swap-vault-mia-v2 |
-| `9ccb455d` | ccd016-swap-vault-mia-v2 |
-| `b24188ef` | ccd016-swap-vault-mia-v2 |
-| `cadfa9e2` | ccd016-swap-vault-mia-v2 |
-| `d08e7b4b` | ccd016-swap-vault-mia-v2 |
-| `d601ca0f` | ccd016-swap-vault-mia-v2 |
-| `d80e3e66` | ccd016-swap-vault-mia-v2 |
-| `eb2da712` | ccd016-swap-vault-mia-v2 |
-| `f0fb58ff` | ccd016-swap-vault-mia-v2 |
-| `ffe53e46` | ccd016-swap-vault-mia-v2 |
+| `071d27b4` | ccd016-swap-vault-mia-v2 |
+| `131731b5` | ccd016-swap-vault-mia-v2 |
+| `21e9ffcf` | ccd016-swap-vault-mia-v2 |
+| `244e4e20` | ccd016-swap-vault-mia-v2 |
+| `2ba53f85` | ccd016-swap-vault-mia-v2 |
+| `2dbd33c3` | none |
+| `38df784f` | ccd016-swap-vault-mia-v2 |
+| `3e6fcfba` | ccd016-swap-vault-mia-v2 |
+| `67242b06` | ccd016-swap-vault-mia-v2 |
+| `6d993b98` | ccd016-swap-vault-mia-v2 |
+| `7439b2e9` | ccd016-swap-vault-mia-v2 |
+| `7ddc524c` | ccd016-swap-vault-mia-v2 |
+| `834335d6` | ccd016-swap-vault-mia-v2 |
+| `8ae5fff9` | ccd016-swap-vault-mia-v2 |
+| `8cdc958f` | ccd016-swap-vault-mia-v2 |
+| `9c6aa5d6` | ccd016-swap-vault-mia-v2 |
+| `b4675499` | ccd016-swap-vault-mia-v2 |
+| `b7f02929` | ccd016-swap-vault-mia-v2 |
+| `c9293e19` | none |
+| `ca263ab2` | none |
+| `ccfbb69e` | ccd016-swap-vault-mia-v2 |
+| `d526f852` | ccd016-swap-vault-mia-v2 |
+| `e254fc4b` | none |
+| `fc8e759d` | ccd016-swap-vault-mia-v2 |
+| `fd28c3f7` | ccd016-swap-vault-mia-v2 |
 
 | excluded deployment (name@hash) | sims |
 |---|---|
-| ccd015-redemption-book-mia-stx@8982d30e17db | 24 |
-| ccd015-redemption-book-mia-stx@b73604e285d9 | 1 |
-| ccd016-swap-vault-mia-v2@7f26ee7c13e0 | 1 |
+| ccd015-redemption-book-mia-stx@602cbbb70150 | 24 |
+| ccd015-redemption-book-mia-stx@f240083c5a0a | 1 |
+| ccd016-swap-vault-mia-v2@e31883533dc9 | 1 |
 | ccip-ccd016-dia-band-restore@b64ffa43801f | 1 |
 | ccip027-ccd016-dia-band-off@0c6f63f09035 | 1 |
-| ccip028-activate-mia-fair-redemption@8826bc5d6abe | 12 |
+| ccip028-activate-mia-fair-redemption@3512c08bb918 | 12 |
 | sim-ccd015-update-par@1c5bb282b8ff | 1 |
 | sim-dao-proxy@160bef279362 | 1 |
 | sim-dao-proxy@1cc88a8bee4f | 1 |
@@ -165,13 +168,13 @@ source contracts/extensions/ccd016-swap-vault-mia-v2.clar at 1d9fc01, sha256 `0a
 | sim-emergency-dao-proxy@e0a690594abf | 2 |
 | sim-neg-b-min-200k@7cd2a98aedfc | 1 |
 | sim-neg-b-par-first@1c5bb282b8ff | 1 |
-| sim-neg-v-1@c359ce306296 | 1 |
-| sim-neg-v-2@86ce0d250b87 | 1 |
-| sim-neg-v-3@95db7a85c116 | 1 |
-| sim-neg-v-4@f75d7d8b0e0f | 1 |
-| sim-neg-v-5@b2f4e03fc054 | 1 |
-| sim-neg-v-6@59c8546bdcb6 | 1 |
-| sim-neg-v-7@e9b0bd9b999d | 1 |
+| sim-neg-v-1@b0b2979b79bc | 1 |
+| sim-neg-v-2@7bacf342ef50 | 1 |
+| sim-neg-v-3@02a6297e4d3c | 1 |
+| sim-neg-v-4@36d1b7b8ea08 | 1 |
+| sim-neg-v-5@80eb57279e27 | 1 |
+| sim-neg-v-6@726d2dd550f2 | 1 |
+| sim-neg-v-7@b6ef84ab9148 | 1 |
 | sim-neg-v-band-1@1cb6b8835b4f | 1 |
 | sim-neg-v-dia-split@c568d1d37685 | 1 |
 | sim-neg-v-recall-empty@bded9a96b1b4 | 1 |
