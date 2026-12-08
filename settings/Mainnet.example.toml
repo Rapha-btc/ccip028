@@ -1,0 +1,10 @@
+# Copy to settings/Mainnet.toml (gitignored) only on the machine that signs the
+# deploys. Never commit a real mnemonic. Clarinet can also read an encrypted
+# mnemonic: `clarinet deployments encrypt`, then `encrypted_mnemonic = "..."`.
+[network]
+name = "mainnet"
+stacks_node_rpc_address = "https://api.hiro.so"
+deployment_fee_rate = 10
+
+[accounts.deployer]
+mnemonic = "<THE CCIP-028 DEPLOYER'S MNEMONIC>"

@@ -9,3 +9,7 @@ tests/.build/
 .rendezvous-regressions/
 __pycache__/
 simulations/.logs/
+
+# deployer keys: never commit
+settings/Mainnet.toml
+settings/Testnet.toml

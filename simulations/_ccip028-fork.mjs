@@ -13,14 +13,17 @@ export { ROUTER_V6_ID };
 
 export { Cl };
 export { NODE };
-export const DEP = 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22';
+// Jing's deployer: the market, the router and the market keeper
+export const JING = 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22';
+// the CCIP-028 deployer (book, vault, proposal); DEPLOYER rehearses the real one
+export const DEP = process.env.DEPLOYER || JING;
 export const DAO = 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH';
 export const BASE = `${DAO}.base-dao`, DIRECT = `${DAO}.ccd001-direct-execute`;
 export const TREASURY = `${DAO}.ccd002-treasury-mia-rewards-v3`;
 export const MINING_TREASURY = `${DAO}.ccd002-treasury-mia-mining-v3`;
 export const SBTC = 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token';
 export const MIA = 'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2';
-export const MARKET = `${DEP}.markets-sbtc-stx-jing-v6-5`;
+export const MARKET = `${JING}.markets-sbtc-stx-jing-v6-5`;
 export const BOOK_NAME = 'ccd015-redemption-book-mia-stx', VAULT_NAME = 'ccd016-swap-vault-mia-v2';
 export const PROPOSAL_NAME = 'ccip028-activate-mia-fair-redemption';
 export const BOOK = `${DEP}.${BOOK_NAME}`, VAULT = `${DEP}.${VAULT_NAME}`, PROPOSAL = `${DEP}.${PROPOSAL_NAME}`;

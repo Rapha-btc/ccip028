@@ -6,8 +6,10 @@ MiamiCoin STX redemption book (`ccd015-redemption-book-mia-stx`), sBTC swap vaul
 
 Extracted from [citycoins/protocol#92](https://github.com/citycoins/protocol/pull/92)
 at `4447af819ba4f426df9b7deea9a325b8a3215c79` (branch `review/ccip028-direct-activation`).
+This repository holds the final sources only; their review history (bounties, findings,
+earlier revisions and runs) stays in that PR.
 
-See `README-ccip028-activation.md` for deployment and activation, and
+See [README-ccip028-activation.md](README-ccip028-activation.md) for the mainnet deployment and activation, and
 `simulations/README-ccip028-simulations.md` for the stxer runs.
 
 ## Layout
@@ -16,7 +18,10 @@ See `README-ccip028-activation.md` for deployment and activation, and
 | --- | --- |
 | `contracts/extensions/ccd015-*.clar`, `ccd016-*.clar`, `contracts/proposals/ccip028-*.clar` | The CCIP-028 contracts |
 | `tests` | Clarinet SDK suites and Rendezvous fuzzing, all on the current sources: see [tests/README.md](tests/README.md) |
-| `simulations` | stxer mainnet-fork simulations (`npm run sim`) and saved reports |
+| `simulations` | stxer mainnet-fork simulations (`npm run sim`), saved reports, trace coverage |
+| `Clarinet.toml` | The three contracts against the live mainnet contracts they call (`clarinet check`) |
+| `deploy/check.mjs` | Read-only mainnet checks before deploy, after deploy and after activation |
+| `settings/Mainnet.example.toml` | Template for the gitignored deployer settings |
 
 ```sh
 npm ci && npm test
@@ -42,13 +47,14 @@ citycoins/protocol `main` (`1f72c8d`).
 
 ## Status
 
-The tests target the PR's final sources (vault `0a56ce1f…`, router
-`swap-router-sbtc-stx-jing-v6-1`, book `8982d30e…`, proposal `8826bc5d…`). PR #92 left its
-tests pinned to older vault and book versions; here they were adapted to the final sources
-(see the git history), and the regression suite for the 2026-11-26 vault changes from
-`Rapha-btc/citycoins-protocol@b8797cf` was added as `tests/vault/unit`.
+Ready for mainnet deployment (pending the deployer choice and the governance discussion):
 
-The simulations run on the same final sources against the live Jing market v6-5 and router
-v6-1: 21 runs, 1,566/1,566 checks, including new runs for the vault's `sweep` and its Zest leg
-(`npm run sim`; see [simulations/README-ccip028-simulations.md](simulations/README-ccip028-simulations.md),
-which also lists what today's mainnet state means for keepers: Zest pool u3 is still empty).
+- `npm test`: the local suites on the pinned sources (vault `0a56ce1f…`, book `8982d30e…`,
+  proposal `8826bc5d…`).
+- `clarinet check`: the three contracts compile against the live mainnet contracts.
+- `npm run sim`: 21 mainnet-fork runs, 1,566/1,566 checks against the live Jing market v6-5
+  and router v6-1, with expression and branch coverage from their traces (vault: every
+  function-body line). [simulations/README-ccip028-simulations.md](simulations/README-ccip028-simulations.md)
+  also lists what today's mainnet state means for keepers (Zest pool 3 is still empty).
+- `node deploy/check.mjs <DEPLOYER>`: the live preconditions (DAO threshold, approvers,
+  sunset, Jing bytes) pass today.

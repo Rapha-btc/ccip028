@@ -6,30 +6,59 @@ The proposal requires no tokenholder ballot and preserves Direct Execute's appro
 It initializes a formula-based par, enables treasury funding for the vault, and fixes the launch configuration with a zero Pyth fee budget.
 After activation, anyone can submit the funding, conversion and redemption calls; recurring execution still needs a caller or runner.
 
-## Review and deployment artifacts
+## Contracts
 
-| Deploy order | Source | Purpose |
-| --- | --- | --- |
-| Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | Pays STX for MIA offers at or below par, cheapest first, and burns the acquired MIA |
-| Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | Converts treasury sBTC through Jing and forwards STX only to the book |
-| Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | Activates the book and vault through the existing DAO |
+| Deploy order | Source | SHA-256 | Purpose |
+| --- | --- | --- | --- |
+| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a` | Pays STX for MIA offers at or below par, cheapest first, and burns the acquired MIA |
+| 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `0a56ce1f2b0f2a1e2578c0cf5019659a31c5a84c6b59314157d83a616d3f1c7a` | Converts treasury sBTC through Jing and forwards STX only to the book |
+| 3. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `8826bc5d6abe38b7509a6693c1157b3479ecd357c646dddae733d2369dff6130` | Activates the book and vault through the existing DAO |
 
-All three must use the **same deployer**, retaining these contract names.
-Relative references bind the vault's destination and the proposal's targets to that deployer.
-The DAO and rewards treasury are fully qualified mainnet references at
-`SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH`.
-The vault binds to `SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5`
-and `.swap-router-sbtc-stx-jing-v6` (Zest leg in `router-swap-split` /
-`router-swap-split-dia`). Router v6 is not on mainnet yet: it must be deployed
-by that deployer before the vault (jing-contracts-v3 sha256
-`8325e0c5300b3c9b65dc6d89ba70c1f4067add9515640efd2ca325c32b4e7a84`).
-The test manifest compiles the book, vault and proposal as Clarity 6;
-the existing DAO, Direct Execute and treasury policies run as Clarity 2.
+All three are Clarity 6 and must use the **same deployer**, with these contract names:
+relative references bind the vault's STX destination and the proposal's targets to that
+deployer. Everything else is a fully qualified mainnet reference: the DAO and rewards treasury
+at `SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH`, and the live Jing
+`SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5` and
+`.swap-router-sbtc-stx-jing-v6-1` (deployed bytes `2e838afd…` and `9a047f84…`). Nothing else
+has to be deployed first. The hashes are pinned in `tests/source-hashes.json`; the tests and
+simulations refuse other bytes.
 
-Book SHA-256: `8982d30e17db7f92cd8cdb902464d508aaa65ca389dac6bd0920a3e694c3f34a` (2440559, bounty mw4761 fixes).
-Vault SHA-256: `67cc859e005b8920c65183c5a346624fa3f2b159c2f5e8bb8b1d7d7793595935`
-(mw4761 fixes + router v6 rebind: `zest` / `zest-ticks` split arguments). The executable defaults
-and explicit activation values below are authoritative.
+## Mainnet deployment
+
+`deploy/check.mjs` is read-only: it detects the stage from the chain and checks what each step
+below needs (local bytes, the live Jing and DAO contracts, approvers and threshold, Direct
+Execute's sunset, then the deployed bytes and state). Run it before and after every step.
+
+1. **Choose the deployer** and fund it with at least 2 STX (the three deploys cost about
+   0.53 STX at medium fees). Then:
+
+   ```bash
+   npm ci
+   npm test                                   # local suites on the pinned sources
+   clarinet check                             # sources against the live mainnet contracts
+   node deploy/check.mjs <DEPLOYER>           # stage predeploy: all ok
+   DEPLOYER=<DEPLOYER> node simulations/stxer-ccip028-activation.mjs   # fork rehearsal from that address
+   ```
+
+2. **Deploy** book, vault, proposal, in that order, either with Clarinet:
+
+   ```bash
+   cp settings/Mainnet.example.toml settings/Mainnet.toml    # gitignored; set the deployer's mnemonic
+   clarinet deployments generate --mainnet --medium-cost     # deployments/default.mainnet-plan.yaml
+   # review the plan: expected-sender = <DEPLOYER>, three contract-publish, clarity-version 6
+   clarinet deployments apply --mainnet
+   ```
+
+   or from a wallet, pasting each file's exact bytes under its contract name with Clarity 6.
+   The deployed hash must equal the pin; a wallet that changes whitespace breaks it.
+
+3. **Verify** with `node deploy/check.mjs <DEPLOYER>` (stage deployed): the three hashes match,
+   Clarity 6, the vault points at this deployer's book and the live market/router, par 0, book
+   paused, Pyth fee 0, vault not yet an extension. Publish the deployer and the three txids.
+
+4. **Approvers signal** (next section). After the third signal, `node deploy/check.mjs
+   <DEPLOYER>` (stage activated) checks the execution, the vault's extension status, the
+   treasury's sBTC allowance, par, the book's minimum offer and every vault setting.
 
 ## What the proposal does atomically
 
@@ -188,19 +217,16 @@ Re-run from the repository root with Node.js and `stxer` 0.8.0 or compatible:
 node simulations/stxer-ccip028-activation.mjs
 ```
 
-Optional `SIM_BLOCK_HEIGHT` pins a chosen recent parent; the default is the latest
+`DEPLOYER=<address>` deploys from that address instead of `SPV9K21…` (a rehearsal from a fresh
+address passed 49/49: stxer `dbf158c457096933f2a0fd22a6977a7d`). Optional `SIM_BLOCK_HEIGHT` pins a chosen recent parent; the default is the latest
 API height minus 600 Stacks blocks. Fresh signed Pyth updates and live liquidity
 can change the amounts on a new run. `SIM_RESULTS_DIR` selects a separate output
 directory; the default artifact is
-`simulations/results/ccip028-activation/result.json`. Historical raw updates and
-receipts are retained there for inspection, not guaranteed replay at a new block.
+`simulations/results/ccip028-activation/result.json`. The raw updates and receipts
+there are for inspection, not guaranteed replay at a new block.
 
-## Upstream review
+## Governance
 
-Code target: **https://github.com/citycoins/protocol**, base **main**.
-The existing governance discussion is https://github.com/citycoins/governance/pull/53.
-That text describes the earlier RFQ design and must be reconciled with the
-maker-first Jing book/router implementation before this activation is approved.
-The implementation itself requires no tokenholder voting module.
-`docs/ccip028-pr.md` is the prepared PR description; no commit, push or PR creation
-is performed by this package.
+The governance discussion is https://github.com/citycoins/governance/pull/53; it describes an
+earlier RFQ design and must be reconciled with this maker-first implementation before
+approvers signal. The review history is in https://github.com/citycoins/protocol/pull/92.

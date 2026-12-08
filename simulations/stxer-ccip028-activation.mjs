@@ -6,14 +6,17 @@ import { SimulationBuilder, getSimulationResult, getSimulationTip, submitSimulat
 import { ROUTER_V6, ROUTER_V6_ID, ROUTER_V6_SHA, routerV6Note } from './_router-v6.mjs';
 import { NODE, PINS, sha256, fetchJson } from './_env.mjs';
 
-const DEP = 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22';
+// Jing's deployer: the market, the router and the market keeper
+const JING = 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22';
+// the CCIP-028 deployer (book, vault, proposal); DEPLOYER rehearses the real one
+const DEP = process.env.DEPLOYER || JING;
 const DAO = 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH';
 const BASE = `${DAO}.base-dao`, DIRECT = `${DAO}.ccd001-direct-execute`;
 const TREASURY = `${DAO}.ccd002-treasury-mia-rewards-v3`;
 const SBTC = 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token';
 const MIA = 'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2';
 const DIA = 'SP1G48FZ4Y7JY8G2Z0N51QTCYGBQ6F4J43J77BQC0.dia-oracle';
-const MARKET = `${DEP}.markets-sbtc-stx-jing-v6-5`;
+const MARKET = `${JING}.markets-sbtc-stx-jing-v6-5`;
 const BOOK_NAME = 'ccd015-redemption-book-mia-stx', VAULT_NAME = 'ccd016-swap-vault-mia-v2';
 const PROPOSAL_NAME = 'ccip028-activate-mia-fair-redemption';
 const BOOK = `${DEP}.${BOOK_NAME}`, VAULT = `${DEP}.${VAULT_NAME}`, PROPOSAL = `${DEP}.${PROPOSAL_NAME}`;
@@ -129,7 +132,7 @@ async function main() {
   const u1 = await update('placement');
   await call('permissionless jing-place', CALLER, VAULT, 'jing-place', [u1.cv]);
   if (await read('pending deposit?', MARKET, `(is-some (get-token-x-pending-deposit '${VAULT}))`) === 'true')
-    await call('keeper settles vault deposit', DEP, MARKET, 'settle-token-x-deposit', [Cl.principal(VAULT), u1.cv, Cl.principal(SBTC), Cl.stringAscii('sbtc-token')]);
+    await call('keeper settles vault deposit', JING, MARKET, 'settle-token-x-deposit', [Cl.principal(VAULT), u1.cv, Cl.principal(SBTC), Cl.stringAscii('sbtc-token')]);
   await read('vault resting on real Jing market', VAULT, '(get jing-resting (get-status))', function positive(v) { return uint(v) > 0n; });
   const advanced = await submitSimulationSteps(sid, { steps: [{ AdvanceBlocks: { bitcoin_blocks: 289, stacks_blocks_per_bitcoin: 1, bitcoin_interval_secs: 1 } }] });
   report.receipts.push({ label: 'advance full maker window', ...advanced }); save();
