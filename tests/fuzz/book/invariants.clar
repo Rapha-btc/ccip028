@@ -50,9 +50,11 @@
   (ok (var-set min-deposit u1000)))
 
 ;; an offer sized at or over the minimum, so placement reaches the par and
-;; book gates instead of ERR_BELOW_MIN_DEPOSIT
+;; book gates instead of ERR_BELOW_MIN_DEPOSIT. The extra is taken below 2^64
+;; (far above any MIA supply), so this aid's own sum cannot overflow; a raw
+;; place-offer still gets the full uint range.
 (define-public (rv-place (amount uint) (ask uint))
-  (place-offer (+ (var-get min-deposit) amount) ask))
+  (place-offer (+ (var-get min-deposit) (mod amount u18446744073709551616)) ask))
 
 ;; ---------------------------------------------------------------------------
 ;; readers

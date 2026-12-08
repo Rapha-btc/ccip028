@@ -71,5 +71,14 @@ A split that sells nothing fails with `ERR_NOTHING_SOLD` (`u16050`) and keeps th
   and expression and branch coverage from their traces in
   [simulations/TRACE-COVERAGE-ccd016-swap-vault-mia-v2.md](../../simulations/TRACE-COVERAGE-ccd016-swap-vault-mia-v2.md).
 
+## Known issue
+
+`router-swap-split` computes its per-leg minimums (`floor-out` = leg × limit) in its `let`,
+before the DAO check and the chunk cap. A leg above about 10^25 sats overflows and aborts the
+call instead of returning `u16000` or `u16039`. Rendezvous found it (DAO-only path, nothing
+changes state, no funds at risk). `router-swap-split-dia` checks first and is not affected.
+Moving the minimums after the guards would change the pinned bytes; the fuzz summary counts
+this overflow as a known runtime error (`tests/fuzz/summarize.py`) and fails on any other.
+
 The review history (bounties, findings, earlier revisions and their runs) is in
 [citycoins/protocol#92](https://github.com/citycoins/protocol/pull/92).
