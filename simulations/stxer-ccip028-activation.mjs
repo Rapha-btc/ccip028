@@ -88,7 +88,7 @@ async function main() {
     check(`pinned ${file} (tests/source-hashes.json)`, hash, PINS[file]);
     if (i === 1) check(`vault binds ${ROUTER_V6}`, source.includes(`'${ROUTER_V6_ID})`), true);
     if (i === 2) check('proposal leeway is 10%', source.includes('set-leeway-bps u1000)'), true);
-    builder = builder.addContractDeploy({ contract_name: [BOOK_NAME, VAULT_NAME, PROPOSAL_NAME][i], source_code: source, clarity_version: 6 });
+    builder = builder.addContractDeploy({ contract_name: [BOOK_NAME, VAULT_NAME, PROPOSAL_NAME][i], source_code: source });
   }
   sid = await builder.run(); report.simulationId = sid; report.url = `https://stxer.xyz/simulations/mainnet/${sid}`;
   console.log(report.url); save();

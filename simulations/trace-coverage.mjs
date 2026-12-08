@@ -8,7 +8,7 @@
 // = coverage; an `if` / `match` / `asserts!` whose taken arm never appears
 // = an uncovered branch.
 //
-// Copied from jing-contracts-v3; CityCoins use: --source contracts/<dir>/<name>.clar --contract <name> --clarity 6 --by-source --sims id,...
+// Copied from jing-contracts-v3; CityCoins use: --source contracts/<dir>/<name>.clar --contract <name> --clarity 7 --by-source --sims id,...
 //   node simulations/trace-coverage.mjs [--contract markets-sbtc-stx-jing-v6]
 //        [--table "Full rerun 2026-09-14"] [--md] [--sims id,id,...]
 // Traces are cached in $SCRATCH/traces (or ./.traces) so reruns are cheap.

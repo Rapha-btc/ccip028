@@ -2,11 +2,11 @@
 
 From `simulations/trace-coverage.mjs` on 2026-12-08, source at contracts/extensions/ccd016-swap-vault-mia-v2.clar at 1d9fc01: 25 simulations, 927 transactions (49 without a trace), every evaluated expression read from the stxer debug traces.
 
-The 25 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from `results/`). The regenerate command writes the tool output only, without this paragraph. A sim counts only where it deployed the exact pinned bytes. Regenerate after `npm run sim`:
+The 25 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from `results/`). A sim counts only where it deployed the exact pinned bytes. The forks are Epoch 4.0 blocks, so the sources ran as Clarity 6; parsed as Clarity 7 they have the same expressions. The regenerate command writes the tool output only, without this paragraph:
 
 ```sh
 IDS=$(grep -rhoE 'mainnet/[0-9a-f]{32}' simulations/results | sed 's#.*/##' | sort -u | paste -sd,)
-node simulations/trace-coverage.mjs --source contracts/extensions/ccd016-swap-vault-mia-v2.clar --contract ccd016-swap-vault-mia-v2 --clarity 6 --by-source --md --sims $IDS \
+node simulations/trace-coverage.mjs --source contracts/extensions/ccd016-swap-vault-mia-v2.clar --contract ccd016-swap-vault-mia-v2 --clarity 7 --by-source --md --sims $IDS \
   > simulations/TRACE-COVERAGE-ccd016-swap-vault-mia-v2.md
 ```
 
@@ -53,7 +53,7 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd016-swap-va
 | 1089 | sbtc-balance | unwrap-panic | one arm (pass only, fail never) |
 | 1116 | current-mid | asserts! | one arm (pass only, fail never) |
 | 1118 | current-mid | try! | one arm (pass only, fail never) |
-| 1119 | current-mid | asserts! | one arm (pass only, fail never) |
+| 1122 | current-mid | asserts! | one arm (pass only, fail never) |
 | 1206 | reclaim-core | try! | one arm (pass only, fail never) |
 | 1207 | reclaim-core | try! | one arm (pass only, fail never) |
 
@@ -78,31 +78,31 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd016-swap-va
 
 | sim | txs | before | after |
 |---|---|---|---|
-| `06ead5b7` | 14 | 0 | 207 |
-| `0907a9cf` | 78 | 207 | 661 |
-| `0be4d4a2` | 14 | 661 | 661 |
-| `12e47d66` | 31 | 661 | 808 |
-| `1d08724c` | 22 | 808 | 872 |
-| `1f00ae1a` | 18 | 872 | 890 |
-| `22a0b5a1` | 29 | 890 | 890 |
-| `22ce026a` | 10 | 890 | 890 |
-| `2475c595` | 26 | 890 | 892 |
-| `4d455cf3` | 21 | 892 | 933 |
-| `50142e76` | 74 | 933 | 1071 |
-| `52117a87` | 80 | 1071 | 1071 |
-| `5938b1a2` | 20 | 1071 | 1071 |
-| `6300e680` | 49 | 1071 | 1079 |
-| `6c0294e6` | 29 | 1079 | 1079 |
-| `7172ed27` | 6 | 1079 | 1079 |
-| `80f9082c` | 110 | 1079 | 1079 |
-| `97500824` | 13 | 1079 | 1079 |
-| `9c19b95f` | 34 | 1079 | 1080 |
-| `9d783eb7` | 10 | 1080 | 1080 |
-| `a0a8b6f8` | 15 | 1080 | 1081 |
-| `abd3ffdf` | 150 | 1081 | 1094 |
-| `e4f0e93f` | 49 | 1094 | 1094 |
-| `ecf34365` | 10 | 1094 | 1094 |
-| `f3480f21` | 15 | 1094 | 1094 |
+| `03a1973e` | 22 | 0 | 302 |
+| `0f28b264` | 18 | 302 | 408 |
+| `21c28a0e` | 74 | 408 | 978 |
+| `5686c3aa` | 80 | 978 | 978 |
+| `58ea6f23` | 78 | 978 | 1011 |
+| `64c52763` | 110 | 1011 | 1011 |
+| `666fabf4` | 49 | 1011 | 1025 |
+| `6bf1de44` | 20 | 1025 | 1025 |
+| `71ccfec9` | 13 | 1025 | 1025 |
+| `757118f7` | 21 | 1025 | 1066 |
+| `7caa49f1` | 10 | 1066 | 1071 |
+| `82626661` | 29 | 1071 | 1071 |
+| `8cc128d2` | 49 | 1071 | 1087 |
+| `900969e1` | 6 | 1087 | 1087 |
+| `9234d431` | 14 | 1087 | 1087 |
+| `9b0e07f6` | 15 | 1087 | 1088 |
+| `9ccb455d` | 10 | 1088 | 1088 |
+| `b24188ef` | 15 | 1088 | 1088 |
+| `cadfa9e2` | 29 | 1088 | 1088 |
+| `d08e7b4b` | 150 | 1088 | 1092 |
+| `d601ca0f` | 34 | 1092 | 1093 |
+| `d80e3e66` | 10 | 1093 | 1093 |
+| `eb2da712` | 31 | 1093 | 1093 |
+| `f0fb58ff` | 14 | 1093 | 1093 |
+| `ffe53e46` | 26 | 1093 | 1094 |
 
 ## Provenance and trace diagnostics
 
@@ -119,31 +119,31 @@ source contracts/extensions/ccd016-swap-vault-mia-v2.clar at 1d9fc01, sha256 `0a
 
 | sim | counted instances |
 |---|---|
-| `06ead5b7` | ccd016-swap-vault-mia-v2 |
-| `0907a9cf` | ccd016-swap-vault-mia-v2 |
-| `0be4d4a2` | ccd016-swap-vault-mia-v2 |
-| `12e47d66` | ccd016-swap-vault-mia-v2 |
-| `1d08724c` | ccd016-swap-vault-mia-v2 |
-| `1f00ae1a` | ccd016-swap-vault-mia-v2 |
-| `22a0b5a1` | none |
-| `22ce026a` | ccd016-swap-vault-mia-v2 |
-| `2475c595` | ccd016-swap-vault-mia-v2 |
-| `4d455cf3` | ccd016-swap-vault-mia-v2 |
-| `50142e76` | ccd016-swap-vault-mia-v2 |
-| `52117a87` | none |
-| `5938b1a2` | ccd016-swap-vault-mia-v2 |
-| `6300e680` | ccd016-swap-vault-mia-v2 |
-| `6c0294e6` | ccd016-swap-vault-mia-v2 |
-| `7172ed27` | none |
-| `80f9082c` | none |
-| `97500824` | ccd016-swap-vault-mia-v2 |
-| `9c19b95f` | ccd016-swap-vault-mia-v2 |
-| `9d783eb7` | ccd016-swap-vault-mia-v2 |
-| `a0a8b6f8` | ccd016-swap-vault-mia-v2 |
-| `abd3ffdf` | ccd016-swap-vault-mia-v2 |
-| `e4f0e93f` | ccd016-swap-vault-mia-v2 |
-| `ecf34365` | ccd016-swap-vault-mia-v2 |
-| `f3480f21` | ccd016-swap-vault-mia-v2 |
+| `03a1973e` | ccd016-swap-vault-mia-v2 |
+| `0f28b264` | ccd016-swap-vault-mia-v2 |
+| `21c28a0e` | ccd016-swap-vault-mia-v2 |
+| `5686c3aa` | none |
+| `58ea6f23` | ccd016-swap-vault-mia-v2 |
+| `64c52763` | none |
+| `666fabf4` | ccd016-swap-vault-mia-v2 |
+| `6bf1de44` | ccd016-swap-vault-mia-v2 |
+| `71ccfec9` | ccd016-swap-vault-mia-v2 |
+| `757118f7` | ccd016-swap-vault-mia-v2 |
+| `7caa49f1` | ccd016-swap-vault-mia-v2 |
+| `82626661` | none |
+| `8cc128d2` | ccd016-swap-vault-mia-v2 |
+| `900969e1` | none |
+| `9234d431` | ccd016-swap-vault-mia-v2 |
+| `9b0e07f6` | ccd016-swap-vault-mia-v2 |
+| `9ccb455d` | ccd016-swap-vault-mia-v2 |
+| `b24188ef` | ccd016-swap-vault-mia-v2 |
+| `cadfa9e2` | ccd016-swap-vault-mia-v2 |
+| `d08e7b4b` | ccd016-swap-vault-mia-v2 |
+| `d601ca0f` | ccd016-swap-vault-mia-v2 |
+| `d80e3e66` | ccd016-swap-vault-mia-v2 |
+| `eb2da712` | ccd016-swap-vault-mia-v2 |
+| `f0fb58ff` | ccd016-swap-vault-mia-v2 |
+| `ffe53e46` | ccd016-swap-vault-mia-v2 |
 
 | excluded deployment (name@hash) | sims |
 |---|---|
@@ -165,13 +165,13 @@ source contracts/extensions/ccd016-swap-vault-mia-v2.clar at 1d9fc01, sha256 `0a
 | sim-emergency-dao-proxy@e0a690594abf | 2 |
 | sim-neg-b-min-200k@7cd2a98aedfc | 1 |
 | sim-neg-b-par-first@1c5bb282b8ff | 1 |
-| sim-neg-v-1@6705135d318e | 1 |
-| sim-neg-v-2@68995ac77da1 | 1 |
-| sim-neg-v-3@fad4a3f80029 | 1 |
-| sim-neg-v-4@399e11ef5bb3 | 1 |
-| sim-neg-v-5@cf1d4c176200 | 1 |
-| sim-neg-v-6@0c205d4486fe | 1 |
-| sim-neg-v-7@f93b9724d044 | 1 |
+| sim-neg-v-1@c359ce306296 | 1 |
+| sim-neg-v-2@86ce0d250b87 | 1 |
+| sim-neg-v-3@95db7a85c116 | 1 |
+| sim-neg-v-4@f75d7d8b0e0f | 1 |
+| sim-neg-v-5@b2f4e03fc054 | 1 |
+| sim-neg-v-6@59c8546bdcb6 | 1 |
+| sim-neg-v-7@e9b0bd9b999d | 1 |
 | sim-neg-v-band-1@1cb6b8835b4f | 1 |
 | sim-neg-v-dia-split@c568d1d37685 | 1 |
 | sim-neg-v-recall-empty@bded9a96b1b4 | 1 |

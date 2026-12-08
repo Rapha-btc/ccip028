@@ -14,7 +14,12 @@ After activation, anyone can submit the funding, conversion and redemption calls
 | 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `0a56ce1f2b0f2a1e2578c0cf5019659a31c5a84c6b59314157d83a616d3f1c7a` | Converts treasury sBTC through Jing and forwards STX only to the book |
 | 3. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `8826bc5d6abe38b7509a6693c1157b3479ecd357c646dddae733d2369dff6130` | Activates the book and vault through the existing DAO |
 
-All three are Clarity 6 and must use the **same deployer**, with these contract names:
+All three deploy as **Clarity 7**. Epoch 4.1 activates at Bitcoin block 979,500 and from then on
+mainnet rejects a deploy that pins a Clarity version: every new contract gets the epoch default,
+Clarity 7 (before that block it is Clarity 6, and Clarity 7 is refused). The tests and
+`clarinet check` run the sources as Clarity 7 in Epoch 4.1; they need no change for it.
+
+All three must use the **same deployer**, with these contract names:
 relative references bind the vault's STX destination and the proposal's targets to that
 deployer. Everything else is a fully qualified mainnet reference: the DAO and rewards treasury
 at `SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH`, and the live Jing
@@ -29,8 +34,9 @@ simulations refuse other bytes.
 below needs (local bytes, the live Jing and DAO contracts, approvers and threshold, Direct
 Execute's sunset, then the deployed bytes and state). Run it before and after every step.
 
-1. **Choose the deployer** and fund it with at least 2 STX (the three deploys cost about
-   0.53 STX at medium fees). Then:
+1. **Choose the deployer** and fund it with at least 2 STX (Clarinet estimated 0.5 to 0.7 STX
+   for the three deploys at medium fees). Deploy after block 979,500 (`deploy/check.mjs` shows
+   how far away it is). Then:
 
    ```bash
    npm ci
@@ -45,15 +51,17 @@ Execute's sunset, then the deployed bytes and state). Run it before and after ev
    ```bash
    cp settings/Mainnet.example.toml settings/Mainnet.toml    # gitignored; set the deployer's mnemonic
    clarinet deployments generate --mainnet --medium-cost     # deployments/default.mainnet-plan.yaml
-   # review the plan: expected-sender = <DEPLOYER>, three contract-publish, clarity-version 6
+   # review the plan: expected-sender = <DEPLOYER>, three contract-publish, clarity-version 7, epoch 4.1
+   # (before block 979,500 Clarinet refuses: "cannot publish Clarity 7 in epoch 4.0")
    clarinet deployments apply --mainnet
    ```
 
-   or from a wallet, pasting each file's exact bytes under its contract name with Clarity 6.
+   or from a wallet, pasting each file's exact bytes under its contract name; the wallet must send
+   the deploy without a Clarity version (Epoch 4.1 rejects a pinned one).
    The deployed hash must equal the pin; a wallet that changes whitespace breaks it.
 
 3. **Verify** with `node deploy/check.mjs <DEPLOYER>` (stage deployed): the three hashes match,
-   Clarity 6, the vault points at this deployer's book and the live market/router, par 0, book
+   Clarity 7, the vault points at this deployer's book and the live market/router, par 0, book
    paused, Pyth fee 0, vault not yet an extension. Publish the deployer and the three txids.
 
 4. **Approvers signal** (next section). After the third signal, `node deploy/check.mjs
@@ -166,10 +174,10 @@ Source hashes are emitted into `tests/.build/activation/source-hashes.json`.
 
 ## Mainnet-fork activation rehearsal
 
-[stxer run: f3480f21273472861986f22137fdc428](https://stxer.xyz/simulations/mainnet/f3480f21273472861986f22137fdc428) — **49/49 checks passed**
-(2026-12-07, `node simulations/stxer-ccip028-activation.mjs`).
-Parent Stacks block **9669355**, hash
-`0x87e12ebc6ba1e378f484edc7199c1190725915589a8f4c5d52fe003a882fb287`; the result artifact
+[stxer run: b24188ef562ceb1f7ede2c5cb0edc79e](https://stxer.xyz/simulations/mainnet/b24188ef562ceb1f7ede2c5cb0edc79e) — **49/49 checks passed**
+(2026-12-08, `node simulations/stxer-ccip028-activation.mjs`, stxer 0.13).
+Parent Stacks block **9672581**, hash
+`0xf1ba4e3cbae0ae1b8131185f80a0c48aceadc4aeb0234c292317de78201778ce`; the result artifact
 ([result.json](simulations/results/ccip028-activation/result.json)) records the full block metadata,
 source hashes, signed Pyth updates and transaction receipts.
 
@@ -192,10 +200,10 @@ privileged state was injected through Eval. Eval steps only read state.
 | Leeway / Pyth fee budget | 1,000 bps / 0 micro-STX |
 | Placement and settlement | 100,000 sats rested on the live Jing market |
 | Window expiry | 289 synthetic Bitcoin blocks, with the configured 288-block window unchanged |
-| Reclaim and router swap | 100,000 sats reclaimed and sold through router v6-1 for 221.589741 STX |
-| Book funding | All 221.589741 STX forwarded to the book |
+| Reclaim and router swap | 100,000 sats reclaimed and sold through router v6-1 for 216.770985 STX |
+| Book funding | All 216.770985 STX forwarded to the book |
 | Crossing and burn | Seller paid 100 STX; real MIA supply reduced by exactly 100,000 MIA |
-| Remaining balances | 121.589741 STX in the book; the vault is empty (0 sats, 0 STX) |
+| Remaining balances | 116.770985 STX in the book; the vault is empty (0 sats, 0 STX) |
 
 The rewards treasury was empty at the pinned block, so an existing sBTC holder
 transferred 100,000 sats into it **on the fork**. An existing MIA holder offered
@@ -211,7 +219,8 @@ the full block-height expiry but does not model two days of price changes or
 liquidity changes. The onchain DIA state and signed Pyth updates were used without
 an oracle override.
 
-Re-run from the repository root with Node.js and `stxer` 0.8.0 or compatible:
+Re-run from the repository root with Node.js and `stxer` 0.13 (its deploys carry no Clarity
+version, so a fork in Epoch 4.0 deploys Clarity 6 and a fork from block 979,500 on Clarity 7):
 
 ```bash
 node simulations/stxer-ccip028-activation.mjs

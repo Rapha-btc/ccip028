@@ -34,7 +34,7 @@ const [BOOK, VAULT, PROPOSAL] = ['ccd015-redemption-book-mia-stx', 'ccd016-swap-
 // what the proposal sets (contracts/proposals/ccip028-activate-mia-fair-redemption.clar)
 const ACTIVATION = { 'window-blocks': 288n, 'leeway-bps': 1000n, 'slippage-bps': 100n, 'max-chunk-sats': 1000000n, 'maker-spread-bps': 1n,
   'dia-band-bps': 1000n, 'router-cooldown-blocks': 1n, 'no-pyth-slippage-bps': 1000n, 'pyth-fee-budget': 0n };
-const MIN_DEPLOYER_USTX = 2000000n; // plan cost ~0.53 STX at medium fees; margin for a fee spike
+const MIN_DEPLOYER_USTX = 2000000n; // Clarinet estimated 0.5-0.7 STX at medium fees; margin for a fee spike
 
 // ---- helpers ----
 let failed = 0;
@@ -75,6 +75,7 @@ async function source(contract) { // null when not deployed
 // ---- checks ----
 console.log(`CCIP-028 deployment checks for deployer ${DEPLOYER} on ${NODE}\n`);
 const chain = await fetchJson('/v2/info');
+const EPOCH41 = 979500;
 info('chain', `stacks tip ${chain.stacks_tip_height}, tenure ${chain.tenure_height}, burn ${chain.burn_block_height}, ${chain.server_version.split(' (')[0]}`);
 
 console.log('\n# local sources');
@@ -96,6 +97,7 @@ check(`approvers (${approvers.length} of the 5 known) reach the threshold ${requ
 const sunset = await dataVar(DIRECT, 'sunsetBlock');
 // ccd001 is Clarity 2: since Nakamoto its block-height is the tenure height (about one per Bitcoin block)
 const tenure = BigInt(chain.tenure_height);
+info('Epoch 4.1 (Clarity 7 only)', chain.burn_block_height >= EPOCH41 ? 'active' : `at burn block ${EPOCH41}, ${EPOCH41 - chain.burn_block_height} blocks away: until then a deploy is Clarity 6`);
 check('Direct Execute sunset is ahead (tenure height)', sunset > tenure, `sunsetBlock ${sunset}, tenure ${tenure}, ${sunset - tenure} tenures (~${Number((sunset - tenure) / 144n)} days) left`);
 info('rewards treasury allows sBTC now', (await read(TREASURY, 'is-allowed', [Cl.principal(SBTC)])).s);
 
@@ -118,7 +120,8 @@ if (stage === 'predeploy') {
     if (!check(`${id} deployed`, s !== null, s === null ? 'missing: deploy book, vault, proposal in that order' : '')) continue;
     check(`${id} deployed bytes match the pin`, sha256(s) === PINS[f], sha256(s).slice(0, 12));
     const meta = await fetchJson(`/extended/v1/contract/${id}`);
-    check(`${id} is Clarity 6`, meta.clarity_version === 6, `clarity ${meta.clarity_version}, block ${meta.block_height}, tx ${meta.tx_id}`);
+    // Clarity 7 from Epoch 4.1 (burn block 979,500); a deploy before it is Clarity 6. Both are tested.
+    check(`${id} is Clarity 7 (or 6 if deployed before Epoch 4.1)`, [6, 7].includes(meta.clarity_version), `clarity ${meta.clarity_version}, block ${meta.block_height}, tx ${meta.tx_id}`);
   }
   if (count === FILES.length) {
     const cfg = (await read(VAULT, 'get-config')).v, book = (await read(BOOK, 'get-info')).v;

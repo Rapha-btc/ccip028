@@ -2,11 +2,11 @@
 
 From `simulations/trace-coverage.mjs` on 2026-12-08, source at contracts/extensions/ccd015-redemption-book-mia-stx.clar at 1d9fc01: 25 simulations, 927 transactions (49 without a trace), every evaluated expression read from the stxer debug traces.
 
-The 25 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from `results/`). The regenerate command writes the tool output only, without this paragraph. A sim counts only where it deployed the exact pinned bytes. Regenerate after `npm run sim`:
+The 25 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from `results/`). A sim counts only where it deployed the exact pinned bytes. The forks are Epoch 4.0 blocks, so the sources ran as Clarity 6; parsed as Clarity 7 they have the same expressions. The regenerate command writes the tool output only, without this paragraph:
 
 ```sh
 IDS=$(grep -rhoE 'mainnet/[0-9a-f]{32}' simulations/results | sed 's#.*/##' | sort -u | paste -sd,)
-node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redemption-book-mia-stx.clar --contract ccd015-redemption-book-mia-stx --clarity 6 --by-source --md --sims $IDS \
+node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redemption-book-mia-stx.clar --contract ccd015-redemption-book-mia-stx --clarity 7 --by-source --md --sims $IDS \
   > simulations/TRACE-COVERAGE-ccd015-redemption-book-mia-stx.md
 ```
 
@@ -80,31 +80,31 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redempt
 
 | sim | txs | before | after |
 |---|---|---|---|
-| `06ead5b7` | 14 | 0 | 91 |
-| `0907a9cf` | 78 | 91 | 91 |
-| `0be4d4a2` | 14 | 91 | 91 |
-| `12e47d66` | 31 | 91 | 91 |
-| `1d08724c` | 22 | 91 | 91 |
-| `1f00ae1a` | 18 | 91 | 91 |
-| `22a0b5a1` | 29 | 91 | 91 |
-| `22ce026a` | 10 | 91 | 91 |
-| `2475c595` | 26 | 91 | 91 |
-| `4d455cf3` | 21 | 91 | 91 |
-| `50142e76` | 74 | 91 | 91 |
-| `52117a87` | 80 | 91 | 531 |
-| `5938b1a2` | 20 | 531 | 556 |
-| `6300e680` | 49 | 556 | 556 |
-| `6c0294e6` | 29 | 556 | 561 |
-| `7172ed27` | 6 | 561 | 561 |
-| `80f9082c` | 110 | 561 | 588 |
-| `97500824` | 13 | 588 | 588 |
-| `9c19b95f` | 34 | 588 | 588 |
-| `9d783eb7` | 10 | 588 | 588 |
-| `a0a8b6f8` | 15 | 588 | 588 |
-| `abd3ffdf` | 150 | 588 | 588 |
-| `e4f0e93f` | 49 | 588 | 588 |
-| `ecf34365` | 10 | 588 | 588 |
-| `f3480f21` | 15 | 588 | 588 |
+| `03a1973e` | 22 | 0 | 0 |
+| `0f28b264` | 18 | 0 | 91 |
+| `21c28a0e` | 74 | 91 | 91 |
+| `5686c3aa` | 80 | 91 | 531 |
+| `58ea6f23` | 78 | 531 | 531 |
+| `64c52763` | 110 | 531 | 558 |
+| `666fabf4` | 49 | 558 | 558 |
+| `6bf1de44` | 20 | 558 | 583 |
+| `71ccfec9` | 13 | 583 | 588 |
+| `757118f7` | 21 | 588 | 588 |
+| `7caa49f1` | 10 | 588 | 588 |
+| `82626661` | 29 | 588 | 588 |
+| `8cc128d2` | 49 | 588 | 588 |
+| `900969e1` | 6 | 588 | 588 |
+| `9234d431` | 14 | 588 | 588 |
+| `9b0e07f6` | 15 | 588 | 588 |
+| `9ccb455d` | 10 | 588 | 588 |
+| `b24188ef` | 15 | 588 | 588 |
+| `cadfa9e2` | 29 | 588 | 588 |
+| `d08e7b4b` | 150 | 588 | 588 |
+| `d601ca0f` | 34 | 588 | 588 |
+| `d80e3e66` | 10 | 588 | 588 |
+| `eb2da712` | 31 | 588 | 588 |
+| `f0fb58ff` | 14 | 588 | 588 |
+| `ffe53e46` | 26 | 588 | 588 |
 
 ## Provenance and trace diagnostics
 
@@ -121,31 +121,31 @@ source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 1d9fc01, sha2
 
 | sim | counted instances |
 |---|---|
-| `06ead5b7` | ccd015-redemption-book-mia-stx |
-| `0907a9cf` | ccd015-redemption-book-mia-stx |
-| `0be4d4a2` | ccd015-redemption-book-mia-stx |
-| `12e47d66` | ccd015-redemption-book-mia-stx |
-| `1d08724c` | ccd015-redemption-book-mia-stx |
-| `1f00ae1a` | ccd015-redemption-book-mia-stx |
-| `22a0b5a1` | none |
-| `22ce026a` | ccd015-redemption-book-mia-stx |
-| `2475c595` | ccd015-redemption-book-mia-stx |
-| `4d455cf3` | ccd015-redemption-book-mia-stx |
-| `50142e76` | ccd015-redemption-book-mia-stx |
-| `52117a87` | ccd015-redemption-book-mia-stx |
-| `5938b1a2` | ccd015-redemption-book-mia-stx |
-| `6300e680` | ccd015-redemption-book-mia-stx |
-| `6c0294e6` | ccd015-redemption-book-mia-stx |
-| `7172ed27` | ccd015-redemption-book-mia-stx |
-| `80f9082c` | ccd015-redemption-book-mia-stx |
-| `97500824` | ccd015-redemption-book-mia-stx |
-| `9c19b95f` | ccd015-redemption-book-mia-stx |
-| `9d783eb7` | ccd015-redemption-book-mia-stx |
-| `a0a8b6f8` | ccd015-redemption-book-mia-stx |
-| `abd3ffdf` | ccd015-redemption-book-mia-stx |
-| `e4f0e93f` | ccd015-redemption-book-mia-stx |
-| `ecf34365` | ccd015-redemption-book-mia-stx |
-| `f3480f21` | ccd015-redemption-book-mia-stx |
+| `03a1973e` | ccd015-redemption-book-mia-stx |
+| `0f28b264` | ccd015-redemption-book-mia-stx |
+| `21c28a0e` | ccd015-redemption-book-mia-stx |
+| `5686c3aa` | ccd015-redemption-book-mia-stx |
+| `58ea6f23` | ccd015-redemption-book-mia-stx |
+| `64c52763` | ccd015-redemption-book-mia-stx |
+| `666fabf4` | ccd015-redemption-book-mia-stx |
+| `6bf1de44` | ccd015-redemption-book-mia-stx |
+| `71ccfec9` | ccd015-redemption-book-mia-stx |
+| `757118f7` | ccd015-redemption-book-mia-stx |
+| `7caa49f1` | ccd015-redemption-book-mia-stx |
+| `82626661` | none |
+| `8cc128d2` | ccd015-redemption-book-mia-stx |
+| `900969e1` | ccd015-redemption-book-mia-stx |
+| `9234d431` | ccd015-redemption-book-mia-stx |
+| `9b0e07f6` | ccd015-redemption-book-mia-stx |
+| `9ccb455d` | ccd015-redemption-book-mia-stx |
+| `b24188ef` | ccd015-redemption-book-mia-stx |
+| `cadfa9e2` | ccd015-redemption-book-mia-stx |
+| `d08e7b4b` | ccd015-redemption-book-mia-stx |
+| `d601ca0f` | ccd015-redemption-book-mia-stx |
+| `d80e3e66` | ccd015-redemption-book-mia-stx |
+| `eb2da712` | ccd015-redemption-book-mia-stx |
+| `f0fb58ff` | ccd015-redemption-book-mia-stx |
+| `ffe53e46` | ccd015-redemption-book-mia-stx |
 
 | excluded deployment (name@hash) | sims |
 |---|---|
@@ -167,13 +167,13 @@ source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 1d9fc01, sha2
 | sim-emergency-dao-proxy@e0a690594abf | 2 |
 | sim-neg-b-min-200k@7cd2a98aedfc | 1 |
 | sim-neg-b-par-first@1c5bb282b8ff | 1 |
-| sim-neg-v-1@6705135d318e | 1 |
-| sim-neg-v-2@68995ac77da1 | 1 |
-| sim-neg-v-3@fad4a3f80029 | 1 |
-| sim-neg-v-4@399e11ef5bb3 | 1 |
-| sim-neg-v-5@cf1d4c176200 | 1 |
-| sim-neg-v-6@0c205d4486fe | 1 |
-| sim-neg-v-7@f93b9724d044 | 1 |
+| sim-neg-v-1@c359ce306296 | 1 |
+| sim-neg-v-2@86ce0d250b87 | 1 |
+| sim-neg-v-3@95db7a85c116 | 1 |
+| sim-neg-v-4@f75d7d8b0e0f | 1 |
+| sim-neg-v-5@b2f4e03fc054 | 1 |
+| sim-neg-v-6@59c8546bdcb6 | 1 |
+| sim-neg-v-7@e9b0bd9b999d | 1 |
 | sim-neg-v-band-1@1cb6b8835b4f | 1 |
 | sim-neg-v-dia-split@c568d1d37685 | 1 |
 | sim-neg-v-recall-empty@bded9a96b1b4 | 1 |

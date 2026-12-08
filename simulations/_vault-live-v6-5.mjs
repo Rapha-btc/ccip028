@@ -74,7 +74,7 @@ export async function liveSession({ deploys: own, patches = [], check }) {
   console.log(`router: ${routerV6Note(tip.height)}`);
   const deploys = [...own];
   let b = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(tip.height).withSender(DEP);
-  for (const [name, source, ver] of deploys) b = b.withSender(DEP).addContractDeploy({ contract_name: name, source_code: source, clarity_version: ver ?? ClarityVersion.Clarity6 });
+  for (const [name, source, ver] of deploys) b = b.withSender(DEP).addContractDeploy({ contract_name: name, source_code: source, ...(ver ? { clarity_version: ver } : {}) });
   for (const [id, source, ver] of patches) b = b.addSetContractCode({ contract_id: id, source_code: source, clarity_version: ver ?? ClarityVersion.Clarity1 });
   const sid = await b.run();
   const url = `https://stxer.xyz/simulations/mainnet/${sid}`;

@@ -11,6 +11,12 @@ All suites test the current production sources, pinned in
 
 A changed contract fails every build until its pin is updated there.
 
+The generated projects compile everything as **Clarity 7 in Epoch 4.1**, what mainnet deploys
+from Bitcoin block 979,500 (test proposals deployed by the tests too; stand-ins for older
+mainnet contracts keep their version and deploy in Epoch 4.0). `CLARITY_VERSION=6
+CLARITY_EPOCH=latest npm test` runs the Epoch 4.0 variant; both pass. The fuzz projects build
+as Clarity 6 until a Rendezvous release can load Epoch 4.1 (see `tests/fuzz/run.sh`).
+
 ## Run
 
 ```sh
@@ -24,7 +30,8 @@ npm run fuzz:vault   # Rendezvous: vault invariants, then vault properties
 
 `npm run test:activation`, `test:book` and `test:vault` run one suite.
 `tests/fuzz/run.sh <book|vault> <invariant|test> [seed] [runs]` picks seed and
-run count (defaults 20261105, 1000).
+run count (defaults 20261105, 1000). `RV="node <rendezvous>/dist/app.js" FUZZ_CLARITY=7` fuzzes
+the Clarity 7 build with a Rendezvous on clarinet-sdk 4.2 (stx-labs/rendezvous#335).
 
 ## Suites
 

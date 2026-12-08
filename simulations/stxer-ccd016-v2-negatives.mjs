@@ -25,7 +25,7 @@
 // u16048 stale gate never fires before the asserted error.
 // Run from the repo root: node simulations/stxer-ccd016-v2-negatives.mjs
 import fs from 'node:fs';
-import { Cl, ClarityVersion, cvToString, deserializeCV, makeUnsignedContractDeploy, PostConditionMode } from '@stacks/transactions';
+import { Cl, cvToString, deserializeCV, makeUnsignedContractDeploy, PostConditionMode } from '@stacks/transactions';
 import { SimulationBuilder, getSimulationResult, getSimulationTip, submitSimulationSteps, callContract, getNonce, setSender } from 'stxer';
 import { exactSources, liveJingHashes, routerDeploy, routerV6Note, VAULT_SHA, BOOK_SHA, lazerFeedTimes, SBTC_HOLDER } from './_jing-live-v6-5.mjs';
 import { NODE, fetchLazerUpdateAny, pinnedSource } from './_env.mjs';
@@ -111,7 +111,7 @@ const proposalSource = (body) => `(impl-trait '${DAO}.proposal-trait.proposal-tr
   (begin ${body} (ok true)))`;
 async function deploy(name, source) {
   report.sourceHashes[name] = createHash('sha256').update(source).digest('hex');
-  const raw = await makeUnsignedContractDeploy({ contractName: name, codeBody: source, clarityVersion: ClarityVersion.Clarity6, nonce: await getNonce(sid, DEP), network: 'mainnet', publicKey: '', fee: 0, postConditionMode: PostConditionMode.Allow });
+  const raw = await makeUnsignedContractDeploy({ contractName: name, codeBody: source, nonce: await getNonce(sid, DEP), network: 'mainnet', publicKey: '', fee: 0, postConditionMode: PostConditionMode.Allow });
   setSender(raw, DEP);
   const r = await submitSimulationSteps(sid, { steps: [{ Transaction: raw.serialize() }] });
   check(`deploy ${name}`, decode(r.steps[0]), (v) => v === 'true' || ok(v));
@@ -146,10 +146,10 @@ async function main() {
   report.fixtures.push(routerV6Note(height)); console.log(`router: ${routerV6Note(height)}`);
   let b = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(height).withSender(DEP);
   b = b
-    .addContractDeploy({ contract_name: BOOK_NAME, source_code: book, clarity_version: 6 })
-    .addContractDeploy({ contract_name: VAULT_NAME, source_code: vault, clarity_version: 6 })
-    .addContractDeploy({ contract_name: PROPOSAL_NAME, source_code: proposalSrc, clarity_version: 6 });
-  for (const [n, body] of Object.entries(statics)) b = b.addContractDeploy({ contract_name: n, source_code: proposalSource(body), clarity_version: 6 });
+    .addContractDeploy({ contract_name: BOOK_NAME, source_code: book })
+    .addContractDeploy({ contract_name: VAULT_NAME, source_code: vault })
+    .addContractDeploy({ contract_name: PROPOSAL_NAME, source_code: proposalSrc });
+  for (const [n, body] of Object.entries(statics)) b = b.addContractDeploy({ contract_name: n, source_code: proposalSource(body) });
   sid = await b.run();
   report.simulationId = sid; report.url = `https://stxer.xyz/simulations/mainnet/${sid}`; report.forkHeight = height;
   console.log(report.url); save();

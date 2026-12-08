@@ -112,9 +112,9 @@ export function harness(outDir) {
       const hash = sha256(source); report.sourceHashes[file] = hash;
       check(`pinned ${file} (tests/source-hashes.json)`, hash, PINS[file]);
       if (name === VAULT_NAME) check(`vault binds ${ROUTER_V6}`, source.includes(`'${ROUTER_V6_ID})`), true);
-      builder = builder.addContractDeploy({ contract_name: name, source_code: source, clarity_version: 6 });
+      builder = builder.addContractDeploy({ contract_name: name, source_code: source });
     }
-    for (const [name, source] of extra) builder = builder.addContractDeploy({ contract_name: name, source_code: source, clarity_version: 6 });
+    for (const [name, source] of extra) builder = builder.addContractDeploy({ contract_name: name, source_code: source });
     h.sid = await builder.run(); report.simulationId = h.sid; report.url = `https://stxer.xyz/simulations/mainnet/${h.sid}`;
     (report.urls ||= []).push(report.url);
     console.log(report.url); save();

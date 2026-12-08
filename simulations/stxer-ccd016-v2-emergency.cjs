@@ -32,7 +32,7 @@ console.log('router: '+routerV6Note(tip.height));sourceHashes[ROUTER_V6_ID+' (li
 const TREASURY=DAO+'.ccd002-treasury-mia-rewards-v3';
 for(const name of ['ccd015-redemption-book-mia-stx','ccd016-swap-vault-mia-v2']) {
  const file='contracts/extensions/'+name+'.clar',source=pinnedSource(file);if(name.startsWith('ccd016')&&!source.includes(`'${ROUTER_V6_ID})`))throw Error('vault does not bind '+ROUTER_V6);sourceHashes[name]=PINS[file];
- b.addContractDeploy({contract_name:name,source_code:source,clarity_version:ClarityVersion.Clarity6});plan.push({label:'deploy exact local '+name,kind:'tx'});
+ b.addContractDeploy({contract_name:name,source_code:source});plan.push({label:'deploy exact local '+name,kind:'tx'});
 }
 const proxy=`
 (define-private (admin) (ok (asserts! (is-eq tx-sender '${DEP}) (err u16000))))
@@ -41,7 +41,7 @@ const proxy=`
 (define-public (set-vault-router-cooldown (n uint)) (begin (try! (admin)) (contract-call? '${VAULT} set-router-cooldown n)))
 (define-public (router-swap-split-dia (a uint) (z uint) (zt (list 32 int)) (d uint) (x uint) (v uint) (f (optional uint))) (begin (try! (admin)) (contract-call? '${VAULT} router-swap-split-dia a z zt d x v f)))
 (define-public (allow-sbtc) (begin (try! (admin)) (contract-call? '${TREASURY} set-allowed '${SBTC} true)))`;
-b.addContractDeploy({contract_name:'sim-emergency-dao-proxy',source_code:proxy,clarity_version:ClarityVersion.Clarity6});plan.push({label:'deploy sim-only passed-proposal proxy',kind:'tx'});
+b.addContractDeploy({contract_name:'sim-emergency-dao-proxy',source_code:proxy});plan.push({label:'deploy sim-only passed-proposal proxy',kind:'tx'});
 const daoResp=await fetch(NODE+'/extended/v1/contract/'+DAO+'.base-dao');if(!daoResp.ok)throw Error('DAO source '+daoResp.status);
 const daoSource=(await daoResp.json()).source_code,needle='(default-to false (map-get? Extensions extension))';
 if(!daoSource.includes(needle))throw Error('DAO source anchor changed');

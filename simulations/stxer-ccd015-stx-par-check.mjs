@@ -93,8 +93,8 @@ async function main() {
   const height = Number(process.env.SIM_BLOCK_HEIGHT || tip.height);
   report.forkHeight = height;
   const b = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(height).withSender(DEP)
-    .addContractDeploy({ contract_name: BOOK_NAME, source_code: source, clarity_version: 6 })
-    .addContractDeploy({ contract_name: PROP_NAME, source_code: PROP_SRC, clarity_version: 6 });
+    .addContractDeploy({ contract_name: BOOK_NAME, source_code: source })
+    .addContractDeploy({ contract_name: PROP_NAME, source_code: PROP_SRC });
   sid = await b.run(); report.simulationId = sid; report.url = `https://stxer.xyz/simulations/mainnet/${sid}`; console.log(report.url); save();
   const setup = (await getSimulationResult(sid)).steps.filter((s) => s.Result?.Transaction);
   check('deploy book (exact repo bytes)', decode(setup[0]), (v) => v === 'true' || v.startsWith('(ok'));

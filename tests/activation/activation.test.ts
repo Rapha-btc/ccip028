@@ -14,6 +14,10 @@ const TREASURY = `${DAO}.ccd002-treasury-mia-rewards-v3`;
 const BACKING = ['ST3NBRSFKX28FQ2ZJ1MAKX58HKHSDGNV5N7R21XCP', 'STNHKEPYEPJ8ET55ZZ0M5A34J0R3N5FM2CMMMAZ6'];
 
 function result(receipt: any) { return cvToString(receipt.result); }
+// clarinet-sdk 4 returns (ok true) for a deploy; 3.x returned true
+const deployed = (receipt: any) => ['true', '(ok true)'].includes(result(receipt));
+// test proposals deploy as the suite's Clarity version (Epoch 4.1 accepts only Clarity 7)
+const PROPOSAL_CLARITY = Number(process.env.CLARITY_VERSION || 7);
 function ok(receipt: any) { expect(result(receipt)).toMatch(/^\(ok /); return receipt.result.value; }
 
 async function setup() {
@@ -94,7 +98,7 @@ test('a separately deployed copy cannot reinitialize an already active book', as
   w.activate();
   const snapshot = w.read(BOOK, 'get-par-scaled');
   const source = readFileSync(`tests/.build/activation/contracts/${PROPOSAL}.clar`, 'utf8');
-  expect(result(w.sim.deployContract('activation-copy', source, { clarityVersion: 6 }, w.deployer))).toBe('true');
+  expect(deployed(w.sim.deployContract('activation-copy', source, { clarityVersion: PROPOSAL_CLARITY }, w.deployer))).toBe(true);
   ok(w.signal(w.approvers[0], 'activation-copy'));
   ok(w.signal(w.approvers[1], 'activation-copy'));
   expect(result(w.signal(w.approvers[2], 'activation-copy'))).toBe('(err u28001)');
@@ -184,7 +188,7 @@ for (const disable of [false, true]) {
           ${disable ? `(try! (contract-call? '${BASE_DAO} set-extension .${VAULT} false))` : ''}
           (try! (contract-call? .${VAULT} dao-recall-sbtc))
           (ok true)))`;
-    expect(result(w.sim.deployContract(proposal, code, { clarityVersion: 2 }, w.deployer))).toBe('true');
+    expect(deployed(w.sim.deployContract(proposal, code, { clarityVersion: PROPOSAL_CLARITY }, w.deployer))).toBe(true);
     ok(w.signal(w.approvers[0], proposal));
     ok(w.signal(w.approvers[1], proposal));
     expect(w.extension(VAULT)).toBe('true');
@@ -232,7 +236,7 @@ test('mw4761 book STX recall requires DAO authority and sends the whole budget t
         (asserts! (is-eq contract-caller '${BASE_DAO}) (err u1))
         (try! (contract-call? .${BOOK} dao-recall-stx))
         (ok true)))`;
-  expect(result(w.sim.deployContract('recall-book-stx', source, { clarityVersion: 2 }, w.deployer))).toBe('true');
+  expect(deployed(w.sim.deployContract('recall-book-stx', source, { clarityVersion: PROPOSAL_CLARITY }, w.deployer))).toBe(true);
   ok(w.signal(w.approvers[0], 'recall-book-stx'));
   ok(w.signal(w.approvers[1], 'recall-book-stx'));
 
@@ -244,7 +248,7 @@ test('mw4761 book STX recall requires DAO authority and sends the whole budget t
   expect(w.stx(BACKING[0])).toBe(miningBefore + 1234567n);
   expect(w.stx(TREASURY)).toBe(rewardsBefore);
   // A second, independently approved proposal reaches the empty-budget guard.
-  expect(result(w.sim.deployContract('recall-empty-book', source, { clarityVersion: 2 }, w.deployer))).toBe('true');
+  expect(deployed(w.sim.deployContract('recall-empty-book', source, { clarityVersion: PROPOSAL_CLARITY }, w.deployer))).toBe(true);
   ok(w.signal(w.approvers[0], 'recall-empty-book'));
   ok(w.signal(w.approvers[1], 'recall-empty-book'));
   expect(result(w.signal(w.approvers[2], 'recall-empty-book'))).toBe('(err u15010)');

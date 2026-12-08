@@ -72,7 +72,8 @@ ok(call('v6-market','test-zero-price',[Cl.bool(true)]));err(vault('router-swap',
 ok(call('mock-ft','mint',[u(1000),cp('mock-treasury')]));fund(1000);
 sim.mineEmptyBurnBlock();
 const batch=sim.mineBlock([tx.callPublicFn(V,'router-swap-split',[u(1000),u(0),u(0),zl,u(400),u(300),u(300),update,Cl.none()],admin),tx.callPublicFn(V,'router-swap-split-dia',[u(1000),u(0),zl,u(1000),u(0),u(0),Cl.none()],admin)]);
-ok(batch[0]);err(batch[1],16044);sim.mineEmptyBurnBlock();ok(gov('set-router-cooldown',[u(0)]));
+// clarinet-sdk 4 wraps each result as { status, execution }
+const [b0,b1]=batch.map(r=>r.execution??r);ok(b0);err(b1,16044);sim.mineEmptyBurnBlock();ok(gov('set-router-cooldown',[u(0)]));
 // Quote/floor calculations, exact two-hour boundary and all response fallbacks.
 eq(quote().value.value.limit.value,28800000000000n);
 ok(call('mock-dia','set-age',[u(7200)]));eq(quote().value.value.source.value,'dia');

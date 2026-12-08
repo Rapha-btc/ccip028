@@ -390,8 +390,8 @@
   ],
   "passed": 52,
   "total": 52,
-  "simulationId": "6c0294e65224e26d93d1c86ffbba8757",
-  "url": "https://stxer.xyz/simulations/mainnet/6c0294e65224e26d93d1c86ffbba8757",
-  "forkHeight": 9669953,
+  "simulationId": "cadfa9e26cb2472bd93f9aeed002117c",
+  "url": "https://stxer.xyz/simulations/mainnet/cadfa9e26cb2472bd93f9aeed002117c",
+  "forkHeight": 9673180,
   "treasuryAccounts": "(tuple (mining (tuple (locked u0) (unlock-height u0) (unlocked u0))) (staking (tuple (locked u10241497066794) (unlock-height u1163750) (unlocked u0))))"
 }

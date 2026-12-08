@@ -87,7 +87,7 @@
     },
     {
       "label": "CCIP-028: executed",
-      "actual": "(some u264693)",
+      "actual": "(some u264729)",
       "expected": "function recorded(v) { return v.startsWith('(some u'); }",
       "pass": true
     },
@@ -111,7 +111,7 @@
     },
     {
       "label": "fund-from-treasury",
-      "actual": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100000) (batch-start (some u979208)) (opened true)))))",
+      "actual": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100000) (batch-start (some u979262)) (opened true)))))",
       "expected": "function ok(value) { return value.startsWith('(ok'); }",
       "pass": true
     },
@@ -177,7 +177,7 @@
     },
     {
       "label": "sweep proposal: executed",
-      "actual": "(some u264693)",
+      "actual": "(some u264729)",
       "expected": "function recorded(v) { return v.startsWith('(some u'); }",
       "pass": true
     },
@@ -231,7 +231,7 @@
     },
     {
       "label": "empty sweep proposal: executed",
-      "actual": "(some u264693)",
+      "actual": "(some u264729)",
       "expected": "function recorded(v) { return v.startsWith('(some u'); }",
       "pass": true
     },
@@ -269,6 +269,7 @@
       "resultHex": "070100000000000000000000000000000001",
       "vmError": null,
       "pcAborted": false,
+      "txid": "90e24c036385bc9a8a679c5cd6d37f3156becb3a2df5661ce138787c7135e7fd",
       "receipt": {
         "events": [],
         "post_condition_aborted": false,
@@ -281,7 +282,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 4,
+        "costs": 7,
         "tx_index": 0,
         "vm_error": null
       }
@@ -295,6 +296,7 @@
       "resultHex": "070100000000000000000000000000000002",
       "vmError": null,
       "pcAborted": false,
+      "txid": "f0d3dcda6c3f2cb70c3bc26155d998ee304b69dcda52a45b4e881da389950a38",
       "receipt": {
         "events": [],
         "post_condition_aborted": false,
@@ -307,7 +309,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 4,
+        "costs": 9,
         "tx_index": 0,
         "vm_error": null
       }
@@ -321,6 +323,7 @@
       "resultHex": "070100000000000000000000000000000003",
       "vmError": null,
       "pcAborted": false,
+      "txid": "9733a56b8db1331868155aa5e738dd260128555dbc74e846edc2a944c749cce3",
       "receipt": {
         "events": [
           "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.base-dao\",\"raw_value\":\"0x0c00000002056576656e740d00000007657865637574650870726f706f73616c06163699883a5bd5324eb8975e56bec8a9f843409b4e24636369703032382d61637469766174652d6d69612d666169722d726564656d7074696f6e\",\"topic\":\"print\"},\"event_index\":0,\"txid\":\"0x9733a56b8db1331868155aa5e738dd260128555dbc74e846edc2a944c749cce3\",\"type\":\"contract_event\"}",
@@ -344,7 +347,7 @@
           "read_count": 100,
           "runtime": 651257
         },
-        "costs": 18,
+        "costs": 38,
         "tx_index": 0,
         "vm_error": null
       }
@@ -354,7 +357,7 @@
       "steps": [
         {
           "Eval": {
-            "Ok": "0a01000000000000000000000000000409f5"
+            "Ok": "0a0100000000000000000000000000040a19"
           }
         }
       ]
@@ -398,6 +401,7 @@
       "resultHex": "0703",
       "vmError": null,
       "pcAborted": false,
+      "txid": "722286d49555b07fb86741b147c7417bc29db3a3eb1e7cbed83498c7a8bcf2f0",
       "receipt": {
         "events": [
           "{\"committed\":true,\"event_index\":0,\"ft_transfer_event\":{\"amount\":\"100000\",\"asset_identifier\":\"SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token::sbtc-token\",\"recipient\":\"SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.ccd002-treasury-mia-rewards-v3\",\"sender\":\"SP2C7BCAP2NH3EYWCCVHJ6K0DMZBXDFKQ56KR7QN2\"},\"txid\":\"0x722286d49555b07fb86741b147c7417bc29db3a3eb1e7cbed83498c7a8bcf2f0\",\"type\":\"ft_transfer_event\"}"
@@ -412,7 +416,7 @@
           "read_count": 5,
           "runtime": 6950
         },
-        "costs": 5,
+        "costs": 7,
         "tx_index": 0,
         "vm_error": null
       }
@@ -422,18 +426,19 @@
       "sender": "SP102V8P0F7JX67ARQ77WEA3D3CFB5XW39REDT0AM",
       "contract": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd016-swap-vault-mia-v2",
       "functionName": "fund-from-treasury",
-      "result": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100000) (batch-start (some u979208)) (opened true)))))",
-      "resultHex": "070c000000020c6e6f74696669636174696f6e0d0000001266756e642d66726f6d2d7472656173757279077061796c6f61640c0000000306616d6f756e7401000000000000000000000000000186a00b62617463682d73746172740a01000000000000000000000000000ef108066f70656e656403",
+      "result": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100000) (batch-start (some u979262)) (opened true)))))",
+      "resultHex": "070c000000020c6e6f74696669636174696f6e0d0000001266756e642d66726f6d2d7472656173757279077061796c6f61640c0000000306616d6f756e7401000000000000000000000000000186a00b62617463682d73746172740a01000000000000000000000000000ef13e066f70656e656403",
       "vmError": null,
       "pcAborted": false,
+      "txid": "2680fabc1a79b08cc5f8706d19d7e7548259e4c884330013f3f046fd0dbd4e18",
       "receipt": {
         "events": [
           "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.ccd002-treasury-mia-rewards-v3\",\"raw_value\":\"0x0c000000050d6173736574436f6e74726163740614f6decc7cfff2a413bd7cd4f53c25ad7fd1899acc0a736274632d746f6b656e0663616c6c657206163699883a5bd5324eb8975e56bec8a9f843409b4e186363643031362d737761702d7661756c742d6d69612d7632056576656e740d0000000b77697468647261772d667409726563697069656e7406163699883a5bd5324eb8975e56bec8a9f843409b4e186363643031362d737761702d7661756c742d6d69612d76320673656e6465720516402da2c079e5d31d58b9cfc7286d1b1eb2f7834e\",\"topic\":\"print\"},\"event_index\":0,\"txid\":\"0x2680fabc1a79b08cc5f8706d19d7e7548259e4c884330013f3f046fd0dbd4e18\",\"type\":\"contract_event\"}",
           "{\"committed\":true,\"event_index\":1,\"ft_transfer_event\":{\"amount\":\"100000\",\"asset_identifier\":\"SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token::sbtc-token\",\"recipient\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd016-swap-vault-mia-v2\",\"sender\":\"SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.ccd002-treasury-mia-rewards-v3\"},\"txid\":\"0x2680fabc1a79b08cc5f8706d19d7e7548259e4c884330013f3f046fd0dbd4e18\",\"type\":\"ft_transfer_event\"}",
-          "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd016-swap-vault-mia-v2\",\"raw_value\":\"0x0c000000020c6e6f74696669636174696f6e0d0000001266756e642d66726f6d2d7472656173757279077061796c6f61640c0000000306616d6f756e7401000000000000000000000000000186a00b62617463682d73746172740a01000000000000000000000000000ef108066f70656e656403\",\"topic\":\"print\"},\"event_index\":2,\"txid\":\"0x2680fabc1a79b08cc5f8706d19d7e7548259e4c884330013f3f046fd0dbd4e18\",\"type\":\"contract_event\"}"
+          "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd016-swap-vault-mia-v2\",\"raw_value\":\"0x0c000000020c6e6f74696669636174696f6e0d0000001266756e642d66726f6d2d7472656173757279077061796c6f61640c0000000306616d6f756e7401000000000000000000000000000186a00b62617463682d73746172740a01000000000000000000000000000ef13e066f70656e656403\",\"topic\":\"print\"},\"event_index\":2,\"txid\":\"0x2680fabc1a79b08cc5f8706d19d7e7548259e4c884330013f3f046fd0dbd4e18\",\"type\":\"contract_event\"}"
         ],
         "post_condition_aborted": false,
-        "result": "070c000000020c6e6f74696669636174696f6e0d0000001266756e642d66726f6d2d7472656173757279077061796c6f61640c0000000306616d6f756e7401000000000000000000000000000186a00b62617463682d73746172740a01000000000000000000000000000ef108066f70656e656403",
+        "result": "070c000000020c6e6f74696669636174696f6e0d0000001266756e642d66726f6d2d7472656173757279077061796c6f61640c0000000306616d6f756e7401000000000000000000000000000186a00b62617463682d73746172740a01000000000000000000000000000ef13e066f70656e656403",
         "stx_burned": 0,
         "execution_cost": {
           "write_length": 20,
@@ -442,7 +447,7 @@
           "read_count": 45,
           "runtime": 508331
         },
-        "costs": 28,
+        "costs": 31,
         "tx_index": 0,
         "vm_error": null
       }
@@ -456,6 +461,7 @@
       "resultHex": "0703",
       "vmError": null,
       "pcAborted": false,
+      "txid": "85bba6392f3a4511be744b0190589da486f68bf052ecb5bec1ce22f89a365939",
       "receipt": {
         "events": [
           "{\"committed\":true,\"event_index\":0,\"stx_transfer_event\":{\"amount\":\"25000000\",\"memo\":\"\",\"recipient\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd016-swap-vault-mia-v2\",\"sender\":\"SP2XXSW2KPPTY7KJDYS9RQ868D7JH58QSZKK8KXAV\"},\"txid\":\"0x85bba6392f3a4511be744b0190589da486f68bf052ecb5bec1ce22f89a365939\",\"type\":\"stx_transfer_event\"}"
@@ -470,7 +476,7 @@
           "read_count": 4,
           "runtime": 5221
         },
-        "costs": 4,
+        "costs": 5,
         "tx_index": 0,
         "vm_error": null
       }
@@ -504,6 +510,7 @@
       "resultHex": "080100000000000000000000000000003e80",
       "vmError": null,
       "pcAborted": false,
+      "txid": "5ddaba7e4bc02345036d27459490e67be7ac0a578cd6175b80fb3f40fd0a77ab",
       "receipt": {
         "events": [],
         "post_condition_aborted": false,
@@ -516,7 +523,7 @@
           "read_count": 13,
           "runtime": 62747
         },
-        "costs": 9,
+        "costs": 11,
         "tx_index": 0,
         "vm_error": null
       }
@@ -530,6 +537,7 @@
       "resultHex": "080100000000000000000000000000003e80",
       "vmError": null,
       "pcAborted": false,
+      "txid": "382480062d75d9ecd75fe06af10fb167c107fe125f33cf53f1770c6060a8ddde",
       "receipt": {
         "events": [],
         "post_condition_aborted": false,
@@ -542,7 +550,7 @@
           "read_count": 13,
           "runtime": 62747
         },
-        "costs": 9,
+        "costs": 11,
         "tx_index": 0,
         "vm_error": null
       }
@@ -556,6 +564,7 @@
       "resultHex": "080100000000000000000000000000003e80",
       "vmError": null,
       "pcAborted": false,
+      "txid": "d9a80361befa338f47b3f8a9e7cf41b077996069bad258eee18a5e4dd705e78f",
       "receipt": {
         "events": [],
         "post_condition_aborted": false,
@@ -568,7 +577,7 @@
           "read_count": 13,
           "runtime": 62747
         },
-        "costs": 10,
+        "costs": 6,
         "tx_index": 0,
         "vm_error": null
       }
@@ -612,6 +621,7 @@
       "resultHex": "070100000000000000000000000000000001",
       "vmError": null,
       "pcAborted": false,
+      "txid": "8d523c404a004bbaeec094ae219f9a4872e9298a1563259264f8fc9173ec21d6",
       "receipt": {
         "events": [],
         "post_condition_aborted": false,
@@ -624,7 +634,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 7,
+        "costs": 9,
         "tx_index": 0,
         "vm_error": null
       }
@@ -638,6 +648,7 @@
       "resultHex": "070100000000000000000000000000000002",
       "vmError": null,
       "pcAborted": false,
+      "txid": "5b731cf360e107620c7d9dbfbafa2be37b7675e328708f6f30474615b2fadf2c",
       "receipt": {
         "events": [],
         "post_condition_aborted": false,
@@ -650,7 +661,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 7,
+        "costs": 8,
         "tx_index": 0,
         "vm_error": null
       }
@@ -664,6 +675,7 @@
       "resultHex": "070100000000000000000000000000000003",
       "vmError": null,
       "pcAborted": false,
+      "txid": "5ab3d390fc03dee527fb662378f947a7ed36df47b3bd3b359edd5e34c78b282c",
       "receipt": {
         "events": [
           "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.base-dao\",\"raw_value\":\"0x0c00000002056576656e740d00000007657865637574650870726f706f73616c06163699883a5bd5324eb8975e56bec8a9f843409b4e0a746573742d7377656570\",\"topic\":\"print\"},\"event_index\":0,\"txid\":\"0x5ab3d390fc03dee527fb662378f947a7ed36df47b3bd3b359edd5e34c78b282c\",\"type\":\"contract_event\"}",
@@ -681,7 +693,7 @@
           "read_count": 35,
           "runtime": 116733
         },
-        "costs": 18,
+        "costs": 21,
         "tx_index": 0,
         "vm_error": null
       }
@@ -691,7 +703,7 @@
       "steps": [
         {
           "Eval": {
-            "Ok": "0a01000000000000000000000000000409f5"
+            "Ok": "0a0100000000000000000000000000040a19"
           }
         }
       ]
@@ -765,6 +777,7 @@
       "resultHex": "070100000000000000000000000000000001",
       "vmError": null,
       "pcAborted": false,
+      "txid": "fe5e6b31d895af3b710c209a2638df4c1a5cb8673da6cf3ec53d5051bb291527",
       "receipt": {
         "events": [],
         "post_condition_aborted": false,
@@ -777,7 +790,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 7,
+        "costs": 8,
         "tx_index": 0,
         "vm_error": null
       }
@@ -791,6 +804,7 @@
       "resultHex": "070100000000000000000000000000000002",
       "vmError": null,
       "pcAborted": false,
+      "txid": "2aded8b615e8b09b8d9cd8ed9b70b027918d9b7acf3c820b1fa1e7473e650f65",
       "receipt": {
         "events": [],
         "post_condition_aborted": false,
@@ -803,7 +817,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 7,
+        "costs": 4,
         "tx_index": 0,
         "vm_error": null
       }
@@ -817,6 +831,7 @@
       "resultHex": "070100000000000000000000000000000003",
       "vmError": null,
       "pcAborted": false,
+      "txid": "9a51f4e2b06f19ec065171753e4df9e65cef0153b9652d76c9d9c00e2a8a8bd0",
       "receipt": {
         "events": [
           "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.base-dao\",\"raw_value\":\"0x0c00000002056576656e740d00000007657865637574650870726f706f73616c06163699883a5bd5324eb8975e56bec8a9f843409b4e10746573742d73776565702d656d707479\",\"topic\":\"print\"},\"event_index\":0,\"txid\":\"0x9a51f4e2b06f19ec065171753e4df9e65cef0153b9652d76c9d9c00e2a8a8bd0\",\"type\":\"contract_event\"}",
@@ -832,7 +847,7 @@
           "read_count": 29,
           "runtime": 102026
         },
-        "costs": 15,
+        "costs": 18,
         "tx_index": 0,
         "vm_error": null
       }
@@ -842,7 +857,7 @@
       "steps": [
         {
           "Eval": {
-            "Ok": "0a01000000000000000000000000000409f5"
+            "Ok": "0a0100000000000000000000000000040a19"
           }
         }
       ]
@@ -869,10 +884,10 @@
     }
   ],
   "updates": [],
-  "parentHeight": 9669945,
-  "simulationId": "4d455cf3dc7acf819d2ad09a77cb6818",
-  "url": "https://stxer.xyz/simulations/mainnet/4d455cf3dc7acf819d2ad09a77cb6818",
+  "parentHeight": 9673141,
+  "simulationId": "757118f7967b9e9a49edb6dc66900116",
+  "url": "https://stxer.xyz/simulations/mainnet/757118f7967b9e9a49edb6dc66900116",
   "urls": [
-    "https://stxer.xyz/simulations/mainnet/4d455cf3dc7acf819d2ad09a77cb6818"
+    "https://stxer.xyz/simulations/mainnet/757118f7967b9e9a49edb6dc66900116"
   ]
 }

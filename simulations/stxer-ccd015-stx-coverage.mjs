@@ -137,9 +137,9 @@ async function startFork(label, proposals) {
   const tip = (await (await fetch(`${NODE}/extended/v1/block?limit=1`)).json()).results[0];
   const height = Number(process.env.SIM_BLOCK_HEIGHT || tip.height);
   let b = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(height).withSender(DEP)
-    .addContractDeploy({ contract_name: BOOK_NAME, source_code: source, clarity_version: 6 })
-    .addContractDeploy({ contract_name: 'sim-stx-send', source_code: '(define-public (send (amount uint) (to principal)) (stx-transfer? amount tx-sender to))', clarity_version: 6 });
-  for (const [n, src] of proposals) b = b.addContractDeploy({ contract_name: n, source_code: src, clarity_version: 6 });
+    .addContractDeploy({ contract_name: BOOK_NAME, source_code: source })
+    .addContractDeploy({ contract_name: 'sim-stx-send', source_code: '(define-public (send (amount uint) (to principal)) (stx-transfer? amount tx-sender to))' });
+  for (const [n, src] of proposals) b = b.addContractDeploy({ contract_name: n, source_code: src });
   sid = await b.run();
   const url = `https://stxer.xyz/simulations/mainnet/${sid}`;
   console.log(`${label}: ${url}`);

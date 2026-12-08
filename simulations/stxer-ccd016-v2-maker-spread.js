@@ -144,7 +144,7 @@ const tipBlock = (await fetchJson("/extended/v1/block?limit=1")).results[0];
 let b = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(tipBlock.height).withSender(DEP);
 const plan = [];
 const add = (id, label, f, want) => { b = f(b); plan.push({ id, label, want }); };
-const deploy = (name, src) => (bb) => bb.withSender(DEP).addContractDeploy({ contract_name: name, source_code: src, clarity_version: ClarityVersion.Clarity6 });
+const deploy = (name, src) => (bb) => bb.withSender(DEP).addContractDeploy({ contract_name: name, source_code: src });
 console.log(`router: ${routerV6Note(tipBlock.height)}`);
 add("S1", `deploy ${BOOK} (exact repo bytes)`, deploy(BOOK, bookSrc), (v) => !v.includes("ERR"));
 add("S2", `deploy ${VAULT} (repo, sha ${vaultSha.slice(0, 12)})`, deploy(VAULT, vaultSrc), (v) => !v.includes("ERR"));

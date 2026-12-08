@@ -2,15 +2,15 @@
 
 From `simulations/trace-coverage.mjs` on 2026-12-08, source at contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 1d9fc01: 25 simulations, 927 transactions (49 without a trace), every evaluated expression read from the stxer debug traces.
 
-The 25 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from `results/`). The regenerate command writes the tool output only, without this paragraph. A sim counts only where it deployed the exact pinned bytes. Regenerate after `npm run sim`:
+The 25 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from `results/`). A sim counts only where it deployed the exact pinned bytes. The forks are Epoch 4.0 blocks, so the sources ran as Clarity 6; parsed as Clarity 7 they have the same expressions. The regenerate command writes the tool output only, without this paragraph:
 
 ```sh
 IDS=$(grep -rhoE 'mainnet/[0-9a-f]{32}' simulations/results | sed 's#.*/##' | sort -u | paste -sd,)
-node simulations/trace-coverage.mjs --source contracts/proposals/ccip028-activate-mia-fair-redemption.clar --contract ccip028-activate-mia-fair-redemption --clarity 6 --by-source --md --sims $IDS \
+node simulations/trace-coverage.mjs --source contracts/proposals/ccip028-activate-mia-fair-redemption.clar --contract ccip028-activate-mia-fair-redemption --clarity 7 --by-source --md --sims $IDS \
   > simulations/TRACE-COVERAGE-ccip028-activate-mia-fair-redemption.md
 ```
 
-The proposal's fail arms (wrong caller, par already set, a refused DAO call) are covered by `npm run test:activation` and the negatives run (Clarinet SDK, not traced).
+The proposal's fail arms (wrong caller, par already set, a refused DAO call) are covered by `npm run test:activation` (Clarinet SDK, not traced).
 
 | metric | value |
 |---|---|
@@ -59,31 +59,31 @@ The proposal's fail arms (wrong caller, par already set, a refused DAO call) are
 
 | sim | txs | before | after |
 |---|---|---|---|
-| `06ead5b7` | 14 | 0 | 64 |
-| `0907a9cf` | 78 | 64 | 64 |
-| `0be4d4a2` | 14 | 64 | 64 |
-| `12e47d66` | 31 | 64 | 64 |
-| `1d08724c` | 22 | 64 | 64 |
-| `1f00ae1a` | 18 | 64 | 64 |
-| `22a0b5a1` | 29 | 64 | 64 |
-| `22ce026a` | 10 | 64 | 64 |
-| `2475c595` | 26 | 64 | 64 |
-| `4d455cf3` | 21 | 64 | 64 |
-| `50142e76` | 74 | 64 | 64 |
-| `52117a87` | 80 | 64 | 64 |
-| `5938b1a2` | 20 | 64 | 64 |
-| `6300e680` | 49 | 64 | 64 |
-| `6c0294e6` | 29 | 64 | 66 |
-| `7172ed27` | 6 | 66 | 66 |
-| `80f9082c` | 110 | 66 | 66 |
-| `97500824` | 13 | 66 | 66 |
-| `9c19b95f` | 34 | 66 | 66 |
-| `9d783eb7` | 10 | 66 | 66 |
-| `a0a8b6f8` | 15 | 66 | 66 |
-| `abd3ffdf` | 150 | 66 | 66 |
-| `e4f0e93f` | 49 | 66 | 66 |
-| `ecf34365` | 10 | 66 | 66 |
-| `f3480f21` | 15 | 66 | 66 |
+| `03a1973e` | 22 | 0 | 0 |
+| `0f28b264` | 18 | 0 | 64 |
+| `21c28a0e` | 74 | 64 | 64 |
+| `5686c3aa` | 80 | 64 | 64 |
+| `58ea6f23` | 78 | 64 | 64 |
+| `64c52763` | 110 | 64 | 64 |
+| `666fabf4` | 49 | 64 | 64 |
+| `6bf1de44` | 20 | 64 | 64 |
+| `71ccfec9` | 13 | 64 | 64 |
+| `757118f7` | 21 | 64 | 64 |
+| `7caa49f1` | 10 | 64 | 64 |
+| `82626661` | 29 | 64 | 64 |
+| `8cc128d2` | 49 | 64 | 64 |
+| `900969e1` | 6 | 64 | 64 |
+| `9234d431` | 14 | 64 | 64 |
+| `9b0e07f6` | 15 | 64 | 64 |
+| `9ccb455d` | 10 | 64 | 64 |
+| `b24188ef` | 15 | 64 | 64 |
+| `cadfa9e2` | 29 | 64 | 66 |
+| `d08e7b4b` | 150 | 66 | 66 |
+| `d601ca0f` | 34 | 66 | 66 |
+| `d80e3e66` | 10 | 66 | 66 |
+| `eb2da712` | 31 | 66 | 66 |
+| `f0fb58ff` | 14 | 66 | 66 |
+| `ffe53e46` | 26 | 66 | 66 |
 
 ## Provenance and trace diagnostics
 
@@ -100,31 +100,31 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 1d9fc01,
 
 | sim | counted instances |
 |---|---|
-| `06ead5b7` | ccip028-activate-mia-fair-redemption |
-| `0907a9cf` | ccip028-activate-mia-fair-redemption |
-| `0be4d4a2` | ccip028-activate-mia-fair-redemption |
-| `12e47d66` | none |
-| `1d08724c` | none |
-| `1f00ae1a` | ccip028-activate-mia-fair-redemption |
-| `22a0b5a1` | none |
-| `22ce026a` | ccip028-activate-mia-fair-redemption |
-| `2475c595` | none |
-| `4d455cf3` | ccip028-activate-mia-fair-redemption |
-| `50142e76` | none |
-| `52117a87` | none |
-| `5938b1a2` | ccip028-activate-mia-fair-redemption |
-| `6300e680` | none |
-| `6c0294e6` | ccip028-activate-mia-fair-redemption |
-| `7172ed27` | none |
-| `80f9082c` | none |
-| `97500824` | ccip028-activate-mia-fair-redemption |
-| `9c19b95f` | none |
-| `9d783eb7` | ccip028-activate-mia-fair-redemption |
-| `a0a8b6f8` | none |
-| `abd3ffdf` | none |
-| `e4f0e93f` | none |
-| `ecf34365` | ccip028-activate-mia-fair-redemption |
-| `f3480f21` | ccip028-activate-mia-fair-redemption |
+| `03a1973e` | none |
+| `0f28b264` | ccip028-activate-mia-fair-redemption |
+| `21c28a0e` | none |
+| `5686c3aa` | none |
+| `58ea6f23` | ccip028-activate-mia-fair-redemption |
+| `64c52763` | none |
+| `666fabf4` | none |
+| `6bf1de44` | ccip028-activate-mia-fair-redemption |
+| `71ccfec9` | ccip028-activate-mia-fair-redemption |
+| `757118f7` | ccip028-activate-mia-fair-redemption |
+| `7caa49f1` | ccip028-activate-mia-fair-redemption |
+| `82626661` | none |
+| `8cc128d2` | none |
+| `900969e1` | none |
+| `9234d431` | ccip028-activate-mia-fair-redemption |
+| `9b0e07f6` | none |
+| `9ccb455d` | ccip028-activate-mia-fair-redemption |
+| `b24188ef` | ccip028-activate-mia-fair-redemption |
+| `cadfa9e2` | ccip028-activate-mia-fair-redemption |
+| `d08e7b4b` | none |
+| `d601ca0f` | none |
+| `d80e3e66` | ccip028-activate-mia-fair-redemption |
+| `eb2da712` | none |
+| `f0fb58ff` | ccip028-activate-mia-fair-redemption |
+| `ffe53e46` | none |
 
 | excluded deployment (name@hash) | sims |
 |---|---|
@@ -146,13 +146,13 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 1d9fc01,
 | sim-emergency-dao-proxy@e0a690594abf | 2 |
 | sim-neg-b-min-200k@7cd2a98aedfc | 1 |
 | sim-neg-b-par-first@1c5bb282b8ff | 1 |
-| sim-neg-v-1@6705135d318e | 1 |
-| sim-neg-v-2@68995ac77da1 | 1 |
-| sim-neg-v-3@fad4a3f80029 | 1 |
-| sim-neg-v-4@399e11ef5bb3 | 1 |
-| sim-neg-v-5@cf1d4c176200 | 1 |
-| sim-neg-v-6@0c205d4486fe | 1 |
-| sim-neg-v-7@f93b9724d044 | 1 |
+| sim-neg-v-1@c359ce306296 | 1 |
+| sim-neg-v-2@86ce0d250b87 | 1 |
+| sim-neg-v-3@95db7a85c116 | 1 |
+| sim-neg-v-4@f75d7d8b0e0f | 1 |
+| sim-neg-v-5@b2f4e03fc054 | 1 |
+| sim-neg-v-6@59c8546bdcb6 | 1 |
+| sim-neg-v-7@e9b0bd9b999d | 1 |
 | sim-neg-v-band-1@1cb6b8835b4f | 1 |
 | sim-neg-v-dia-split@c568d1d37685 | 1 |
 | sim-neg-v-recall-empty@bded9a96b1b4 | 1 |
