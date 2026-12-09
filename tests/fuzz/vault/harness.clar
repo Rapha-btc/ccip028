@@ -99,6 +99,29 @@
 (define-private (rv-in (name (string-ascii 100)) (names (list 16 (string-ascii 100))))
   (is-some (index-of? names name)))
 
+;; Expected values are computed here from the spec (settings and constants),
+;; not with the vault's own helpers (floor-of, floor-out, ask-of, chunk-amount,
+;; is-empty, window-*): a bug in a helper must not show up in the expectation too.
+;; uSTX for `sats` at `price` (uSTX per sat, x 1e10)
+(define-private (rv-out (sats uint) (price uint)) (/ (* sats price) RV-SCALE))
+;; mid less `bps` basis points
+(define-private (rv-less (mid uint) (bps uint)) (/ (* mid (- u10000 bps)) u10000))
+(define-private (rv-floor-of (mid uint)) (rv-less mid (var-get slippage-bps)))
+(define-private (rv-ask-of (mid uint)) (rv-less mid (var-get leeway-bps)))
+;; one router chunk: the wallet balance, at most max-chunk-sats
+(define-private (rv-chunk) (rv-min (rv-ft current-contract) (var-get max-chunk-sats)))
+;; empty: at most the dust line in the wallet, nothing on the market
+(define-private (rv-empty)
+  (let ((c (contract-call? .v6-market get-current-cycle)))
+    (and (<= (rv-ft current-contract) ROUTER_SLACK_SATS)
+         (is-eq (contract-call? .v6-market get-token-x-deposit c current-contract) u0)
+         (is-eq (contract-call? .v6-market get-token-x-parked current-contract) u0)
+         (is-none (contract-call? .v6-market get-token-x-pending-deposit current-contract)))))
+(define-private (rv-elapsed)
+  (match (var-get batch-start) b (>= burn-block-height (+ b (var-get window-blocks))) false))
+(define-private (rv-open)
+  (match (var-get batch-start) b (< burn-block-height (+ b (var-get window-blocks))) false))
+
 (define-read-only (rv-stx-total)
   (fold rv-stx-fold RV-ACCOUNTS
     (+ (stx-get-balance current-contract)
@@ -165,12 +188,12 @@
       ;; what it paid to the book and to the oracle, minus harness top-ups
       (proceeds (- (+ (to-int (get vstx b)) dbook dfeev) (+ (to-int (get vstx a)) dstxin)))
       (mid (contract-call? .mock-lazer-oracle get-mid))
-      (fl (floor-of mid))
+      (fl (rv-floor-of mid))
       (vl (/ (* mid (- BPS_PRECISION VELAR_SLIPPAGE_BPS)) BPS_PRECISION))
       (budget (var-get pyth-fee-budget))
       (elapsed-a (match (get start a) s (>= burn-block-height (+ s (var-get window-blocks))) false))
       (empty-a (and (<= (get vsbtc a) ROUTER_SLACK_SATS) (is-eq (get vmkt a) u0)))
-      (empty-b (is-empty))
+      (empty-b (rv-empty))
       (router (rv-in name RV-ROUTER-FNS))
       (split (rv-in name RV-SPLIT-FNS))
       (dia (rv-in name RV-DIA-FNS))
@@ -184,28 +207,28 @@
     ;; 1. FLOOR: every sale clears the floor of its path
     (rv-flag (and (> sold u0) router
       (or (<= sold ROUTER_SLACK_SATS)
-          (< proceeds (to-int (floor-out (- sold ROUTER_SLACK_SATS) fl)))))
+          (< proceeds (to-int (rv-out (- sold ROUTER_SLACK_SATS) fl)))))
       RV-V-FLOOR name)
     (rv-flag (and (> sold u0) split
-      (< (+ proceeds 4) (to-int (floor-out sold (rv-min fl vl)))))
+      (< (+ proceeds 4) (to-int (rv-out sold (rv-min fl vl)))))
       RV-V-FLOOR name)
     (rv-flag (and (> sold u0) dia
       (match (get-no-pyth-price)
-        p (< (+ proceeds 3) (to-int (floor-out sold (get limit p))))
+        p (< (+ proceeds 3) (to-int (rv-out sold (get limit p))))
         e false))
       RV-V-FLOOR name)
 ;; the market floors each maker's fill to whole units: a take that crosses
     ;; several makers may come up to one sat per maker short (6 seats)
     (rv-flag (and (> sold u0) take
-      (< (* (+ proceeds 2 (to-int (floor-out RV-TAKE-ROUND-SATS fl))) (to-int BPS_PRECISION))
-         (to-int (* (floor-out sold fl) (- BPS_PRECISION (+ RV-MARKET-FEE-BPS RV-REBATE-BPS))))))
+      (< (* (+ proceeds 2 (to-int (rv-out RV-TAKE-ROUND-SATS fl))) (to-int BPS_PRECISION))
+         (to-int (* (rv-out sold fl) (- BPS_PRECISION (+ RV-MARKET-FEE-BPS RV-REBATE-BPS))))))
       RV-V-FLOOR name)
     ;; anything else that sold is a maker fill of the resting peg: never under
     ;; the order's floor (net of the maker fee)
     (rv-flag (and (> sold u0) (not vault-sale) (not recall) (not swept)
       (or (is-eq (get xlimit a) u0)
           (< (* (+ proceeds 2) (to-int BPS_PRECISION))
-             (to-int (* (floor-out sold (get xlimit a)) (- BPS_PRECISION RV-MARKET-FEE-BPS))))))
+             (to-int (* (rv-out sold (get xlimit a)) (- BPS_PRECISION RV-MARKET-FEE-BPS))))))
       RV-V-FLOOR name)
     ;; 2. PATIENCE: the vault never takes or routes while the window is open
     (rv-flag (and vault-sale (not elapsed-a)) RV-V-PATIENCE name)
@@ -365,7 +388,7 @@
     (var-set rv-dao false)
     (try! (contract-call? .mock-ft mint (+ u1000 (rv-r raw u3000000)) .mock-treasury))
     (try! (fund-from-treasury))
-    (asserts! (window-open) (err u9006))
+    (asserts! (rv-open) (err u9006))
     ;; and rest it on the book when the market takes the peg
     (is-ok (jing-place RV-UPDATE))
     (ok true)))
@@ -413,14 +436,14 @@
     { dlmm: d, xyk: x, velar: (- amount (+ d x)) }))
 
 (define-public (rv-dao-split (raw uint))
-  (let ((amount (chunk-amount (sbtc-balance))) (l (rv-legs amount raw)))
+  (let ((amount (rv-chunk)) (l (rv-legs amount raw)))
     (var-set rv-dao true)
     (try! (router-swap-split amount u0 u0 (list) (get dlmm l) (get xyk l) (get velar l) RV-UPDATE none))
     (var-set rv-dao false)
     (ok true)))
 
 (define-public (rv-dao-split-dia (raw uint))
-  (let ((amount (chunk-amount (sbtc-balance))) (l (rv-legs amount raw)))
+  (let ((amount (rv-chunk)) (l (rv-legs amount raw)))
     (var-set rv-dao true)
     (try! (router-swap-split-dia amount u0 (list) (get dlmm l) (get xyk l) (get velar l) none))
     (var-set rv-dao false)
@@ -573,9 +596,9 @@
     (unwrap-panic (contract-call? .mock-router set-knobs (+ u9000 (rv-r q u1101))
       (if (is-eq (rv-r f u2) u0) u10000 (rv-r f u10001))))
     (let (
-        (amount (chunk-amount (sbtc-balance)))
+        (amount (rv-chunk))
         (mid (contract-call? .mock-lazer-oracle get-mid))
-        (limit (floor-of mid))
+        (limit (rv-floor-of mid))
         (v0 (sbtc-balance))
         (s0 (stx-get-balance current-contract))
         (k (contract-call? .mock-router get-knobs))
@@ -586,7 +609,7 @@
       (match r okv
         (begin
           (asserts! (> fill ROUTER_SLACK_SATS) (err u101))
-          (asserts! (>= out (floor-out (- fill ROUTER_SLACK_SATS) limit)) (err u102))
+          (asserts! (>= out (rv-out (- fill ROUTER_SLACK_SATS) limit)) (err u102))
           (asserts! (is-eq (sbtc-balance) (- v0 fill)) (err u103))
           (asserts! (is-eq (stx-get-balance current-contract) (+ s0 out)) (err u104))
           (ok true))
@@ -596,7 +619,7 @@
           (if (is-eq e u16047)
             (begin
               (asserts! (or (<= fill ROUTER_SLACK_SATS) (is-eq out u0)
-                            (< out (floor-out (- fill ROUTER_SLACK_SATS) limit))) (err u107))
+                            (< out (rv-out (- fill ROUTER_SLACK_SATS) limit))) (err u107))
               (ok true))
             (if (is-eq amount u0) (ok false) (err e))))))))
 
@@ -611,12 +634,12 @@
     (unwrap-panic (contract-call? .mock-router set-knobs (+ u9000 (rv-r q u1101))
       (if (is-eq (rv-r legs u3) u0) (rv-r q u10001) u10000)))
     (let (
-        (amount (chunk-amount (sbtc-balance)))
+        (amount (rv-chunk))
         (l (rv-legs amount legs))
         (mid (contract-call? .mock-lazer-oracle get-mid))
-        (limit (floor-of mid))
+        (limit (rv-floor-of mid))
         (vlimit (/ (* mid (- BPS_PRECISION VELAR_SLIPPAGE_BPS)) BPS_PRECISION))
-        (min-out (+ (floor-out (+ (get dlmm l) (get xyk l)) limit) (floor-out (get velar l) vlimit)))
+        (min-out (+ (rv-out (+ (get dlmm l) (get xyk l)) limit) (rv-out (get velar l) vlimit)))
         (v0 (sbtc-balance))
         (s0 (stx-get-balance current-contract))
         (r (begin
@@ -629,7 +652,7 @@
         (let ((sold (- v0 (sbtc-balance))) (got (- (stx-get-balance current-contract) s0)))
           (asserts! (> sold u0) (err u201))
           (asserts! (>= got min-out) (err u202))
-          (asserts! (>= got (floor-out sold (rv-min limit vlimit))) (err u203))
+          (asserts! (>= got (rv-out sold (rv-min limit vlimit))) (err u203))
           (ok true))
         e (begin
           (asserts! (is-eq (sbtc-balance) v0) (err u204))
@@ -652,7 +675,7 @@
       (if (is-eq (rv-r w u13) u0) u1 (rv-band-mid w))))
     (unwrap-panic (contract-call? .mock-router set-knobs (+ u4000 (rv-r q u7001)) u10000))
     (let (
-        (amount (chunk-amount (sbtc-balance)))
+        (amount (rv-chunk))
         (l (rv-legs amount legs))
         (price (get-no-pyth-price))
         (v0 (sbtc-balance))
@@ -675,7 +698,7 @@
           (match r okv
             (let ((sold (- v0 (sbtc-balance))) (got (- (stx-get-balance current-contract) s0)))
               (asserts! (> sold u0) (err u303))
-              (asserts! (>= got (floor-out amount (get limit p))) (err u304))
+              (asserts! (>= got (rv-out amount (get limit p))) (err u304))
               (ok true))
             e (begin
               (asserts! (is-eq (sbtc-balance) v0) (err u305))
@@ -716,7 +739,7 @@
           (begin
             (asserts! (> sold u0) (err u401))
             (asserts! (>= (* (+ got u2) BPS_PRECISION)
-              (* (floor-out sold (floor-of mid)) (- BPS_PRECISION (+ RV-MARKET-FEE-BPS RV-REBATE-BPS))))
+              (* (rv-out sold (rv-floor-of mid)) (- BPS_PRECISION (+ RV-MARKET-FEE-BPS RV-REBATE-BPS))))
               (err u402))
             (ok true))
           e (begin
@@ -735,7 +758,7 @@
     (var-set rv-dao false)
     (let (
         (mid (contract-call? .mock-lazer-oracle get-mid))
-        (open (window-open))
+        (open (rv-open))
         (amount (sbtc-balance))
         (c0 (+ amount (rv-mkt)))
         (r (jing-place RV-UPDATE))
@@ -745,7 +768,7 @@
           (let ((o (contract-call? .v6-market get-token-x-order current-contract)))
             (asserts! (is-eq (sbtc-balance) u0) (err u501))
             (asserts! (is-eq (+ (sbtc-balance) (rv-mkt)) c0) (err u502))
-            (asserts! (is-eq (get limit o) (ask-of mid)) (err u503))
+            (asserts! (is-eq (get limit o) (rv-ask-of mid)) (err u503))
             (asserts! (is-eq (get spread-bps o) (some (var-get maker-spread-bps))) (err u504))
             (ok true))
           e (ok false))
@@ -770,33 +793,60 @@
           (asserts! (is-ok r) (err u602))
           (asserts! (is-eq (sbtc-balance) u0) (err u603))
           (asserts! (is-eq (rv-ft .mock-treasury) (+ t0 v0)) (err u604))
-          (asserts! (or (not (is-empty)) (is-none (var-get batch-start))) (err u605))
+          (asserts! (or (not (rv-empty)) (is-none (var-get batch-start))) (err u605))
           (ok true))))))
 
 ;; fund-from-treasury: pulls the whole treasury balance; opens a fresh window
-;; only from an empty vault, no clock, or an elapsed batch whose leftover is
-;; unsellable dust; otherwise the clock does not move
+;; from an empty vault, with no clock, after an elapsed batch whose leftover is
+;; unsellable dust, or when the pull is a real batch: >= MIN_RESTART_SATS and
+;; >= what the vault holds (bounty mw4761 H2). Otherwise the clock stays.
+;; Time passes: a running clock is first moved 1-40 blocks into the past (the
+;; state of a batch funded that long ago), so within one call a restart moves
+;; the clock and the window is open or elapsed. The vault holds dust, a large
+;; donation or whatever earlier runs left; the pull is small or large.
 (define-private (test-fund-clock (raw uint) (d uint) (win uint))
   (begin
     (var-set rv-dao true)
     (unwrap-panic (set-window-blocks (rv-r win u30)))
     (var-set rv-dao false)
+    ;; what the vault holds: dust, a large donation, a small fresh batch (the
+    ;; vault emptied first), or whatever earlier runs left
     (and (is-eq (rv-r d u4) u0) (is-ok (contract-call? .mock-ft mint (+ u1 (rv-r d u10)) current-contract)))
-    (unwrap-panic (contract-call? .mock-ft mint (+ u1 (rv-r raw u3000000)) .mock-treasury))
+    (and (is-eq (rv-r d u4) u1) (is-ok (contract-call? .mock-ft mint (+ u100000 (rv-r d u3000000)) current-contract)))
+    (and (is-eq (rv-r d u4) u2)
+      (begin
+        (var-set rv-dao true)
+        (is-ok (dao-reclaim none))
+        (and (> (rv-ft current-contract) u0) (is-ok (dao-recall-sbtc)))
+        (var-set rv-dao false)
+        ;; the recalled sats leave the treasury for a wallet, so the batch is small
+        (let ((t (rv-ft .mock-treasury)))
+          (and (> t u0) (is-ok (contract-call? .mock-treasury withdraw-ft .mock-ft t RV-DEPLOYER))))
+        (unwrap-panic (contract-call? .mock-ft mint (+ u1000 (rv-r d u400000)) .mock-treasury))
+        (is-ok (fund-from-treasury))))
+    (match (var-get batch-start)
+      b (var-set batch-start (some (- b (rv-min b (+ u1 (rv-r d u40))))))
+      true)
+    (unwrap-panic (contract-call? .mock-ft mint
+      (if (is-eq (rv-r raw u3) u0) (+ u1 (rv-r raw u499999)) (+ u1 (rv-r raw u3000000)))
+      .mock-treasury))
     (let (
         (start-a (var-get batch-start))
-        (empty-a (is-empty))
-        (elapsed-a (window-elapsed))
-        (claim-a (+ (sbtc-balance) (rv-mkt)))
+        (empty-a (rv-empty))
+        (elapsed-a (rv-elapsed))
+        (claim-a (+ (rv-ft current-contract) (rv-mkt)))
         (t0 (rv-ft .mock-treasury))
-        (v0 (sbtc-balance))
+        (v0 (rv-ft current-contract))
+        (opens (or empty-a (is-none start-a)
+                   (and elapsed-a (<= claim-a ROUTER_SLACK_SATS))
+                   (and (>= t0 MIN_RESTART_SATS) (>= t0 claim-a))))
         (r (fund-from-treasury))
-        (opens (or empty-a (is-none start-a) (and elapsed-a (<= claim-a ROUTER_SLACK_SATS))))
       )
       (asserts! (is-ok r) (err u701))
       (asserts! (is-eq (rv-ft .mock-treasury) u0) (err u702))
-      (asserts! (is-eq (sbtc-balance) (+ v0 t0)) (err u703))
+      (asserts! (is-eq (rv-ft current-contract) (+ v0 t0)) (err u703))
       (asserts! (is-eq (var-get batch-start) (if opens (some burn-block-height) start-a)) (err u704))
+      (asserts! (is-eq (get opened (get payload (unwrap-panic r))) opens) (err u705))
       (ok true))))
 
 ;; the Lazer fee: paid by the vault, never by the caller; at most the budget
@@ -813,7 +863,7 @@
           (f0 (contract-call? .mock-lazer-oracle get-fees))
           (caller0 (stx-get-balance tx-sender))
           (v0 (sbtc-balance))
-          (amount (chunk-amount (sbtc-balance)))
+          (amount (rv-chunk))
           (r (router-swap RV-UPDATE))
           (f1 (contract-call? .mock-lazer-oracle get-fees))
         )
@@ -850,7 +900,7 @@
           (asserts! (is-ok r) (err u902))
           (asserts! (is-eq (stx-get-balance .ccd015-redemption-book-mia-stx) (+ book0 (- bal keep))) (err u903))
           (asserts! (is-eq (stx-get-balance current-contract) keep) (err u904))
-          (asserts! (or (not (is-empty)) (is-none (var-get batch-start))) (err u905))
+          (asserts! (or (not (rv-empty)) (is-none (var-get batch-start))) (err u905))
           (ok true))))))
 
 ;; patience phase: no take, no router sale, no reclaim while the window is open
@@ -860,10 +910,10 @@
     (rv-healthy-world (rv-band-mid legs))
     (let (
         (v0 (sbtc-balance))
-        (amount (chunk-amount (sbtc-balance)))
+        (amount (rv-chunk))
         (l (rv-legs amount legs))
       )
-      (if (window-open)
+      (if (rv-open)
         (begin
           (asserts! (is-eq (router-swap RV-UPDATE) (err u16031)) (err u1001))
           (asserts! (is-eq (jing-reclaim none) (err u16031)) (err u1002))

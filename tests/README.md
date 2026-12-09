@@ -44,7 +44,7 @@ run count (defaults 20261105, 1000).
 | | [`vault/unit/lifecycle.test.ts`](vault/unit/lifecycle.test.ts) (15) | setter authority and caps, patience vs elapsed phase, DIA fallback, fuel, recall, take chunking, DAO reclaim |
 | | [`vault/unit/properties.test.ts`](vault/unit/properties.test.ts) (6) | Rendezvous-generated inputs, 2 seeds × 500 runs (`RV_RUNS`): dust/close, config bounds, sweep |
 | fuzz book | [`fuzz/book/invariants.clar`](fuzz/book/invariants.clar) | 7 invariants: sorted, bounded, one offer per owner, entries in range, MIA and STX conserved, burns match the token |
-| fuzz vault | [`fuzz/vault/harness.clar`](fuzz/vault/harness.clar) | 16 invariants (floors, patience, STX/sBTC destinations and conservation, fees, fuel, clock, treasury flows incl. `sweep`, config, resting peg) and 10 properties (router/split/DIA/take floors, placement, recall, funding clock, fee payer, fuel, patience) |
+| fuzz vault | [`fuzz/vault/harness.clar`](fuzz/vault/harness.clar) | 16 invariants (floors, patience, STX/sBTC destinations and conservation, fees, fuel, clock, treasury flows incl. `sweep`, config, resting peg) and 10 properties (router/split/DIA/take floors, placement, recall, funding clock incl. the real-batch restart, fee payer, fuel, patience); expected values come from the settings and constants, not the vault's own helpers |
 
 ## Layout
 
