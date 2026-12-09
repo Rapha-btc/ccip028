@@ -1,6 +1,6 @@
 # Trace coverage: ccd015-redemption-book-mia-stx
 
-From `simulations/trace-coverage.mjs` on 2026-12-08, source at contracts/extensions/ccd015-redemption-book-mia-stx.clar at 2044de0: 25 simulations, 927 transactions (49 without a trace), every evaluated expression read from the stxer debug traces.
+From `simulations/trace-coverage.mjs` on 2026-12-09, source at contracts/extensions/ccd015-redemption-book-mia-stx.clar: 25 simulations, 927 transactions (49 without a trace), every evaluated expression read from the stxer debug traces.
 
 The 25 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from `results/`). A sim counts only where it deployed the exact pinned bytes. The forks are Epoch 4.0 blocks, so the sources ran as Clarity 6; parsed as Clarity 7 they have the same expressions. The regenerate command writes the tool output only, without this paragraph:
 
@@ -82,35 +82,35 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redempt
 
 | sim | txs | before | after |
 |---|---|---|---|
-| `00c2dd49` | 21 | 0 | 91 |
-| `0102325a` | 29 | 91 | 91 |
-| `03090f9b` | 74 | 91 | 91 |
-| `09e8a034` | 10 | 91 | 91 |
-| `0de8d763` | 49 | 91 | 91 |
-| `30f5cdcd` | 150 | 91 | 91 |
-| `406fe670` | 15 | 91 | 91 |
-| `489fc28a` | 26 | 91 | 91 |
-| `4b9ca601` | 34 | 91 | 91 |
-| `4cb68fc7` | 14 | 91 | 91 |
-| `4ffc7545` | 10 | 91 | 91 |
-| `643c9bfa` | 18 | 91 | 91 |
-| `6e9f7cd0` | 29 | 91 | 321 |
-| `7f979057` | 13 | 321 | 445 |
-| `8125e718` | 31 | 445 | 445 |
-| `92789369` | 78 | 445 | 445 |
-| `9385c068` | 49 | 445 | 445 |
-| `9d08a95a` | 15 | 445 | 466 |
-| `a690b8ca` | 110 | 466 | 542 |
-| `bb075db9` | 80 | 542 | 568 |
-| `c57cc7ff` | 14 | 568 | 568 |
-| `c85ed805` | 20 | 568 | 588 |
-| `cf9682a5` | 6 | 588 | 588 |
-| `e4612e98` | 10 | 588 | 588 |
-| `e9b4d724` | 22 | 588 | 588 |
+| `00ae88ef` | 6 | 0 | 67 |
+| `02be2517` | 29 | 67 | 67 |
+| `0ed4f789` | 74 | 67 | 67 |
+| `177cdf83` | 10 | 67 | 94 |
+| `1847a06b` | 150 | 94 | 94 |
+| `20a500e6` | 110 | 94 | 424 |
+| `24cbd943` | 13 | 424 | 531 |
+| `26f8e087` | 20 | 531 | 556 |
+| `2a230cfa` | 22 | 556 | 556 |
+| `3cae8a08` | 80 | 556 | 588 |
+| `5045640e` | 78 | 588 | 588 |
+| `5366089a` | 15 | 588 | 588 |
+| `59b96211` | 10 | 588 | 588 |
+| `6927d51a` | 49 | 588 | 588 |
+| `6c441649` | 34 | 588 | 588 |
+| `804f6964` | 14 | 588 | 588 |
+| `8adc9f79` | 14 | 588 | 588 |
+| `9891db28` | 15 | 588 | 588 |
+| `b839a8ce` | 31 | 588 | 588 |
+| `c554d03d` | 18 | 588 | 588 |
+| `ce210f51` | 10 | 588 | 588 |
+| `d0d0fe88` | 21 | 588 | 588 |
+| `e479d04f` | 29 | 588 | 588 |
+| `e78479eb` | 26 | 588 | 588 |
+| `fe4c6550` | 49 | 588 | 588 |
 
 ## Provenance and trace diagnostics
 
-source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 2044de0, sha256 `06d81b882c6b07a73564978e07d6f65151e80300af38f49ae7b9090a55306a79`. Only deployments with that exact code are counted.
+source contracts/extensions/ccd015-redemption-book-mia-stx.clar, sha256 `06d81b882c6b07a73564978e07d6f65151e80300af38f49ae7b9090a55306a79`. Only deployments with that exact code are counted.
 
 | item | count |
 |---|---|
@@ -123,37 +123,37 @@ source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 2044de0, sha2
 
 | sim | counted instances |
 |---|---|
-| `00c2dd49` | ccd015-redemption-book-mia-stx |
-| `0102325a` | none |
-| `03090f9b` | ccd015-redemption-book-mia-stx |
-| `09e8a034` | ccd015-redemption-book-mia-stx |
-| `0de8d763` | ccd015-redemption-book-mia-stx |
-| `30f5cdcd` | ccd015-redemption-book-mia-stx |
-| `406fe670` | ccd015-redemption-book-mia-stx |
-| `489fc28a` | ccd015-redemption-book-mia-stx |
-| `4b9ca601` | ccd015-redemption-book-mia-stx |
-| `4cb68fc7` | ccd015-redemption-book-mia-stx |
-| `4ffc7545` | ccd015-redemption-book-mia-stx |
-| `643c9bfa` | ccd015-redemption-book-mia-stx |
-| `6e9f7cd0` | ccd015-redemption-book-mia-stx |
-| `7f979057` | ccd015-redemption-book-mia-stx |
-| `8125e718` | ccd015-redemption-book-mia-stx |
-| `92789369` | ccd015-redemption-book-mia-stx |
-| `9385c068` | ccd015-redemption-book-mia-stx |
-| `9d08a95a` | ccd015-redemption-book-mia-stx |
-| `a690b8ca` | ccd015-redemption-book-mia-stx |
-| `bb075db9` | ccd015-redemption-book-mia-stx |
-| `c57cc7ff` | ccd015-redemption-book-mia-stx |
-| `c85ed805` | ccd015-redemption-book-mia-stx |
-| `cf9682a5` | ccd015-redemption-book-mia-stx |
-| `e4612e98` | ccd015-redemption-book-mia-stx |
-| `e9b4d724` | ccd015-redemption-book-mia-stx |
+| `00ae88ef` | ccd015-redemption-book-mia-stx |
+| `02be2517` | none |
+| `0ed4f789` | ccd015-redemption-book-mia-stx |
+| `177cdf83` | ccd015-redemption-book-mia-stx |
+| `1847a06b` | ccd015-redemption-book-mia-stx |
+| `20a500e6` | ccd015-redemption-book-mia-stx |
+| `24cbd943` | ccd015-redemption-book-mia-stx |
+| `26f8e087` | ccd015-redemption-book-mia-stx |
+| `2a230cfa` | ccd015-redemption-book-mia-stx |
+| `3cae8a08` | ccd015-redemption-book-mia-stx |
+| `5045640e` | ccd015-redemption-book-mia-stx |
+| `5366089a` | ccd015-redemption-book-mia-stx |
+| `59b96211` | ccd015-redemption-book-mia-stx |
+| `6927d51a` | ccd015-redemption-book-mia-stx |
+| `6c441649` | ccd015-redemption-book-mia-stx |
+| `804f6964` | ccd015-redemption-book-mia-stx |
+| `8adc9f79` | ccd015-redemption-book-mia-stx |
+| `9891db28` | ccd015-redemption-book-mia-stx |
+| `b839a8ce` | ccd015-redemption-book-mia-stx |
+| `c554d03d` | ccd015-redemption-book-mia-stx |
+| `ce210f51` | ccd015-redemption-book-mia-stx |
+| `d0d0fe88` | ccd015-redemption-book-mia-stx |
+| `e479d04f` | ccd015-redemption-book-mia-stx |
+| `e78479eb` | ccd015-redemption-book-mia-stx |
+| `fe4c6550` | ccd015-redemption-book-mia-stx |
 
 | excluded deployment (name@hash) | sims |
 |---|---|
 | ccd015-redemption-book-mia-stx@f240083c5a0a | 1 |
-| ccd016-swap-vault-mia-v2@4eac2e8c121f | 1 |
-| ccd016-swap-vault-mia-v2@9ad9cb18b416 | 21 |
+| ccd016-swap-vault-mia-v2@5fea62878567 | 1 |
+| ccd016-swap-vault-mia-v2@c300ab4a5839 | 21 |
 | ccip-ccd016-dia-band-restore@b64ffa43801f | 1 |
 | ccip027-ccd016-dia-band-off@0c6f63f09035 | 1 |
 | ccip028-activate-mia-fair-redemption@3512c08bb918 | 12 |
@@ -169,13 +169,13 @@ source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 2044de0, sha2
 | sim-emergency-dao-proxy@e0a690594abf | 2 |
 | sim-neg-b-min-200k@7cd2a98aedfc | 1 |
 | sim-neg-b-par-first@1c5bb282b8ff | 1 |
-| sim-neg-v-1@288280a5dbca | 1 |
-| sim-neg-v-2@eb5542420766 | 1 |
-| sim-neg-v-3@6d951558d4db | 1 |
-| sim-neg-v-4@fcdc8126c03f | 1 |
-| sim-neg-v-5@33e89b321bcd | 1 |
-| sim-neg-v-6@fd827c854eba | 1 |
-| sim-neg-v-7@04792656b907 | 1 |
+| sim-neg-v-1@9611f3fbefad | 1 |
+| sim-neg-v-2@386c4175ccce | 1 |
+| sim-neg-v-3@9276331bd012 | 1 |
+| sim-neg-v-4@a04503d507b1 | 1 |
+| sim-neg-v-5@e57e672ac721 | 1 |
+| sim-neg-v-6@f497a00d7878 | 1 |
+| sim-neg-v-7@38c186554a04 | 1 |
 | sim-neg-v-band-1@1cb6b8835b4f | 1 |
 | sim-neg-v-dia-split@c568d1d37685 | 1 |
 | sim-neg-v-recall-empty@bded9a96b1b4 | 1 |
@@ -198,4 +198,3 @@ source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 2044de0, sha2
 | test-recall-stx@70d483226f01 | 1 |
 | test-sweep-empty@a524fda62337 | 1 |
 | test-sweep@a524fda62337 | 1 |
-

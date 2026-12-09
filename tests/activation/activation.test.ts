@@ -16,8 +16,8 @@ const BACKING = ['ST3NBRSFKX28FQ2ZJ1MAKX58HKHSDGNV5N7R21XCP', 'STNHKEPYEPJ8ET55Z
 function result(receipt: any) { return cvToString(receipt.result); }
 // clarinet-sdk 4 returns (ok true) for a deploy; 3.x returned true
 const deployed = (receipt: any) => ['true', '(ok true)'].includes(result(receipt));
-// test proposals deploy as the suite's Clarity version (Epoch 4.1 accepts only Clarity 7)
-const PROPOSAL_CLARITY = Number(process.env.CLARITY_VERSION || 7);
+// test proposals deploy as Clarity 7 (Epoch 4.1 accepts only Clarity 7)
+const PROPOSAL_CLARITY = 7;
 function ok(receipt: any) { expect(result(receipt)).toMatch(/^\(ok /); return receipt.result.value; }
 
 async function setup() {

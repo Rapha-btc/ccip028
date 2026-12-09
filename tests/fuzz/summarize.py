@@ -8,9 +8,11 @@ import sys,re,json
 from pathlib import Path
 
 # (contract:function in the stack trace, function that failed, error, why)
+WHY_SUM = ('the DAO passed legs that sum past the largest uint: the split-sum guard aborts '
+           'the call (rolled back, nothing moves) instead of returning u16040')
 KNOWN = [
-    # router-swap-split once computed leg x price before its guards and
-    # overflowed on an oversized leg; fixed (guards first), so none are known.
+    ('ccd016-swap-vault-mia-v2:router-swap-split', '_native_:native_add', 'ArithmeticOverflow', WHY_SUM),
+    ('ccd016-swap-vault-mia-v2:router-swap-split-dia', '_native_:native_add', 'ArithmeticOverflow', WHY_SUM),
 ]
 
 log,hashes,out=map(Path,sys.argv[1:])
@@ -21,7 +23,7 @@ blocks=s.split('Runtime error while interpreting')[1:]
 def known(block):
     trace=block.split('Stack Trace:')[1] if 'Stack Trace:' in block else ''
     return next((why for entry,fn,err,why in KNOWN
-                 if f'Error: {err}' in block and f'.{entry}\n' in trace and f'.{fn}\n' in trace), None)
+                 if f'Error: {err}' in block and f'.{entry}\n' in trace and f'\n{fn}\n' in trace), None)
 reasons=[known(b) for b in blocks]
 known_errors=sum(1 for r in reasons if r)
 unknown=runtime-known_errors

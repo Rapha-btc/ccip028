@@ -6,16 +6,15 @@ All suites test the current production sources, pinned in
 | Contract | SHA-256 |
 | --- | --- |
 | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `06d81b88…` |
-| `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `9ad9cb18…` |
+| `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a…` |
 | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `3512c08b…` |
 
 A changed contract fails every build until its pin is updated there.
 
 The generated projects compile everything as **Clarity 7 in Epoch 4.1**, what mainnet deploys
 from Bitcoin block 979,500 (test proposals deployed by the tests too; stand-ins for older
-mainnet contracts keep their version and deploy in Epoch 4.0). `CLARITY_VERSION=6
-CLARITY_EPOCH=latest npm test` runs the Epoch 4.0 variant; both pass. The fuzz projects build
-as Clarity 6 until a Rendezvous release can load Epoch 4.1 (see `tests/fuzz/run.sh`).
+mainnet contracts keep their version and deploy in Epoch 4.0). The fuzz projects build the
+same way (Rendezvous 1.2.0).
 
 ## Run
 
@@ -31,8 +30,7 @@ npm run fuzz:vault   # Rendezvous: vault invariants, then vault properties
 
 `npm run test:activation`, `test:book` and `test:vault` run one suite.
 `tests/fuzz/run.sh <book|vault> <invariant|test> [seed] [runs]` picks seed and
-run count (defaults 20261105, 1000). Fuzzing uses Rendezvous 1.2.0 on the Clarity 7 / Epoch 4.1
-build, as deployed; `FUZZ_CLARITY=6` fuzzes a Clarity 6 / Epoch 4.0 build instead.
+run count (defaults 20261105, 1000).
 
 ## Suites
 

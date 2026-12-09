@@ -7,7 +7,6 @@ build until the pin (and, if needed, the tests) are updated in one place.
 from pathlib import Path
 import hashlib
 import json
-import os
 import shutil
 
 TESTS = Path(__file__).resolve().parents[1]
@@ -21,16 +20,15 @@ PROPOSAL = 'ccip028-activate-mia-fair-redemption'
 
 # Clarity version and epoch of every generated contract (stubs and fixtures
 # included). From Epoch 4.1 (mainnet burn block 979,500) a new contract can
-# only be Clarity 7, so that is what the suites test. CLARITY_VERSION=6
-# CLARITY_EPOCH=latest builds the Epoch 4.0 variant.
-CLARITY = int(os.environ.get('CLARITY_VERSION', '7'))
-EPOCH = os.environ.get('CLARITY_EPOCH', '4.1')
+# only be Clarity 7, so that is what the suites test.
+CLARITY = 7
+EPOCH = '4.1'
 
 
 def epoch_of(version):
     """A fixture pinned to an older version (a stand-in for a mainnet contract)
     deploys in 4.0: Epoch 4.1 takes Clarity 7 only."""
-    return '4.0' if EPOCH == '4.1' and version < 7 else EPOCH
+    return '4.0' if version < 7 else EPOCH
 
 
 def contract(name):

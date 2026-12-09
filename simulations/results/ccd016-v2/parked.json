@@ -1,6 +1,6 @@
 {
-  "simulationId": "30f5cdcd7f9c72b70dda5a4627346e9c",
-  "url": "https://stxer.xyz/simulations/mainnet/30f5cdcd7f9c72b70dda5a4627346e9c",
+  "simulationId": "1847a06b8c5815ea17af2218d5f5115e",
+  "url": "https://stxer.xyz/simulations/mainnet/1847a06b8c5815ea17af2218d5f5115e",
   "checks": 174,
   "failures": 0,
   "failed": [],
@@ -11,20 +11,20 @@
   },
   "fork": {
     "synthetic": false,
-    "stacks_height": 9675183,
-    "burn_height": 979296,
-    "coinbase_height": 264753,
-    "block_time": 1796743451,
-    "burn_block_time": 1796743451,
-    "index_block_hash": "ee3b91edc27f1b09fe22df2b6289ac46d33fb5397784e12770e890909b599e3d",
-    "consensus_hash": "0f48d5d6d63745f41a5c46c6c1981f1b9807ba06",
-    "burn_header_hash": "000000000000000000014b7115dddfa0089afd628162076bb9856eaa9fbf8643",
-    "sortition_id": "5da15d3b44b2323aa846cf771cbc368abf9b36b10067e4a61b44f2c033ae3852",
+    "stacks_height": 9682088,
+    "burn_height": 979436,
+    "coinbase_height": 264844,
+    "block_time": 1796825219,
+    "burn_block_time": 1796825219,
+    "index_block_hash": "a0b344f1fce08f3a2b0a37c889e82db86419aadf8a261274585cefe0b5f57027",
+    "consensus_hash": "f2733eb41af848ef37cd29b850e6a5d1c292a53d",
+    "burn_header_hash": "000000000000000000004e9795486f126bf3a86c298934ad0f688e6635956b33",
+    "sortition_id": "d58b20e1d9b6d89525bf00b8bffde18624afc89823a439b4c8df181fc32c07a9",
     "epoch": "4.0"
   },
-  "vaultSha256": "9ad9cb18b416d9fbecaa507a54332dcfcc5a27f24216fd2a7a3ec46e36db0c79",
+  "vaultSha256": "c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601",
   "bookSha256": "06d81b882c6b07a73564978e07d6f65151e80300af38f49ae7b9090a55306a79",
-  "mid": "21886581911747",
+  "mid": "23106562913436",
   "liveOpenMakers": "1",
   "fillers": 38,
   "steps": [
@@ -54,11 +54,11 @@
     },
     {
       "label": "P0 fund-from-treasury -> window opens",
-      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000) (batch-start (some u979296)) (opened true)))))"
+      "raw": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u1000) (batch-start (some u979436)) (opened true)))))"
     },
     {
       "label": "P0 stranger jing-place: 1,000 sats as the peg",
-      "raw": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u1000) (floor u20792252816159)))))"
+      "raw": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u1000) (floor u21951234767764)))))"
     },
     {
       "label": "P0: vault deposit pending?",
@@ -66,7 +66,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0: keeper settle-token-x-deposit",
@@ -86,7 +86,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 1 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -106,7 +106,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 2 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -126,7 +126,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 3 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -146,7 +146,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 4 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -166,7 +166,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 5 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -186,7 +186,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 6 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -206,7 +206,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 7 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -226,7 +226,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 8 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -246,7 +246,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 9 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -266,7 +266,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 10 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -286,7 +286,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 11 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -306,7 +306,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 12 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -326,7 +326,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 13 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -346,7 +346,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 14 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -366,7 +366,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 15 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -386,7 +386,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 16 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -406,7 +406,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 17 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -426,7 +426,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 18 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -446,7 +446,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 19 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -466,7 +466,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 20 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -486,7 +486,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 21 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -506,7 +506,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 22 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -526,7 +526,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 23 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -546,7 +546,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 24 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -566,7 +566,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 25 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -586,7 +586,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 26 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -606,7 +606,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 27 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -626,7 +626,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 28 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -646,7 +646,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 29 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -666,7 +666,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 30 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -686,7 +686,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 31 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -706,7 +706,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 32 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -726,7 +726,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 33 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -746,7 +746,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 34 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -766,7 +766,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 35 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -786,7 +786,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 36 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -806,7 +806,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 37 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -826,7 +826,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P0 filler 38 rests a 2,000-sat peg at the mid: keeper settle-token-x-deposit",
@@ -898,7 +898,7 @@
     },
     {
       "label": "P3 jing-place again: smallest size on a full side -> submits",
-      "raw": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u1000) (floor u20792252816159)))))"
+      "raw": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u1000) (floor u21951234767764)))))"
     },
     {
       "label": "P3 settle refunds the too-small entrant",
@@ -914,7 +914,7 @@
     },
     {
       "label": "P3 jing-place lands",
-      "raw": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u1000) (floor u20792252816159)))))"
+      "raw": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u1000) (floor u21951234767764)))))"
     },
     {
       "label": "P3: vault deposit pending?",
@@ -922,7 +922,7 @@
     },
     {
       "label": "fork clock (stacks-block-time)",
-      "raw": "u1796744212"
+      "raw": "u1796827171"
     },
     {
       "label": "P3: keeper settle-token-x-deposit",
@@ -978,7 +978,7 @@
     },
     {
       "label": "P4 still the vault's peg (some u1)",
-      "raw": "(tuple (limit u20792252816159) (set-at u1796744212) (spread-bps (some u1)))"
+      "raw": "(tuple (limit u21951234767764) (set-at u1796827171) (spread-bps (some u1)))"
     },
     {
       "label": "P5 fund another fresh maker",
@@ -1002,7 +1002,7 @@
     },
     {
       "label": "P5 window elapsed",
-      "raw": "(tuple (batch-start (some u979296)) (burn-height u979298) (window-elapsed true) (window-ends (some u979297)) (window-open false))"
+      "raw": "(tuple (batch-start (some u979436)) (burn-height u979438) (window-elapsed true) (window-ends (some u979437)) (window-open false))"
     },
     {
       "label": "P5 stranger jing-reclaim: the PARKED amount comes home",
@@ -1018,15 +1018,15 @@
     },
     {
       "label": "P5 stranger router-swap the 1,000 sats at the floor (fresh update) -> unsold 0, empty",
-      "raw": "(ok (tuple (notification \"router-swap\") (payload (tuple (amount u1000) (limit-price u21667716092629) (mid u21886581911747) (out u2179030) (unsold u0)))))"
+      "raw": "(ok (tuple (notification \"router-swap\") (payload (tuple (amount u1000) (limit-price u22875497284301) (mid u23106562913436) (out u2289566) (unsold u0)))))"
     },
     {
       "label": "P5 empty",
-      "raw": "(tuple (empty true) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u2179030))"
+      "raw": "(tuple (empty true) (jing-escrowed u0) (jing-parked u0) (jing-resting u0) (pending-treasury-sats u0) (sbtc-balance u0) (stx-balance u2289566))"
     },
     {
       "label": "P5 clock cleared",
-      "raw": "(tuple (batch-start none) (burn-height u979298) (window-elapsed false) (window-ends none) (window-open false))"
+      "raw": "(tuple (batch-start none) (burn-height u979438) (window-elapsed false) (window-ends none) (window-open false))"
     }
   ]
 }

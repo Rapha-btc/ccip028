@@ -9,8 +9,8 @@
     },
     {
       "label": "pinned contracts/extensions/ccd016-swap-vault-mia-v2.clar (tests/source-hashes.json)",
-      "actual": "9ad9cb18b416d9fbecaa507a54332dcfcc5a27f24216fd2a7a3ec46e36db0c79",
-      "expected": "9ad9cb18b416d9fbecaa507a54332dcfcc5a27f24216fd2a7a3ec46e36db0c79",
+      "actual": "c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601",
+      "expected": "c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601",
       "pass": true
     },
     {
@@ -75,7 +75,7 @@
     },
     {
       "label": "CCIP-028: executed",
-      "actual": "(some u264752)",
+      "actual": "(some u264844)",
       "expected": "function recorded(v) { return v.startsWith('(some u'); }",
       "pass": true
     },
@@ -190,7 +190,7 @@
   "sourceHashes": {
     "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6-1 (live)": "9a047f84ecede795beca93453b65474963ee25bb76d05b6d2ce69b13b8ebdb5c",
     "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "06d81b882c6b07a73564978e07d6f65151e80300af38f49ae7b9090a55306a79",
-    "contracts/extensions/ccd016-swap-vault-mia-v2.clar": "9ad9cb18b416d9fbecaa507a54332dcfcc5a27f24216fd2a7a3ec46e36db0c79",
+    "contracts/extensions/ccd016-swap-vault-mia-v2.clar": "c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601",
     "contracts/proposals/ccip028-activate-mia-fair-redemption.clar": "3512c08bb918b29ccb06ed8610b042eb63219f0ce9e315a75750bf250b560a3a"
   },
   "receipts": [
@@ -216,7 +216,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 35,
+        "costs": 8,
         "tx_index": 0,
         "vm_error": null
       }
@@ -243,7 +243,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 59,
+        "costs": 15,
         "tx_index": 0,
         "vm_error": null
       }
@@ -277,11 +277,11 @@
         "execution_cost": {
           "write_length": 549,
           "write_count": 17,
-          "read_length": 485224,
+          "read_length": 480139,
           "read_count": 100,
-          "runtime": 565182
+          "runtime": 560097
         },
-        "costs": 163,
+        "costs": 58,
         "tx_index": 0,
         "vm_error": null
       }
@@ -291,7 +291,7 @@
       "steps": [
         {
           "Eval": {
-            "Ok": "0a0100000000000000000000000000040a30"
+            "Ok": "0a0100000000000000000000000000040a8c"
           }
         }
       ]
@@ -361,7 +361,7 @@
           "read_count": 15,
           "runtime": 130544
         },
-        "costs": 57,
+        "costs": 13,
         "tx_index": 0,
         "vm_error": null
       }
@@ -390,7 +390,7 @@
           "read_count": 4,
           "runtime": 5221
         },
-        "costs": 40,
+        "costs": 8,
         "tx_index": 0,
         "vm_error": null
       }
@@ -421,7 +421,7 @@
           "read_count": 20,
           "runtime": 56246
         },
-        "costs": 72,
+        "costs": 19,
         "tx_index": 0,
         "vm_error": null
       }
@@ -460,7 +460,7 @@
           "read_count": 10,
           "runtime": 119791
         },
-        "costs": 23,
+        "costs": 3,
         "tx_index": 0,
         "vm_error": null
       }
@@ -497,7 +497,7 @@
           "read_count": 9,
           "runtime": 92030
         },
-        "costs": 21,
+        "costs": 6,
         "tx_index": 0,
         "vm_error": null
       }
@@ -547,7 +547,7 @@
           "read_count": 13,
           "runtime": 128753
         },
-        "costs": 51,
+        "costs": 8,
         "tx_index": 0,
         "vm_error": null
       }
@@ -584,10 +584,10 @@
     }
   ],
   "updates": [],
-  "parentHeight": 9675124,
-  "simulationId": "7f979057a8af6eb47ea829332ece7469",
-  "url": "https://stxer.xyz/simulations/mainnet/7f979057a8af6eb47ea829332ece7469",
+  "parentHeight": 9682022,
+  "simulationId": "24cbd943dc4314092dec3c08d2e6fa38",
+  "url": "https://stxer.xyz/simulations/mainnet/24cbd943dc4314092dec3c08d2e6fa38",
   "urls": [
-    "https://stxer.xyz/simulations/mainnet/7f979057a8af6eb47ea829332ece7469"
+    "https://stxer.xyz/simulations/mainnet/24cbd943dc4314092dec3c08d2e6fa38"
   ]
 }

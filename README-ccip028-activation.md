@@ -13,7 +13,7 @@ The governance discussion is [citycoins/governance#53](https://github.com/cityco
 | Deploy order | Source | SHA-256 | Purpose |
 | --- | --- | --- | --- |
 | 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `06d81b882c6b07a73564978e07d6f65151e80300af38f49ae7b9090a55306a79` | Pays STX for MIA offers at or below par, cheapest first, and burns the acquired MIA |
-| 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `9ad9cb18b416d9fbecaa507a54332dcfcc5a27f24216fd2a7a3ec46e36db0c79` | Converts treasury sBTC through Jing and forwards STX only to the book |
+| 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601` | Converts treasury sBTC through Jing and forwards STX only to the book |
 | 3. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `3512c08bb918b29ccb06ed8610b042eb63219f0ce9e315a75750bf250b560a3a` | Activates the book and vault through the existing DAO |
 
 All three deploy as **Clarity 7**. Epoch 4.1 activates at Bitcoin block 979,500 and from then on
@@ -176,10 +176,10 @@ Source hashes are emitted into `tests/.build/activation/source-hashes.json`.
 
 ## Mainnet-fork activation rehearsal
 
-[stxer run: 9d08a95a936702643fa926601e77b9fd](https://stxer.xyz/simulations/mainnet/9d08a95a936702643fa926601e77b9fd) — **49/49 checks passed**
-(2026-12-08, `node simulations/stxer-ccip028-activation.mjs`, stxer 0.13).
-Parent Stacks block **9674573**, hash
-`0x49f33fdd79263c7ca847598eeb5cf462b71a5857cb45801b47fcefc3b69f5915`; the result artifact
+[stxer run: 9891db2871cdb701fb9ede9017a789b3](https://stxer.xyz/simulations/mainnet/9891db2871cdb701fb9ede9017a789b3) — **49/49 checks passed**
+(2026-12-09, `node simulations/stxer-ccip028-activation.mjs`, stxer 0.13).
+Parent Stacks block **9681467**, hash
+`0x07fa3bdfdedcb18ac9befac06072cf052ef086ce03e4f884fd8e8f6f6a393eab`; the result artifact
 ([result.json](simulations/results/ccip028-activation/result.json)) records the full block metadata,
 source hashes, signed Pyth updates and transaction receipts.
 
@@ -202,10 +202,10 @@ privileged state was injected through Eval. Eval steps only read state.
 | Leeway / Pyth fee budget | 1,000 bps / 0 micro-STX |
 | Placement and settlement | 100,000 sats rested on the live Jing market |
 | Window expiry | 289 synthetic Bitcoin blocks, with the configured 288-block window unchanged |
-| Reclaim and router swap | 100,000 sats reclaimed and sold through router v6-1 for 217.283350 STX |
-| Book funding | All 217.283350 STX forwarded to the book |
+| Reclaim and router swap | 100,000 sats reclaimed and sold through router v6-1 for 231.581588 STX |
+| Book funding | All 231.581588 STX forwarded to the book |
 | Crossing and burn | Seller paid 100 STX; real MIA supply reduced by exactly 100,000 MIA |
-| Remaining balances | 117.283350 STX in the book; the vault is empty (0 sats, 0 STX) |
+| Remaining balances | 131.581588 STX in the book; the vault is empty (0 sats, 0 STX) |
 
 The rewards treasury was empty at the pinned block, so an existing sBTC holder
 transferred 100,000 sats into it **on the fork**. An existing MIA holder offered

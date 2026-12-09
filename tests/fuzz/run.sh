@@ -6,8 +6,7 @@
 # falsified invariant/property or any logged runtime error.
 #
 # The fuzz projects build as Clarity 7 / Epoch 4.1, as deployed (@stacks/rendezvous
-# >= 1.2.0, clarinet-sdk 4.2). FUZZ_CLARITY=6 builds them as Clarity 6 / Epoch 4.0.
-# RV overrides the Rendezvous command (default: npx rv).
+# >= 1.2.0, clarinet-sdk 4.2). RV overrides the Rendezvous command (default: npx rv).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 target="$1"; mode="$2"; seed="${3:-20261105}"; runs="${4:-1000}"
@@ -16,8 +15,6 @@ case "$target" in
   vault) contract=ccd016-swap-vault-mia-v2 ;;
   *) echo "unknown target: $target" >&2; exit 2 ;;
 esac
-if [ "${FUZZ_CLARITY:-7}" = 6 ]; then export CLARITY_VERSION=6 CLARITY_EPOCH=latest
-else export CLARITY_VERSION=7 CLARITY_EPOCH=4.1; fi
 python3 "tests/fuzz/$target/build.py"
 project="tests/.build/fuzz-$target"
 reports="tests/.build/reports/fuzz"; mkdir -p "$reports"

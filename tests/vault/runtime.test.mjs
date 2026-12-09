@@ -17,6 +17,8 @@ const read=(n,f,a=[])=>sim.callReadOnlyFn(n,f,a,admin).result;
 const ok=r=>{checks++;assert.equal(r.result.type,'ok',cvToString(r.result));return r.result.value};
 const err=(r,c)=>{checks++;assert.equal(cvToString(r.result),`(err u${c})`)};
 const eq=(a,b)=>{checks++;assert.equal(a,b)};
+// a call that aborts with a runtime error (no receipt) and changes nothing
+const aborts=(f,re)=>{const before=cvToString(read(V,'get-clock'))+cvToString(read(V,'get-config'))+ft(p(V));checks++;assert.throws(f,re);eq(cvToString(read(V,'get-clock'))+cvToString(read(V,'get-config'))+ft(p(V)),before)};
 const ft=w=>read('mock-ft','get-balance',[Cl.principal(w)]).value.value;
 const stx=w=>sim.getAssetsMap().get('STX').get(w)||0n;
 const config=()=>cvToString(read(V,'get-config'));
@@ -65,9 +67,9 @@ ok(gov('set-window-blocks',[u(0)]));eq(clock()['window-elapsed'].type,'true');ok
 ok(vault('jing-reclaim',[Cl.some(update)]));ok(vault('jing-reclaim',[Cl.some(update)]));ok(gov('dao-reclaim',[Cl.none()]));
 err(gov('router-swap-split',[u(2),u(0),u(0),zl,u(1),u(0),u(0),update,Cl.none()]),16040);
 err(gov('router-swap-split',[u(1),u(0),u(0),zl,u(0),u(MAXU),u(0),update,Cl.none()]),16040);
-// legs whose sum would pass the largest uint fail the split instead of overflowing
-err(gov('router-swap-split',[u(1),u(0),u(0),zl,u(1),u(MAXU),u(0),update,Cl.none()]),16040);
-err(gov('router-swap-split-dia',[u(1),u(0),zl,u(1),u(MAXU),u(0),Cl.none()]),16040);
+// legs whose sum passes the largest uint abort the split and change nothing
+aborts(()=>gov('router-swap-split',[u(1),u(0),u(0),zl,u(1),u(MAXU),u(0),update,Cl.none()]),/ArithmeticOverflow/);
+aborts(()=>gov('router-swap-split-dia',[u(1),u(0),zl,u(1),u(MAXU),u(0),Cl.none()]),/ArithmeticOverflow/);
 err(gov('router-swap-split',[u(MAXU),u(0),u(0),zl,u(0),u(MAXU),u(0),update,Cl.none()]),16039);
 err(gov('router-swap-split',[u(1000001),u(0),u(0),zl,u(1000001),u(0),u(0),update,Cl.none()]),16039);
 err(gov('router-swap-split',[u(0),u(0),u(0),zl,u(0),u(0),u(0),update,Cl.none()]),16006);

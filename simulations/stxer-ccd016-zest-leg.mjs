@@ -5,8 +5,10 @@
 // with the no-cap max-price route).
 //
 // Pool u3 exists on mainnet but holds no liquidity. On the pool as it is:
-//   Z3a a Zest slice with the mid's tick: the router refuses the leg (u3002,
-//       min-out) and the whole split reverts, even with a fallback venue;
+//   Z3a a Zest slice with the mid's tick and fallback DLMM: either Zest fills
+//       under the leg's floor and the whole split reverts (u3002, min-out),
+//       or the Zest swap fails (0 in, 0 out) and DLMM re-sells it at or above
+//       the floor; which one depends on the pool's state at the fork;
 //   Z3b a Zest slice with no ticks, fallback none: Zest is skipped, nothing
 //       sold -> ERR_NOTHING_SOLD u16050; the cooldown and the sats are kept;
 //   Z4  the same with fallback DLMM (venue u1): the DLMM leg re-sells it.
@@ -85,10 +87,15 @@ async function main() {
 
   // ---- Z3/Z4: pool u3 as it is on mainnet (empty) ----
   await ev(`Z3 Zest quote for ${Z3} sats into the empty bin ${TM}`, ZEST_POOL, `(quote-swap-x-for-y u${ZEST_POOL_ID} ${TM} u${Z3} u${NO_CAP})`, () => true);
-  const c0 = await ev("Z3 config before (last-router-swap)", VAULT_ID, "(get last-router-swap (get-config))", () => true);
-  const s0 = await status("Z3 status before");
-  await tx(`Z3a split ${Z3} sats on Zest at the mid's bin ${TM} of the empty pool -> the router refuses the Zest leg (u3002)`, DEP, PROXY_ID, "split",
-    [uintCV(Z3), uintCV(Z3), listCV([intCV(TM)]), uintCV(0), UPD, someCV(uintCV(1))], "(err u3002)");
+  const z3a = await tx(`Z3a split ${Z3} sats on Zest at the mid's bin ${TM} of the empty pool, fallback DLMM -> reverts (u3002) or DLMM re-sells it`, DEP, PROXY_ID, "split",
+    [uintCV(Z3), uintCV(Z3), listCV([intCV(TM)]), uintCV(0), UPD, someCV(uintCV(1))], (v) => v === "(err u3002)" || ok(v));
+  if (ok(z3a.raw)) {
+    const r3 = routerPrint(z3a);
+    check("Z3a Zest filled 0, DLMM sold it at or above the floor", `${r3.slice(0, 300)} / out ${num(z3a.raw, "out")}`,
+      () => num(r3, "zest-in") === 0n && num(z3a.raw, "unsold") === 0n && num(z3a.raw, "out") >= floorOut(BigInt(Z3) - SLACK, num(z3a.raw, "limit-price")));
+  }
+  const c0 = await ev("Z3 config before Z3b (last-router-swap)", VAULT_ID, "(get last-router-swap (get-config))", () => true);
+  const s0 = await status("Z3 status before Z3b");
   await tx(`Z3b split ${Z3} sats on Zest with no ticks, fallback none -> Zest skipped, nothing sold (u16050)`, DEP, PROXY_ID, "split",
     [uintCV(Z3), uintCV(Z3), listCV([]), uintCV(0), UPD, noneCV()], "(err u16050)");
   await ev("Z3 last-router-swap unchanged", VAULT_ID, "(get last-router-swap (get-config))", c0.raw);

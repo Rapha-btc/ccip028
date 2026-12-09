@@ -598,14 +598,12 @@
     (update (buff 8192))
     (fallback (optional uint))
   )
-  ;; the guards come first: the per-leg minimums multiply each leg by the
-  ;; price, so a caller's oversized leg fails the checks instead of aborting
-  ;; the call with an overflow (found by Rendezvous)
+  ;; the guards come first, so no leg exceeds the chunk cap when the minimums
+  ;; multiply it by the price (Rendezvous). Legs summing past the largest uint
+  ;; abort the call.
   (begin
     (try! (is-dao-or-extension))
-    (asserts! (split-matches amount (list jing zest dlmm xyk velar))
-      ERR_SPLIT_MISMATCH
-    )
+    (asserts! (is-eq amount (+ jing zest dlmm xyk velar)) ERR_SPLIT_MISMATCH)
     (asserts! (window-elapsed) ERR_WINDOW_OPEN)
     (asserts! (<= amount (var-get max-chunk-sats)) ERR_CHUNK_TOO_BIG)
     (try! (check-amount amount (sbtc-balance)))
@@ -688,9 +686,7 @@
   )
   (begin
     (try! (is-dao-or-extension))
-    (asserts! (split-matches amount (list zest dlmm xyk velar))
-      ERR_SPLIT_MISMATCH
-    )
+    (asserts! (is-eq amount (+ zest dlmm xyk velar)) ERR_SPLIT_MISMATCH)
     (asserts! (window-elapsed) ERR_WINDOW_OPEN)
     (asserts! (<= amount (var-get max-chunk-sats)) ERR_CHUNK_TOO_BIG)
     (try! (check-amount amount (sbtc-balance)))
@@ -1051,28 +1047,6 @@
   (if (window-open)
     (ask-of mid)
     (floor-of mid)
-  )
-)
-
-;; the legs add up to amount. The sum is none once it would pass the largest
-;; uint, so oversized legs fail the split instead of overflowing.
-(define-private (split-matches
-    (amount uint)
-    (legs (list 5 uint))
-  )
-  (is-eq (some amount) (fold add-leg legs (some u0)))
-)
-
-(define-private (add-leg
-    (leg uint)
-    (sum (optional uint))
-  )
-  (match sum
-    total (if (<= leg (- u340282366920938463463374607431768211455 total))
-      (some (+ total leg))
-      none
-    )
-    none
   )
 )
 
