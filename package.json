@@ -26,6 +26,6 @@
   },
   "devDependencies": {
     "@stacks/clarinet-sdk": "^4.2.0",
-    "@stacks/rendezvous": "^1.0.3"
+    "@stacks/rendezvous": "^1.2.0"
   }
 }

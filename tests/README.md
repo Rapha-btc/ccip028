@@ -31,8 +31,8 @@ npm run fuzz:vault   # Rendezvous: vault invariants, then vault properties
 
 `npm run test:activation`, `test:book` and `test:vault` run one suite.
 `tests/fuzz/run.sh <book|vault> <invariant|test> [seed] [runs]` picks seed and
-run count (defaults 20261105, 1000). `RV="node <rendezvous>/dist/app.js" FUZZ_CLARITY=7` fuzzes
-the Clarity 7 build with a Rendezvous on clarinet-sdk 4.2 (stx-labs/rendezvous#335).
+run count (defaults 20261105, 1000). Fuzzing uses Rendezvous 1.2.0 on the Clarity 7 / Epoch 4.1
+build, as deployed; `FUZZ_CLARITY=6` fuzzes a Clarity 6 / Epoch 4.0 build instead.
 
 ## Suites
 
