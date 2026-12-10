@@ -144,7 +144,7 @@ if (stage === 'predeploy') {
       check('rewards treasury allows sBTC', (await read(TREASURY, 'is-allowed', [Cl.principal(SBTC)])).v === true);
       check('book is unpaused', book.paused === false);
       check('book par is set', book['par-scaled'] > 0n, `par-scaled ${book['par-scaled']}, ${(await read(BOOK, 'get-par-ustx-per-1m-mia')).s} uSTX per 1M MIA`);
-      check('book minimum offer is 100,000 MIA', book['min-deposit'] === 100000000000n, String(book['min-deposit']));
+      check('book minimum offer is 10,000 MIA', book['min-deposit'] === 10000000000n, String(book['min-deposit']));
       for (const [k, want] of Object.entries(ACTIVATION)) check(`vault ${k} = ${want}`, cfg[k] === want, String(cfg[k]));
     }
   }

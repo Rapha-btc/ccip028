@@ -7,7 +7,7 @@ All suites test the current production sources, pinned in
 | --- | --- |
 | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `06d81b88…` |
 | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a…` |
-| `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `3512c08b…` |
+| `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `bd21cc2c…` |
 
 A changed contract fails every build until its pin is updated there.
 

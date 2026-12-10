@@ -43,9 +43,11 @@
     (try! (contract-call? .ccd016-swap-vault-mia-v2 set-no-pyth-slippage-bps u1000))
     (try! (contract-call? .ccd016-swap-vault-mia-v2 set-pyth-fee-budget u0))
 
-    ;; 100,000 MIA, in the token's six-decimal units. Par is computed from
-    ;; the actual backing/supply by CCD015, never supplied by the executor.
-    (try! (contract-call? .ccd015-redemption-book-mia-stx set-min-deposit u100000000000))
+    ;; 10,000 MIA, in the token's six-decimal units: about 44% of holder
+    ;; wallets can place an offer (100,000 MIA would admit 24%). Par is
+    ;; computed from the actual backing/supply by CCD015, never supplied by
+    ;; the executor.
+    (try! (contract-call? .ccd015-redemption-book-mia-stx set-min-deposit u10000000000))
     (try! (contract-call? .ccd015-redemption-book-mia-stx update-par))
     (try! (contract-call? .ccd015-redemption-book-mia-stx set-paused false))
     (print {

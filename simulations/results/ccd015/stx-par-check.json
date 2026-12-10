@@ -112,7 +112,7 @@
     },
     {
       "label": "proposal executed by base-dao",
-      "actual": "(some u264844)",
+      "actual": "(some u264903)",
       "expected": "(v) => v.startsWith('(some u')",
       "pass": true
     },
@@ -162,21 +162,21 @@
     "below-par? with a sats ask and a native price: replaced by at-or-below-par? (amount, uSTX ask), checked at the committed par boundary.",
     "get-par-ustx-per-1m-mia round-trip of a hardcoded PAR_SCALED constant: par is no longer a constant; it is committed by update-par from calculate-par, checked in step 4."
   ],
-  "forkHeight": 9682069,
-  "simulationId": "00ae88ef83273ecb8c05b536af1918b3",
-  "url": "https://stxer.xyz/simulations/mainnet/00ae88ef83273ecb8c05b536af1918b3",
+  "forkHeight": 9687404,
+  "simulationId": "eb0dc9f4af8215e2aa6f1f9108c42ba8",
+  "url": "https://stxer.xyz/simulations/mainnet/eb0dc9f4af8215e2aa6f1f9108c42ba8",
   "forkTip": {
     "synthetic": false,
-    "stacks_height": 9682069,
-    "burn_height": 979436,
-    "coinbase_height": 264844,
-    "block_time": 1796825219,
-    "burn_block_time": 1796825219,
-    "index_block_hash": "9bc56a7013a4624a20c5f11856bdec8f5029ea6de93e91667a1b484240d60374",
-    "consensus_hash": "f2733eb41af848ef37cd29b850e6a5d1c292a53d",
-    "burn_header_hash": "000000000000000000004e9795486f126bf3a86c298934ad0f688e6635956b33",
-    "sortition_id": "d58b20e1d9b6d89525bf00b8bffde18624afc89823a439b4c8df181fc32c07a9",
-    "epoch": "4.0"
+    "stacks_height": 9687404,
+    "burn_height": 979517,
+    "coinbase_height": 264903,
+    "block_time": 1796883488,
+    "burn_block_time": 1796883488,
+    "index_block_hash": "c0030b9857223f4cd421edfdfbfc0632b5f0f38b31ff4f3f17557e3c3e1095db",
+    "consensus_hash": "b4b2f144475c2f6fe1b89af20a8884ef84e543dd",
+    "burn_header_hash": "000000000000000000006f22658f056a4a52ac8e2e8b04adb15e321af46c20a9",
+    "sortition_id": "e0dafb1383be69d85fc9112dda01aded25b350ad55a5bed5b38171d61395d902",
+    "epoch": "4.1"
   },
   "nodeReads": {
     "mining": {

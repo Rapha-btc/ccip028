@@ -110,6 +110,7 @@ async function main() {
   report.parStxPerMillionMia = Number(par) / 1e6;
   check('par near 2042 STX per 1M MIA (within 2%)', Number(par) / 1e6, function near(v) { return Math.abs(v - 2042) / 2042 < 0.02; });
   await read('book unpaused', BOOK, '(get paused (get-info))', 'false');
+  await read('book minimum offer 10,000 MIA', BOOK, '(get min-deposit (get-info))', 'u10000000000');
   await read('treasury allows sBTC', TREASURY, `(is-allowed '${SBTC})`, 'true');
   await read('10% leeway active', VAULT, '(get leeway-bps (get-config))', 'u1000');
   await read('zero Pyth fee budget', VAULT, '(get pyth-fee-budget (get-config))', 'u0');

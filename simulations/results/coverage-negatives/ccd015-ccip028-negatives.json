@@ -16,8 +16,8 @@
     },
     {
       "label": "ccip028-activate-mia-fair-redemption source unchanged (sha256 pinned)",
-      "actual": "3512c08bb918b29ccb06ed8610b042eb63219f0ce9e315a75750bf250b560a3a",
-      "expected": "3512c08bb918b29ccb06ed8610b042eb63219f0ce9e315a75750bf250b560a3a",
+      "actual": "bd21cc2ce734ac20ec010141d50d48b468ecde9184c029b86bb682f28da93f16",
+      "expected": "bd21cc2ce734ac20ec010141d50d48b468ecde9184c029b86bb682f28da93f16",
       "pass": true
     },
     {
@@ -375,7 +375,7 @@
   "sourceHashes": {
     "ccd015-redemption-book-mia-stx": "06d81b882c6b07a73564978e07d6f65151e80300af38f49ae7b9090a55306a79",
     "ccd016-swap-vault-mia-v2": "c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601",
-    "ccip028-activate-mia-fair-redemption": "3512c08bb918b29ccb06ed8610b042eb63219f0ce9e315a75750bf250b560a3a"
+    "ccip028-activate-mia-fair-redemption": "bd21cc2ce734ac20ec010141d50d48b468ecde9184c029b86bb682f28da93f16"
   },
   "notReachable": [
     {
@@ -390,8 +390,8 @@
   ],
   "passed": 52,
   "total": 52,
-  "simulationId": "e479d04fa47693eb7cb2bef45de20722",
-  "url": "https://stxer.xyz/simulations/mainnet/e479d04fa47693eb7cb2bef45de20722",
-  "forkHeight": 9682068,
+  "simulationId": "5fdce0b328332752814b70051aaf82f8",
+  "url": "https://stxer.xyz/simulations/mainnet/5fdce0b328332752814b70051aaf82f8",
+  "forkHeight": 9687403,
   "treasuryAccounts": "(tuple (mining (tuple (locked u0) (unlock-height u0) (unlocked u0))) (staking (tuple (locked u10241497066794) (unlock-height u1163750) (unlocked u0))))"
 }

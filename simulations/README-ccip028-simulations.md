@@ -2,7 +2,7 @@
 
 Every run forks the Stacks mainnet tip on [stxer](https://stxer.xyz), deploys the repository's
 book, vault and proposal (checked against [`tests/source-hashes.json`](../tests/source-hashes.json):
-book `06d81b88…`, vault `c300ab4a…`, proposal `3512c08b…`) and moves no real funds. The vault
+book `06d81b88…`, vault `c300ab4a…`, proposal `bd21cc2c…`) and moves no real funds. The vault
 runs against the LIVE Jing stack it binds: `markets-sbtc-stx-jing-v6-5` and
 `swap-router-sbtc-stx-jing-v6-1` (deployed bytes pinned; nothing of Jing is redeployed).
 
@@ -21,33 +21,33 @@ updates from the public faktory-dao route (`PYTH_API_KEY` uses Pyth directly). S
 `_env.mjs` (node, pins, Lazer), `_router-v6.mjs` (live router v6-1), `_ccip028-fork.mjs` (CCIP-028
 executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (vault harnesses).
 
-## Results (2026-12-09, current sources)
+## Results (2026-12-10, current sources)
 
-**1,567/1,567 checks** in 21 runs.
+**1,568/1,568 checks** in 21 runs.
 
 | Flow | Checks | Mainnet fork | Report |
 | --- | --- | --- | --- |
-| **CCIP-028 activation and full cycle**: 3 real approvers execute the proposal; 100k sats rest on Jing, the window elapses, reclaim, router-swap (231.58 STX), fuel the book, a 100k MIA offer crosses for 100 STX and burns from the real supply | 49/49 | [stxer](https://stxer.xyz/simulations/mainnet/9891db2871cdb701fb9ede9017a789b3) | [result.json](results/ccip028-activation/result.json) |
-| CCIP-028 DAO recall of the vault's sBTC (bounty mw4761) | 40/40 | [stxer](https://stxer.xyz/simulations/mainnet/c554d03dc05a16b15109c71dd58c061e) | [result.json](results/ccip028-recall-fix/result.json) |
-| Book par check: 2,042.49 STX per 1M MIA from independent reads | 25/25 | [stxer](https://stxer.xyz/simulations/mainnet/00ae88ef83273ecb8c05b536af1918b3) | [stx-par-check.json](results/ccd015/stx-par-check.json) |
-| Book coverage: offer lifecycle, par gates, crossing, burn, pause, DAO setters; 50-offer book, eviction, cheapest-first fill | 270/270 | [phase 1](https://stxer.xyz/simulations/mainnet/3cae8a08fff92cfa1620cbb4f098ff94), [phase 2](https://stxer.xyz/simulations/mainnet/20a500e604065b70a2edb02cb1a6308d) | [stx-coverage.json](results/ccd015/stx-coverage.json) |
-| Book and proposal negative paths (exact error codes, nothing moves) | 52/52 | [stxer](https://stxer.xyz/simulations/mainnet/e479d04fa47693eb7cb2bef45de20722) | [ccd015-ccip028-negatives.json](results/coverage-negatives/ccd015-ccip028-negatives.json) |
-| Book: changing a partly filled offer (bounty mw4761) | 30/30 | [stxer](https://stxer.xyz/simulations/mainnet/24cbd943dc4314092dec3c08d2e6fa38) | [result.json](results/ccd015-change-offer-partial/result.json) |
-| Book: DAO recall of its STX to the mining treasury | 34/34 | [stxer](https://stxer.xyz/simulations/mainnet/26f8e0875f6d13e4164ab6d0e6e56c82) | [result.json](results/ccd015-dao-recall-stx/result.json) |
-| Vault: when funding restarts the window (bounty mw4761 H2), 4 forks | 104/104 | [A](https://stxer.xyz/simulations/mainnet/8adc9f792d0e7c6d0a18cfdd5a677045), [B](https://stxer.xyz/simulations/mainnet/59b962116a0c71648d704aa9378cf200), [C](https://stxer.xyz/simulations/mainnet/804f69643913807a1c83d9a38cc876a3), [D](https://stxer.xyz/simulations/mainnet/ce210f51be327f0fd7be0a03ddc9a5df) | [result.json](results/ccd016-window-restart/result.json) |
-| Vault: stale or high-rebate Lazer updates refused by router-swap | 28/28 | [stxer](https://stxer.xyz/simulations/mainnet/177cdf8344e633c0de6480d6782ff299) | [result.json](results/ccd016-router-stale/result.json) |
-| **Vault: DAO `sweep`** of sBTC and STX to the rewards treasury; refused for non-DAO callers; empty sweep | 41/41 | [stxer](https://stxer.xyz/simulations/mainnet/d0d0fe88feca09ca2018522ab152e727) | [result.json](results/ccd016-sweep/result.json) |
-| **Vault: Zest leg on router v6-1** (pool u3): empty pool behaviour, then a seeded bin fills the vault's Zest slice and a Zest + DLMM split | 33/33 | [stxer](https://stxer.xyz/simulations/mainnet/5366089a97ae978f3245dbc15c1039e7) | [zest-leg.json](results/ccd016-v2/zest-leg.json) |
-| Vault coverage (every entry point and guard) | 113/113 | [stxer](https://stxer.xyz/simulations/mainnet/0ed4f789a9d7ff0fd29b5b652637449f) | [coverage.json](results/ccd016-v2/coverage.json) |
-| Vault happy path: three windows (sold out by a taker; reclaimed and router-swapped; rests again) | 55/55 | [stxer](https://stxer.xyz/simulations/mainnet/b839a8ce7244bb846180f230c01cca7b) | [happy-path.json](results/ccd016-v2/happy-path.json) |
-| Vault parked on a full book, DAO reclaim, readmit, reclaim and sale | 174/174 | [stxer](https://stxer.xyz/simulations/mainnet/1847a06b8c5815ea17af2218d5f5115e) | [parked.json](results/ccd016-v2/parked.json) |
-| Vault clock without keys, DIA escape hatch, dust line | 96/96 | [stxer](https://stxer.xyz/simulations/mainnet/fe4c65508e2658ca0400984a32f0c411) | [clock-keyless.json](results/ccd016-v2/clock-keyless.json) |
-| Vault fixes: partial router sale and u16047, market dust at close-batch, router allowance | 93/93 | [stxer](https://stxer.xyz/simulations/mainnet/6927d51a05d02ee0d8dec65904b79adf) | [fixes.json](results/ccd016-v2/fixes.json) |
-| Vault Pyth fee budget | 65/65 | [stxer](https://stxer.xyz/simulations/mainnet/6c4416492b2236c871b3276cc8197530) | [pyth-fee.json](results/ccd016-v2/pyth-fee.json) |
-| Vault maker spread (rests at mid + 1 bp ahead of a 20 bp maker) | 59/59 | [stxer](https://stxer.xyz/simulations/mainnet/02be2517a4e5b4b260995ec8008fff17) | [maker-spread.json](results/ccd016-v2/maker-spread.json) |
-| Vault negative paths (exact error codes, nothing moves) | 123/123 | [stxer](https://stxer.xyz/simulations/mainnet/5045640e69d8cecb287970d5a6011a59) | [ccd016-v2-negatives.json](results/coverage-negatives/ccd016-v2-negatives.json) |
-| Vault emergency sale on DIA (incl. a split that sells nothing: u16050) | 42/42 | [stxer](https://stxer.xyz/simulations/mainnet/e78479ebc366823aae9f1000f7288783) | [emergency-dia.json](results/ccd016-v2/emergency-dia.json) |
-| Vault emergency sale on the native RFQ price | 41/41 | [stxer](https://stxer.xyz/simulations/mainnet/2a230cfa943fd91f7fdea9005a75c612) | [emergency-native.json](results/ccd016-v2/emergency-native.json) |
+| **CCIP-028 activation and full cycle**: 3 real approvers execute the proposal; 100k sats rest on Jing, the window elapses, reclaim, router-swap (232.77 STX), fuel the book, a 100k MIA offer crosses for 100 STX and burns from the real supply | 50/50 | [stxer](https://stxer.xyz/simulations/mainnet/8e9aa4f7122f5cb1d3fc894b5105cfdf) | [result.json](results/ccip028-activation/result.json) |
+| CCIP-028 DAO recall of the vault's sBTC (bounty mw4761) | 40/40 | [stxer](https://stxer.xyz/simulations/mainnet/5116c7b39f09829de5bece68daf42e02) | [result.json](results/ccip028-recall-fix/result.json) |
+| Book par check: 2,042.49 STX per 1M MIA from independent reads | 25/25 | [stxer](https://stxer.xyz/simulations/mainnet/eb0dc9f4af8215e2aa6f1f9108c42ba8) | [stx-par-check.json](results/ccd015/stx-par-check.json) |
+| Book coverage: offer lifecycle, par gates, crossing, burn, pause, DAO setters; 50-offer book, eviction, cheapest-first fill | 270/270 | [phase 1](https://stxer.xyz/simulations/mainnet/0ad24189cd04090e6334e8cdba1e6b0b), [phase 2](https://stxer.xyz/simulations/mainnet/f3127bec0100a0f5704db270e4a739b0) | [stx-coverage.json](results/ccd015/stx-coverage.json) |
+| Book and proposal negative paths (exact error codes, nothing moves) | 52/52 | [stxer](https://stxer.xyz/simulations/mainnet/5fdce0b328332752814b70051aaf82f8) | [ccd015-ccip028-negatives.json](results/coverage-negatives/ccd015-ccip028-negatives.json) |
+| Book: changing a partly filled offer (bounty mw4761) | 30/30 | [stxer](https://stxer.xyz/simulations/mainnet/18b69382392602972b0b189df19a17e0) | [result.json](results/ccd015-change-offer-partial/result.json) |
+| Book: DAO recall of its STX to the mining treasury | 34/34 | [stxer](https://stxer.xyz/simulations/mainnet/870edb895043b0725a07629c25a3d85a) | [result.json](results/ccd015-dao-recall-stx/result.json) |
+| Vault: when funding restarts the window (bounty mw4761 H2), 4 forks | 104/104 | [A](https://stxer.xyz/simulations/mainnet/8e119c297680632361ca4a3d8c8fb92a), [B](https://stxer.xyz/simulations/mainnet/dea122dc63cab50712003f5856356a9d), [C](https://stxer.xyz/simulations/mainnet/04d6785a065d1eacf95a350e4227a452), [D](https://stxer.xyz/simulations/mainnet/2a6ff42c35b14805603be4871f8ab2f5) | [result.json](results/ccd016-window-restart/result.json) |
+| Vault: stale or high-rebate Lazer updates refused by router-swap | 28/28 | [stxer](https://stxer.xyz/simulations/mainnet/eddfcf221c23976fea8b77393bed7ec8) | [result.json](results/ccd016-router-stale/result.json) |
+| **Vault: DAO `sweep`** of sBTC and STX to the rewards treasury; refused for non-DAO callers; empty sweep | 41/41 | [stxer](https://stxer.xyz/simulations/mainnet/96bf03182eeb5862216c4b8a2079cafc) | [result.json](results/ccd016-sweep/result.json) |
+| **Vault: Zest leg on router v6-1** (pool u3): empty pool behaviour, then a seeded bin fills the vault's Zest slice and a Zest + DLMM split | 33/33 | [stxer](https://stxer.xyz/simulations/mainnet/16c74c7a0f0f152c25ad533936b49a35) | [zest-leg.json](results/ccd016-v2/zest-leg.json) |
+| Vault coverage (every entry point and guard) | 113/113 | [stxer](https://stxer.xyz/simulations/mainnet/f8bc55bc28c32ef3a0354dd7e8931d07) | [coverage.json](results/ccd016-v2/coverage.json) |
+| Vault happy path: three windows (sold out by a taker; reclaimed and router-swapped; rests again) | 55/55 | [stxer](https://stxer.xyz/simulations/mainnet/86cdcbc55e54581beb25275964f341d0) | [happy-path.json](results/ccd016-v2/happy-path.json) |
+| Vault parked on a full book, DAO reclaim, readmit, reclaim and sale | 174/174 | [stxer](https://stxer.xyz/simulations/mainnet/d5e6d4a46d5a76950ceb18487b1d7fa5) | [parked.json](results/ccd016-v2/parked.json) |
+| Vault clock without keys, DIA escape hatch, dust line | 96/96 | [stxer](https://stxer.xyz/simulations/mainnet/42a918e5a10ad7ddd9d4b6b01431f72a) | [clock-keyless.json](results/ccd016-v2/clock-keyless.json) |
+| Vault fixes: partial router sale and u16047, market dust at close-batch, router allowance | 93/93 | [stxer](https://stxer.xyz/simulations/mainnet/6a8f9c458de59360d6e20acf9da8222b) | [fixes.json](results/ccd016-v2/fixes.json) |
+| Vault Pyth fee budget | 65/65 | [stxer](https://stxer.xyz/simulations/mainnet/40dbf05f54fd1a6720d6c012184c176d) | [pyth-fee.json](results/ccd016-v2/pyth-fee.json) |
+| Vault maker spread (rests at mid + 1 bp ahead of a 20 bp maker) | 59/59 | [stxer](https://stxer.xyz/simulations/mainnet/5fdca96567f2dbec6f483fbabb974315) | [maker-spread.json](results/ccd016-v2/maker-spread.json) |
+| Vault negative paths (exact error codes, nothing moves) | 123/123 | [stxer](https://stxer.xyz/simulations/mainnet/fc4d0bee09c5b37684ba70f7aeaef965) | [ccd016-v2-negatives.json](results/coverage-negatives/ccd016-v2-negatives.json) |
+| Vault emergency sale on DIA (incl. a split that sells nothing: u16050) | 42/42 | [stxer](https://stxer.xyz/simulations/mainnet/7a8a111b062ca0981c4e8f23f3165358) | [emergency-dia.json](results/ccd016-v2/emergency-dia.json) |
+| Vault emergency sale on the native RFQ price | 41/41 | [stxer](https://stxer.xyz/simulations/mainnet/55076bc9b5bf7cf980f8d5f74b00f2ba) | [emergency-native.json](results/ccd016-v2/emergency-native.json) |
 
 ## Fixtures
 

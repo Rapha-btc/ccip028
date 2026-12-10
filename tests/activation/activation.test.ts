@@ -67,7 +67,10 @@ test('three distinct approvers activate without a vote; duplicates do not count;
   expect(result(w.signal(w.approvers[1]))).toBe('(ok u2)');
   expect(w.extension(VAULT)).toBe('false');
   expect(cvToString(w.read(BOOK, 'get-par-scaled'))).toBe('u0');
+  expect(w.read(BOOK, 'get-info').value['min-deposit']).toEqual(Cl.uint(100000000000n));
   expect(result(w.signal(w.approvers[2]))).toBe('(ok u3)');
+  // CCIP-028 lowers the book's 100,000 MIA default to 10,000 MIA
+  expect(w.read(BOOK, 'get-info').value['min-deposit']).toEqual(Cl.uint(10000000000n));
   expect(w.extension(VAULT)).toBe('true');
   expect(w.extension(BOOK)).toBe('false');
   expect(w.extension(PROPOSAL)).toBe('false');
