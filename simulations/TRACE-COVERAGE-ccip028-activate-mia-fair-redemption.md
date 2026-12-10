@@ -1,6 +1,6 @@
 # Trace coverage: ccip028-activate-mia-fair-redemption
 
-From `simulations/trace-coverage.mjs` on 2026-12-09, source at contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 2044de0: 25 simulations, 927 transactions (49 without a trace), every evaluated expression read from the stxer debug traces.
+From `simulations/trace-coverage.mjs` on 2026-12-10, source at contracts/proposals/ccip028-activate-mia-fair-redemption.clar at e451adc: 25 simulations, 927 transactions (49 without a trace), every evaluated expression read from the stxer debug traces.
 
 The 25 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from `results/`). A sim counts only where it deployed the exact pinned bytes. The forks are Epoch 4.0 blocks, so the sources ran as Clarity 6; parsed as Clarity 7 they have the same expressions. The regenerate command writes the tool output only, without this paragraph:
 
@@ -32,9 +32,9 @@ node simulations/trace-coverage.mjs --source contracts/proposals/ccip028-activat
 | 42 | execute | try! | one arm (pass only, fail never) |
 | 43 | execute | try! | one arm (pass only, fail never) |
 | 44 | execute | try! | one arm (pass only, fail never) |
-| 48 | execute | try! | one arm (pass only, fail never) |
-| 49 | execute | try! | one arm (pass only, fail never) |
 | 50 | execute | try! | one arm (pass only, fail never) |
+| 51 | execute | try! | one arm (pass only, fail never) |
+| 52 | execute | try! | one arm (pass only, fail never) |
 
 ## Branch nodes never reached (0)
 
@@ -57,35 +57,35 @@ node simulations/trace-coverage.mjs --source contracts/proposals/ccip028-activat
 
 | sim | txs | before | after |
 |---|---|---|---|
-| `00ae88ef` | 6 | 0 | 0 |
-| `02be2517` | 29 | 0 | 0 |
-| `0ed4f789` | 74 | 0 | 0 |
-| `177cdf83` | 10 | 0 | 64 |
-| `1847a06b` | 150 | 64 | 64 |
-| `20a500e6` | 110 | 64 | 64 |
-| `24cbd943` | 13 | 64 | 64 |
-| `26f8e087` | 20 | 64 | 64 |
-| `2a230cfa` | 22 | 64 | 64 |
-| `3cae8a08` | 80 | 64 | 64 |
-| `5045640e` | 78 | 64 | 64 |
-| `5366089a` | 15 | 64 | 64 |
-| `59b96211` | 10 | 64 | 64 |
-| `6927d51a` | 49 | 64 | 64 |
-| `6c441649` | 34 | 64 | 64 |
-| `804f6964` | 14 | 64 | 64 |
-| `8adc9f79` | 14 | 64 | 64 |
-| `9891db28` | 15 | 64 | 64 |
-| `b839a8ce` | 31 | 64 | 64 |
-| `c554d03d` | 18 | 64 | 64 |
-| `ce210f51` | 10 | 64 | 64 |
-| `d0d0fe88` | 21 | 64 | 64 |
-| `e479d04f` | 29 | 64 | 66 |
-| `e78479eb` | 26 | 66 | 66 |
-| `fe4c6550` | 49 | 66 | 66 |
+| `04d6785a` | 14 | 0 | 64 |
+| `0ad24189` | 80 | 64 | 64 |
+| `16c74c7a` | 15 | 64 | 64 |
+| `18b69382` | 13 | 64 | 64 |
+| `2a6ff42c` | 10 | 64 | 64 |
+| `40dbf05f` | 34 | 64 | 64 |
+| `42a918e5` | 49 | 64 | 64 |
+| `5116c7b3` | 18 | 64 | 64 |
+| `55076bc9` | 22 | 64 | 64 |
+| `5fdca965` | 29 | 64 | 64 |
+| `5fdce0b3` | 29 | 64 | 66 |
+| `6a8f9c45` | 49 | 66 | 66 |
+| `7a8a111b` | 26 | 66 | 66 |
+| `86cdcbc5` | 31 | 66 | 66 |
+| `870edb89` | 20 | 66 | 66 |
+| `8e119c29` | 14 | 66 | 66 |
+| `8e9aa4f7` | 15 | 66 | 66 |
+| `96bf0318` | 21 | 66 | 66 |
+| `d5e6d4a4` | 150 | 66 | 66 |
+| `dea122dc` | 10 | 66 | 66 |
+| `eb0dc9f4` | 6 | 66 | 66 |
+| `eddfcf22` | 10 | 66 | 66 |
+| `f3127bec` | 110 | 66 | 66 |
+| `f8bc55bc` | 74 | 66 | 66 |
+| `fc4d0bee` | 78 | 66 | 66 |
 
 ## Provenance and trace diagnostics
 
-source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 2044de0, sha256 `3512c08bb918b29ccb06ed8610b042eb63219f0ce9e315a75750bf250b560a3a`. Only deployments with that exact code are counted.
+source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at e451adc, sha256 `bd21cc2ce734ac20ec010141d50d48b468ecde9184c029b86bb682f28da93f16`. Only deployments with that exact code are counted.
 
 | item | count |
 |---|---|
@@ -98,31 +98,31 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 2044de0,
 
 | sim | counted instances |
 |---|---|
-| `00ae88ef` | none |
-| `02be2517` | none |
-| `0ed4f789` | none |
-| `177cdf83` | ccip028-activate-mia-fair-redemption |
-| `1847a06b` | none |
-| `20a500e6` | none |
-| `24cbd943` | ccip028-activate-mia-fair-redemption |
-| `26f8e087` | ccip028-activate-mia-fair-redemption |
-| `2a230cfa` | none |
-| `3cae8a08` | none |
-| `5045640e` | ccip028-activate-mia-fair-redemption |
-| `5366089a` | none |
-| `59b96211` | ccip028-activate-mia-fair-redemption |
-| `6927d51a` | none |
-| `6c441649` | none |
-| `804f6964` | ccip028-activate-mia-fair-redemption |
-| `8adc9f79` | ccip028-activate-mia-fair-redemption |
-| `9891db28` | ccip028-activate-mia-fair-redemption |
-| `b839a8ce` | none |
-| `c554d03d` | ccip028-activate-mia-fair-redemption |
-| `ce210f51` | ccip028-activate-mia-fair-redemption |
-| `d0d0fe88` | ccip028-activate-mia-fair-redemption |
-| `e479d04f` | ccip028-activate-mia-fair-redemption |
-| `e78479eb` | none |
-| `fe4c6550` | none |
+| `04d6785a` | ccip028-activate-mia-fair-redemption |
+| `0ad24189` | none |
+| `16c74c7a` | none |
+| `18b69382` | ccip028-activate-mia-fair-redemption |
+| `2a6ff42c` | ccip028-activate-mia-fair-redemption |
+| `40dbf05f` | none |
+| `42a918e5` | none |
+| `5116c7b3` | ccip028-activate-mia-fair-redemption |
+| `55076bc9` | none |
+| `5fdca965` | none |
+| `5fdce0b3` | ccip028-activate-mia-fair-redemption |
+| `6a8f9c45` | none |
+| `7a8a111b` | none |
+| `86cdcbc5` | none |
+| `870edb89` | ccip028-activate-mia-fair-redemption |
+| `8e119c29` | ccip028-activate-mia-fair-redemption |
+| `8e9aa4f7` | ccip028-activate-mia-fair-redemption |
+| `96bf0318` | ccip028-activate-mia-fair-redemption |
+| `d5e6d4a4` | none |
+| `dea122dc` | ccip028-activate-mia-fair-redemption |
+| `eb0dc9f4` | none |
+| `eddfcf22` | ccip028-activate-mia-fair-redemption |
+| `f3127bec` | none |
+| `f8bc55bc` | none |
+| `fc4d0bee` | ccip028-activate-mia-fair-redemption |
 
 | excluded deployment (name@hash) | sims |
 |---|---|
@@ -144,13 +144,13 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at 2044de0,
 | sim-emergency-dao-proxy@e0a690594abf | 2 |
 | sim-neg-b-min-200k@7cd2a98aedfc | 1 |
 | sim-neg-b-par-first@1c5bb282b8ff | 1 |
-| sim-neg-v-1@9611f3fbefad | 1 |
-| sim-neg-v-2@386c4175ccce | 1 |
-| sim-neg-v-3@9276331bd012 | 1 |
-| sim-neg-v-4@a04503d507b1 | 1 |
-| sim-neg-v-5@e57e672ac721 | 1 |
-| sim-neg-v-6@f497a00d7878 | 1 |
-| sim-neg-v-7@38c186554a04 | 1 |
+| sim-neg-v-1@86973772349b | 1 |
+| sim-neg-v-2@73a74c249618 | 1 |
+| sim-neg-v-3@67f6504c8b72 | 1 |
+| sim-neg-v-4@5acfc04b0279 | 1 |
+| sim-neg-v-5@cd51b6bab91d | 1 |
+| sim-neg-v-6@462dfe16527e | 1 |
+| sim-neg-v-7@b9188aaace91 | 1 |
 | sim-neg-v-band-1@1cb6b8835b4f | 1 |
 | sim-neg-v-dia-split@c568d1d37685 | 1 |
 | sim-neg-v-recall-empty@bded9a96b1b4 | 1 |
