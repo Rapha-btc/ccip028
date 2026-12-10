@@ -6,6 +6,9 @@ book `06d81b88…`, vault `c300ab4a…`, proposal `bd21cc2c…`) and moves no re
 runs against the LIVE Jing stack it binds: `markets-sbtc-stx-jing-v6-5` and
 `swap-router-sbtc-stx-jing-v6-1` (deployed bytes pinned; nothing of Jing is redeployed).
 
+The runs in [`deployed/`](deployed/README.md) deploy nothing. They use the book, vault and proposal
+as deployed on mainnet by `SP287ZSWRHF9NJEM0RE4SC5E9X6MVQCA8DTTQCC1P` and execute the deployed proposal.
+
 ```sh
 npm ci
 npm run sim                                   # all 21 runs, 2 at a time; logs in simulations/.logs/
