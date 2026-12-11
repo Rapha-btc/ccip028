@@ -17,8 +17,10 @@ test('rescale below MINT_FLOOR, and sold out below 1 MIA', async function () {
   const xs0 = stx(X);
   const f1 = ask(ONE, par, 1000) - ask(500n * M, par, 1000);
   w.fill('fill all but ~500 MIA', f1);
-  const left = field(offer(r), 'amount')!;
-  check('~500 MIA left in the book', left, function l(v: bigint) { return v > 400n * M && v < 600n * M; });
+  // a partial fill leaving under 10k MIA is refunded to the rung (ccd015 dust rule)
+  check('leftover under 10k left the book', offer(r), 'none');
+  const left = mia(r);
+  check('~500 MIA refunded to the rung', left, function l(v: bigint) { return v > 400n * M && v < 600n * M; });
   call('sync after the fill', Z, r, 'sync');
   check('rescaled: scale = 1', read(r, 'get-state'), function v(x: string) { return x.includes('(scale u1)'); });
   call('Y joins the rescaled rung with 1M', Y, r, 'deposit', [Cl.uint(ONE)]);
@@ -40,8 +42,9 @@ test('rescale below MINT_FLOOR, and sold out below 1 MIA', async function () {
   const xq = stx(X), xqm = mia(X);
   const f3 = ask(ONE, par, 2000) - ask(M / 2n, par, 2000);
   w.fill('fill all but ~0.5 MIA', f3);
-  const dust = field(offer(q), 'amount') ?? 0n;
-  check('under 1 MIA left in the book', dust < M, true);
+  check('dust under 10k left the book', offer(q), 'none');
+  const dust = mia(q);
+  check('under 1 MIA refunded to the rung', dust > 0n && dust < M, true);
   call('Y deposits: the old round closes, a new one starts', Y, q, 'deposit', [Cl.uint(ONE)], function e(v: string) { return v.includes('(epoch u1)'); });
   check('new round placed: 1M', field(offer(q), 'amount'), ONE);
   call('X claims the closed round', X, q, 'claim');

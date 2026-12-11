@@ -144,9 +144,25 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   err(call('cross-book', [], alice), 15006);
   const partialBudget = parFor(1000) / 2n;
   ok(sim.transferSTX(partialBudget, `${admin}.${B}`, admin));
+  const bobBefore = readContract('mock-mia', 'get-balance', [Cl.principal(bob)]).value.value;
+  const partial = ok(call('cross-book', [], alice));
+  // a partial fill leaving under 10k MIA is refunded to the seller, not kept
+  eq(cvToString(read('get-offer', [Cl.principal(bob)])), 'none');
+  assert.ok(cvToString(partial).includes('acquired'));
+  assert.ok(readContract('mock-mia', 'get-balance', [Cl.principal(bob)]).value.value > bobBefore);
+  // a partial fill leaving 10k MIA or more stays in the book
+  const big = 30_000_000_000n;
+  ok(call('place-offer', [u(big), u(parFor(big))], bob));
+  sim.mineEmptyBurnBlocks(2);
+  ok(sim.transferSTX(parFor(big) / 2n, `${admin}.${B}`, admin));
   ok(call('cross-book', [], alice));
-  assert.ok(cvToString(read('get-offer', [Cl.principal(bob)])).includes('(amount'));
-  assert.ok(read('get-book-totals').value.amount.value > 0n);
+  const kept = read('get-offer', [Cl.principal(bob)]);
+  assert.ok(cvToString(kept).includes('(amount u'));
+  assert.ok(kept.value.value.amount.value >= 10_000_000_000n);
+  ok(call('cancel-offer', [], bob));
+  sim.mineEmptyBurnBlocks(2);
+  // bob re-places at par: the worst offer the full-book section below evicts
+  ok(call('place-offer', [u(1050), u(parFor(1050))], bob));
 
   // Fill the 40 regular slots, reject an equal-or-worse newcomer, then
   // admit a strictly cheaper offer and refund the evicted owner's MIA.
