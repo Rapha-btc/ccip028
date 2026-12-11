@@ -35,20 +35,22 @@ async function main() {
   const par = uint(await s.read(BOOK, '(get-par-scaled)'));
   const cheap = 100000n * M, cheapAsk = cheap * par / PS / 2n;
   for (const h of holders) {
-    if (Number(uint(await s.read(BOOK, '(get-offer-count)'))) >= 50) break;
+    if (Number(uint(await s.read(BOOK, '(get-offer-count)'))) >= 40) break;
     await s.raw(h, BOOK, 'place-offer', [Cl.uint(cheap), Cl.uint(cheapAsk)]);
   }
-  s.check('book full with 50 regular offers at 50% par', uint(await s.read(BOOK, '(get-offer-count)')), 50n);
+  s.check('book full: 40 regular offers at 50% par', uint(await s.read(BOOK, '(get-offer-count)')), 40n);
+  await s.call('a 41st regular offer at the same price -> u15003', holders[120], BOOK, 'place-offer', [Cl.uint(cheap), Cl.uint(cheapAsk)], '(err u15003)');
   const q = R[1000];
   await s.call('X deposits 1M into a rung while the book is full: accepted', X, q, 'deposit', [Cl.uint(ONE)]);
-  s.check('rung at 90% par cannot enter a full book of 50% offers', await s.offer(q), 'none');
-  s.check('1M waits in the rung', await s.mia(q), ONE);
+  s.check('rung at 90% par still enters the full book', field(await s.offer(q), 'amount'), ONE);
+  s.check('nothing waits in the rung', await s.mia(q), 0n);
   const xm2 = await s.mia(X);
   await s.call('X withdraws all', X, q, 'withdraw', [Cl.uint(10000000n * M)]);
   s.check('X got its 1M back', (await s.mia(X)) - xm2, ONE);
   const r35 = R[3500];
-  await s.call('Y deposits 1M into the 35% rung while full: priced above 50% par, also waits', Y, r35, 'deposit', [Cl.uint(ONE)]);
-  s.check('35% rung (65% par) still worse than the 50% offers', await s.offer(r35), 'none');
+  await s.call('Y deposits 1M into the 35% rung while full', Y, r35, 'deposit', [Cl.uint(ONE)]);
+  s.check('35% rung enters too', field(await s.offer(r35), 'amount'), ONE);
+  s.check('book = 40 regular + 1 rung (X withdrew the other)', uint(await s.read(BOOK, '(get-offer-count)')), 41n);
   s.done();
 }
 main().catch(s.fail);

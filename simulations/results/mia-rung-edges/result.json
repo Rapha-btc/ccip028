@@ -183,7 +183,7 @@
     },
     {
       "label": "CCIP-028 executed with empty rungs",
-      "actual": "(some u264991)",
+      "actual": "(some u264992)",
       "pass": true
     },
     {
@@ -347,8 +347,8 @@
       "pass": true
     },
     {
-      "label": "book full at 50 (rung + regular offers at 50% par)",
-      "actual": "50",
+      "label": "book full: rung + 40 regular offers at 50% par",
+      "actual": "41",
       "pass": true
     },
     {
@@ -367,8 +367,23 @@
       "pass": true
     },
     {
-      "label": "book still 50",
-      "actual": "50",
+      "label": "book still rung + 40",
+      "actual": "41",
+      "pass": true
+    },
+    {
+      "label": "Y fills the 5% rung into the full book",
+      "actual": "(ok (tuple (amount u1000000000000) (epoch u0) (mia-paid u0) (shares u1000000000000) (stx-paid u0)))",
+      "pass": true
+    },
+    {
+      "label": "a rung priced worse than every regular still gets in",
+      "actual": "1000000000000",
+      "pass": true
+    },
+    {
+      "label": "book = 2 rungs + 40 regular",
+      "actual": "42",
       "pass": true
     },
     {
@@ -377,6 +392,6 @@
       "pass": true
     }
   ],
-  "url": "https://stxer.xyz/simulations/mainnet/acdd97c9fb0610831284d02acbcbed08",
-  "parentHeight": 9693779
+  "url": "https://stxer.xyz/simulations/mainnet/0b246c5f9cce3d35b65525df3dd4330f",
+  "parentHeight": 9693874
 }

@@ -17,7 +17,7 @@ const PROPOSAL = `${D}.ccip028-activate-mia-fair-redemption`;
 const BPS = [250, 500, 750, 1000, 1500, 2000, 2500, 3000, 3500, 3750];
 const R = Object.fromEntries(BPS.map(function r(b) { return [b, `${D}.mia-rung-${b}-v1`]; }));
 const DISPATCH = `${D}.mia-rung-dispatch`, SEND = `${D}.sim-stx-send`;
-const M = 1000000n, PS = 100000000n;
+const M = 1000000n, PS = 100000000n, ONE = 1000000n * M;
 
 fs.mkdirSync(OUT, { recursive: true });
 const report = { status: 'running', checks: [] };
@@ -151,15 +151,18 @@ async function main() {
   const cheap = 100000n * M, cheapAsk = cheap * par / PS / 2n;
   let placed = 0;
   for (const h of holders) {
-    if (Number(uint(await read(BOOK, '(get-offer-count)'))) >= 50) break;
+    if (Number(uint(await read(BOOK, '(get-offer-count)'))) >= 41) break;
     if (ok(await raw(h, BOOK, 'place-offer', [Cl.uint(cheap), Cl.uint(cheapAsk)]))) placed++;
   }
-  check('book full at 50 (rung + regular offers at 50% par)', uint(await read(BOOK, '(get-offer-count)')), 50n);
+  check('book full: rung + 40 regular offers at 50% par', uint(await read(BOOK, '(get-offer-count)')), 41n);
   const newcomer = holders[placed + 5];
   await call('regular offer cheaper than the rung but not than the worst regular -> u15003', newcomer, BOOK, 'place-offer', [Cl.uint(cheap), Cl.uint(cheapAsk * 9n / 5n)], '(err u15003)');
   await call('regular offer at 40% par evicts a regular, not the rung', newcomer, BOOK, 'place-offer', [Cl.uint(cheap), Cl.uint(cheap * par / PS * 2n / 5n)]);
   check('rung still in the full book', field(await offer(r25), 'amount'), one);
-  check('book still 50', uint(await read(BOOK, '(get-offer-count)')), 50n);
+  check('book still rung + 40', uint(await read(BOOK, '(get-offer-count)')), 41n);
+  await call('Y fills the 5% rung into the full book', Y, R[500], 'deposit', [Cl.uint(ONE)]);
+  check('a rung priced worse than every regular still gets in', field(await offer(R[500]), 'amount'), ONE);
+  check('book = 2 rungs + 40 regular', uint(await read(BOOK, '(get-offer-count)')), 42n);
   check('newcomer in the book', field(await offer(newcomer), 'amount'), cheap);
 
   report.status = 'passed'; save();

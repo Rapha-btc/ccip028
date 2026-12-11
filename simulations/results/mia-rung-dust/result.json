@@ -232,8 +232,13 @@
       "pass": true
     },
     {
-      "label": "book full with 50 regular offers at 50% par",
-      "actual": "50",
+      "label": "book full: 40 regular offers at 50% par",
+      "actual": "40",
+      "pass": true
+    },
+    {
+      "label": "a 41st regular offer at the same price -> u15003",
+      "actual": "(err u15003)",
       "pass": true
     },
     {
@@ -242,13 +247,13 @@
       "pass": true
     },
     {
-      "label": "rung at 90% par cannot enter a full book of 50% offers",
-      "actual": "none",
+      "label": "rung at 90% par still enters the full book",
+      "actual": "1000000000000",
       "pass": true
     },
     {
-      "label": "1M waits in the rung",
-      "actual": "1000000000000",
+      "label": "nothing waits in the rung",
+      "actual": "0",
       "pass": true
     },
     {
@@ -262,16 +267,21 @@
       "pass": true
     },
     {
-      "label": "Y deposits 1M into the 35% rung while full: priced above 50% par, also waits",
+      "label": "Y deposits 1M into the 35% rung while full",
       "actual": "(ok (tuple (amount u1000000000000) (epoch u0) (mia-paid u0) (shares u1000000000000) (stx-paid u0)))",
       "pass": true
     },
     {
-      "label": "35% rung (65% par) still worse than the 50% offers",
-      "actual": "none",
+      "label": "35% rung enters too",
+      "actual": "1000000000000",
+      "pass": true
+    },
+    {
+      "label": "book = 40 regular + 1 rung (X withdrew the other)",
+      "actual": "41",
       "pass": true
     }
   ],
-  "url": "https://stxer.xyz/simulations/mainnet/30077a87352a9be29ea5b186f4cb8bd5",
-  "parentHeight": 9693819
+  "url": "https://stxer.xyz/simulations/mainnet/6d58ae192cbd92789a5064dd10bf39ae",
+  "parentHeight": 9693874
 }

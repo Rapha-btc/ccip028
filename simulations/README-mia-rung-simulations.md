@@ -28,16 +28,16 @@ https://stxer.xyz/simulations/mainnet/150b569149b33698a4a3efbd816b08b8
 | Late joiner | C joins the half-filled rung: the offer grows and is repriced. C withdraws exactly its 1M back, with 0 STX from earlier fills. |
 | Withdraw | The rest goes straight back into the book. All rungs end with 0 MIA and no offer. |
 
-## stxer-mia-rung-edges.mjs — 75/75
+## stxer-mia-rung-edges.mjs — 78/78
 
-https://stxer.xyz/simulations/mainnet/acdd97c9fb0610831284d02acbcbed08
+https://stxer.xyz/simulations/mainnet/0b246c5f9cce3d35b65525df3dd4330f
 
 | Area | Checked |
 | --- | --- |
 | Dispatch errors | Empty list `u29101`. Sum below or above the total `u29102`. Zero allocation `u29103`. Non-rung `u29104`. Duplicate `u29105`. Withdraw with no position `u7006`. Deposit below the minimum `u7005`. |
 | Three members, different fill levels | X deposits 1M, then 50% fills. Y deposits 1M, then 50% of the offer fills. Z deposits 1M. On withdraw, X gets 0.25M MIA plus fill 1 plus 1/3 of fill 2. Y gets 0.5M MIA plus 2/3 of fill 2. Z gets 1M and 0 STX. All exact. |
 | Sell-out, then a new round | The 20% rung fills completely. Y's deposit opens round 1 (`epoch u1`) and goes back into the book. X claims its full STX from round 0 and then has no position (`u7006`). Y withdraws exactly its 1M. |
-| Full book | 49 real MIA holders place 100k at 50% par, so the 2.5% rung is the worst-priced offer in a full book of 50. An offer at 90% par (cheaper than the rung, worse than the worst regular) fails with `u15003`. An offer at 40% par evicts a regular offer, not the rung. |
+| Full book (10 slots reserved for rungs) | 40 real MIA holders place 100k at 50% par, which fills the 40 regular slots. The 2.5% rung is the worst-priced offer. An offer at 90% par (cheaper than the rung, worse than the worst regular) fails with `u15003`. An offer at 40% par evicts a regular offer, not the rung. A 5% rung, priced worse than every regular offer, still enters, for 42 offers in total. |
 
 ## stxer-mia-rung-partial.mjs — 51/51
 
@@ -71,16 +71,16 @@ https://stxer.xyz/simulations/mainnet/2da236e2b8088cb8e70b8194e8556954
 | Rescale | X's 1M is filled down to about 500 MIA. `unfilled-index` drops below `MINT_FLOOR`, so `sync` rescales (scale 1, shares ÷ 1000). Y then joins with 1M, and half of the grown offer fills. X gets half of its ~500 MIA plus fill 1 plus its share of fill 2. Y gets half its 1M plus its share of fill 2. Both match within a few micro units. |
 | Sold out below 1 MIA | X's 1M is filled down to about 0.5 MIA. Y's deposit closes that round and opens round 1, placing 1M. X claims the closed round: all its STX plus the 0.5 MIA leftover. Y withdraws exactly 1M. |
 
-## stxer-mia-rung-dust.mjs — 54/54
+## stxer-mia-rung-dust.mjs — 56/56
 
-https://stxer.xyz/simulations/mainnet/30077a87352a9be29ea5b186f4cb8bd5
+https://stxer.xyz/simulations/mainnet/6d58ae192cbd92789a5064dd10bf39ae
 
 | Area | Checked |
 | --- | --- |
 | Uninitialized rung at execute | The 3750 rung is left uninitialized. Activation still succeeds, because each push is wrapped in `is-ok`. A direct push on it fails with `u7003`. |
 | Under 10k | X deposits 5k before execute. At execute it isn't placed (under `MIN_MARKET`). Y adds 3k (8k total), still waiting. Z adds 2k, reaching 10k, and it's placed. |
 | Dropping under 10k | X withdraws its 5k. The 5k left can't go back in the book and waits in the rung. Y and Z withdraw exactly 3k and 2k. |
-| Full book, entering | 50 regular offers sit at 50% par. A rung at 90% or 65% par takes deposits but can't enter, because it isn't cheaper than the worst regular offer. The MIA waits in the rung and withdraws in full. Seats stop an offer that is already in the book from being evicted. They don't guarantee a place for an offer priced worse than a full book. |
+| Full book, entering | 40 regular offers at 50% par fill the regular slots, and a 41st at the same price fails with `u15003`. Rungs at 90% and 65% par still enter, because 10 slots are reserved for rungs. |
 
 ## stxer-mia-rung-donations.mjs — 53/53
 
@@ -104,11 +104,11 @@ https://stxer.xyz/simulations/mainnet/be647bad25ef4b8bddb2b289f15b4f46
 | Sim | Result |
 | --- | --- |
 | stxer-mia-rung.mjs | 80/80 |
-| stxer-mia-rung-edges.mjs | 75/75 |
+| stxer-mia-rung-edges.mjs | 78/78 |
 | stxer-mia-rung-partial.mjs | 51/51 |
 | stxer-mia-rung-paused.mjs | 62/62 |
 | stxer-mia-rung-rescale.mjs | 58/58 |
-| stxer-mia-rung-dust.mjs | 54/54 |
+| stxer-mia-rung-dust.mjs | 56/56 |
 | stxer-mia-rung-donations.mjs | 53/53 |
 | stxer-mia-rung-rescale4.mjs | 60/60 |
-| **All** | **493/493** |
+| **All** | **498/498** |
