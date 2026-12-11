@@ -38,3 +38,13 @@ https://stxer.xyz/simulations/mainnet/acdd97c9fb0610831284d02acbcbed08
 | Three members, different fill levels | X deposits 1M, then 50% fills. Y deposits 1M, then 50% of the offer fills. Z deposits 1M. On withdraw, X gets 0.25M MIA plus fill 1 plus 1/3 of fill 2. Y gets 0.5M MIA plus 2/3 of fill 2. Z gets 1M and 0 STX. All exact. |
 | Sell-out, then a new round | The 20% rung fills completely. Y's deposit opens round 1 (`epoch u1`) and goes back into the book. X claims its full STX from round 0 and then has no position (`u7006`). Y withdraws exactly its 1M. |
 | Full book | 49 real MIA holders place 100k at 50% par, so the 2.5% rung is the worst-priced offer in a full book of 50. An offer at 90% par (cheaper than the rung, worse than the worst regular) fails with `u15003`. An offer at 40% par evicts a regular offer, not the rung. |
+
+## stxer-mia-rung-partial.mjs — 51/51
+
+https://stxer.xyz/simulations/mainnet/feb553e57ae8392b3f98ca468036df17
+
+| Area | Checked |
+| --- | --- |
+| Partial before execute | X deposits 1M and withdraws 300k. X gets exactly 300k, and 700k is placed at execute. |
+| Partial after a fill | Y adds 700k and half of the 1.4M fills. X withdraws 100k: exactly 100k MIA plus X's half of the fill. The offer goes straight back at 600k. |
+| Rest | X's second withdraw returns its last 250k and no extra STX. Y gets 350k plus its half of the fill. The rung ends empty. |
