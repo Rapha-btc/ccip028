@@ -95,7 +95,7 @@ async function main() {
   await call('dispatch: non-rung -> u29104', X, DISPATCH, 'deposit', [Cl.uint(M), alloc([[BOOK, M]])], function e(v) { return v !== '(ok u1000000)'; });
   await call('dispatch: duplicate -> u29105', X, DISPATCH, 'deposit', [Cl.uint(2n * M), alloc([[R[250], M], [R[250], M]])], '(err u29105)');
   await call('dispatch: withdraw with no position -> u7006', X, DISPATCH, 'withdraw', [alloc([[R[250], M]])], '(err u7006)');
-  await call('rung: deposit below MIN_DEPOSIT -> u7005', X, R[250], 'deposit', [Cl.uint(99n)], '(err u7005)');
+  await call('rung: deposit below MIN_DEPOSIT (1k MIA) -> u7005', X, R[250], 'deposit', [Cl.uint(1000n * M - 1n)], '(err u7005)');
 
   for (const who of APPROVERS) {
     if ((await read(BASE, `(executed-at '${PROPOSAL})`)) !== 'none') break;

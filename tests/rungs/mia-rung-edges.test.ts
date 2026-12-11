@@ -15,7 +15,7 @@ test('edges 1: dispatch and rung guards', async function () {
   call('dispatch: non-rung (the book) is refused', X, DISPATCH, 'deposit', [Cl.uint(M), alloc([[BOOK, M]])], function e(v: string) { return v !== '(ok u1000000)'; });
   call('dispatch: duplicate -> u29105', X, DISPATCH, 'deposit', [Cl.uint(2n * M), alloc([[R[250], M], [R[250], M]])], '(err u29105)');
   call('dispatch: withdraw with no position -> u7006', X, DISPATCH, 'withdraw', [alloc([[R[250], M]])], '(err u7006)');
-  call('rung: deposit below MIN_DEPOSIT -> u7005', X, R[250], 'deposit', [Cl.uint(99n)], '(err u7005)');
+  call('rung: deposit below MIN_DEPOSIT (1k MIA) -> u7005', X, R[250], 'deposit', [Cl.uint(1000n * M - 1n)], '(err u7005)');
   w.executeVia(w.PROPOSAL);
   console.info(`edges 1: ${w.count()} checks passed`);
 });
