@@ -208,7 +208,7 @@
     },
     {
       "label": "CCIP-028 executed",
-      "actual": "(some u264988)",
+      "actual": "(some u264994)",
       "pass": true
     },
     {
@@ -402,6 +402,6 @@
       "pass": true
     }
   ],
-  "url": "https://stxer.xyz/simulations/mainnet/150b569149b33698a4a3efbd816b08b8",
-  "parentHeight": 9693732
+  "url": "https://stxer.xyz/simulations/mainnet/e1e8076ec71b1b03b95babd6bdd04f03",
+  "parentHeight": 9694019
 }

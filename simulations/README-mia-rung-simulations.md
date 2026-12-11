@@ -99,6 +99,17 @@ https://stxer.xyz/simulations/mainnet/be647bad25ef4b8bddb2b289f15b4f46
 | --- | --- |
 | 4 rescales, inactive member | Five members join one after another, and each fill leaves the rung near empty, so `scale` goes 1 → 2 → 3 → 4. X, who never acts after joining, claims at the end: the full first fill plus its tiny later share, within 1 STX of exact. Its MIA back is dust. Every later member gets its exact share, and the rung ends with 0 MIA. Jing's 3-step carry limit costs an inactive member less than 1 STX here. |
 
+## stxer-mia-rung-offer-age.mjs — 46/46
+
+https://stxer.xyz/simulations/mainnet/d36f2eaf6ee21de3d9204fdace62eec4
+
+The fix for the one-transaction evict-and-cross at par (bounty submission mxig3rdxa900558df0f9): a regular offer can only fill 2 burn blocks after it was placed or changed. Rungs are exempt.
+
+| Area | Checked |
+| --- | --- |
+| Fresh offer at par | Attacker X places 1M at par in the same block as the cross, so it isn't fillable yet. The cross fills the 5% rung and honest Y (99% par, 2 blocks old) and pays X nothing, even with STX left over. |
+| change-offer | Repricing restarts the clock. X becomes fillable 2 burn blocks later and fills on the next cross. |
+
 ## Totals
 
 | Sim | Result |
@@ -111,4 +122,5 @@ https://stxer.xyz/simulations/mainnet/be647bad25ef4b8bddb2b289f15b4f46
 | stxer-mia-rung-dust.mjs | 56/56 |
 | stxer-mia-rung-donations.mjs | 53/53 |
 | stxer-mia-rung-rescale4.mjs | 60/60 |
-| **All** | **498/498** |
+| stxer-mia-rung-offer-age.mjs | 46/46 |
+| **All** | **544/544** |
