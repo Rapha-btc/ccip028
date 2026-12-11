@@ -1,0 +1,40 @@
+# MIA rung simulations
+
+Both sims run on a mainnet fork (stxer). Each makes a fresh deploy from one deployer:
+
+- ccd015 and ccd016
+- the 10 rungs, `mia-rung-<bps>-v1`, all from one source
+- `mia-rung-dispatch`
+- the CCIP-028 proposal
+
+Three approvers then signal, and the proposal executes.
+
+Run with `node simulations/stxer-mia-rung.mjs` and `node simulations/stxer-mia-rung-edges.mjs`.
+
+## stxer-mia-rung.mjs — 80/80
+
+https://stxer.xyz/simulations/mainnet/150b569149b33698a4a3efbd816b08b8
+
+| Area | Checked |
+| --- | --- |
+| Init | Open init works once (`u7002` on a second call). A name that doesn't match the bps fails with `u7009`. |
+| Seats | The book seats the 10 rungs. A clone with the same code is not seated. |
+| Before execute | Dispatch deposits wait inside the rungs. Push before par places nothing. Dispatch rejects a clone (`u29104`) and a duplicate (`u29105`). A deposit over the 10M cap fails with `u7017`. |
+| Execute | Par is set, then the proposal pushes the rungs. Each offer equals par × (1 − discount). An empty rung is skipped. |
+| Minimums | A regular 50k MIA offer fails with `u15005`. |
+| Delay and cooldown | A cross before 1008 burn blocks fails with `u15014`. A second cross right after one fails with `u15013`. |
+| Fill order | A bundler at par gets nothing. The cheapest rungs (15%, then 5%) fill first, and the 2.5% rung fills halfway. |
+| Claims | A's STX over 3 rungs equals its exact pro-rata share. |
+| Late joiner | C joins the half-filled rung: the offer grows and is repriced. C withdraws exactly its 1M back, with 0 STX from earlier fills. |
+| Withdraw | The rest goes straight back into the book. All rungs end with 0 MIA and no offer. |
+
+## stxer-mia-rung-edges.mjs — 75/75
+
+https://stxer.xyz/simulations/mainnet/acdd97c9fb0610831284d02acbcbed08
+
+| Area | Checked |
+| --- | --- |
+| Dispatch errors | Empty list `u29101`. Sum below or above the total `u29102`. Zero allocation `u29103`. Non-rung `u29104`. Duplicate `u29105`. Withdraw with no position `u7006`. Deposit below the minimum `u7005`. |
+| Three members, different fill levels | X deposits 1M, then 50% fills. Y deposits 1M, then 50% of the offer fills. Z deposits 1M. On withdraw, X gets 0.25M MIA plus fill 1 plus 1/3 of fill 2. Y gets 0.5M MIA plus 2/3 of fill 2. Z gets 1M and 0 STX. All exact. |
+| Sell-out, then a new round | The 20% rung fills completely. Y's deposit opens round 1 (`epoch u1`) and goes back into the book. X claims its full STX from round 0 and then has no position (`u7006`). Y withdraws exactly its 1M. |
+| Full book | 49 real MIA holders place 100k at 50% par, so the 2.5% rung is the worst-priced offer in a full book of 50. An offer at 90% par (cheaper than the rung, worse than the worst regular) fails with `u15003`. An offer at 40% par evicts a regular offer, not the rung. |
