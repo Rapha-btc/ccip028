@@ -90,3 +90,25 @@ https://stxer.xyz/simulations/mainnet/73804c431436ff44ed253fab6391e174
 | --- | --- |
 | STX sent straight to a rung | 1000 STX is treated as proceeds and goes to the members at that moment: X and Y get 500 each. Z, who joined after, gets 0. |
 | MIA sent straight to a rung | 30k MIA is pushed into the book with the rest. After a half fill, X, Y and Z each withdraw an equal 505k MIA and an equal STX share, and the rung ends with 0 MIA. A gift can't be stolen and doesn't break the accounting. |
+
+## stxer-mia-rung-rescale4.mjs — 60/60
+
+https://stxer.xyz/simulations/mainnet/be647bad25ef4b8bddb2b289f15b4f46
+
+| Area | Checked |
+| --- | --- |
+| 4 rescales, inactive member | Five members join one after another, and each fill leaves the rung near empty, so `scale` goes 1 → 2 → 3 → 4. X, who never acts after joining, claims at the end: the full first fill plus its tiny later share, within 1 STX of exact. Its MIA back is dust. Every later member gets its exact share, and the rung ends with 0 MIA. Jing's 3-step carry limit costs an inactive member less than 1 STX here. |
+
+## Totals
+
+| Sim | Result |
+| --- | --- |
+| stxer-mia-rung.mjs | 80/80 |
+| stxer-mia-rung-edges.mjs | 75/75 |
+| stxer-mia-rung-partial.mjs | 51/51 |
+| stxer-mia-rung-paused.mjs | 62/62 |
+| stxer-mia-rung-rescale.mjs | 58/58 |
+| stxer-mia-rung-dust.mjs | 54/54 |
+| stxer-mia-rung-donations.mjs | 53/53 |
+| stxer-mia-rung-rescale4.mjs | 60/60 |
+| **All** | **493/493** |
