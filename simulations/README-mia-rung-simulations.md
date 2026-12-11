@@ -70,3 +70,14 @@ https://stxer.xyz/simulations/mainnet/2da236e2b8088cb8e70b8194e8556954
 | --- | --- |
 | Rescale | X's 1M is filled down to about 500 MIA. `unfilled-index` drops below `MINT_FLOOR`, so `sync` rescales (scale 1, shares ÷ 1000). Y then joins with 1M, and half of the grown offer fills. X gets half of its ~500 MIA plus fill 1 plus its share of fill 2. Y gets half its 1M plus its share of fill 2. Both match within a few micro units. |
 | Sold out below 1 MIA | X's 1M is filled down to about 0.5 MIA. Y's deposit closes that round and opens round 1, placing 1M. X claims the closed round: all its STX plus the 0.5 MIA leftover. Y withdraws exactly 1M. |
+
+## stxer-mia-rung-dust.mjs — 54/54
+
+https://stxer.xyz/simulations/mainnet/30077a87352a9be29ea5b186f4cb8bd5
+
+| Area | Checked |
+| --- | --- |
+| Uninitialized rung at execute | The 3750 rung is left uninitialized. Activation still succeeds, because each push is wrapped in `is-ok`. A direct push on it fails with `u7003`. |
+| Under 10k | X deposits 5k before execute. At execute it isn't placed (under `MIN_MARKET`). Y adds 3k (8k total), still waiting. Z adds 2k, reaching 10k, and it's placed. |
+| Dropping under 10k | X withdraws its 5k. The 5k left can't go back in the book and waits in the rung. Y and Z withdraw exactly 3k and 2k. |
+| Full book, entering | 50 regular offers sit at 50% par. A rung at 90% or 65% par takes deposits but can't enter, because it isn't cheaper than the worst regular offer. The MIA waits in the rung and withdraws in full. Seats stop an offer that is already in the book from being evicted. They don't guarantee a place for an offer priced worse than a full book. |
