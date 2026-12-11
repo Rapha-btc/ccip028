@@ -279,6 +279,10 @@
     (asserts! (is-eq (own-name) (expected-name bps)) ERR_BAD_NAME)
     (var-set spread-bps bps)
     (var-set initialized true)
+    (print {
+      notification: "rung-initialize",
+      payload: { spread-bps: bps },
+    })
     (ok true)
   )
 )
@@ -367,13 +371,15 @@
         (asserts! (<= (+ (var-get total-shares) shares) PROCEEDS_SCALE)
           ERR_TOO_MANY_SHARES
         )
-        (if (and
-            (>= (+ to-push (market-size)) MIN_MARKET)
-            (is-ok (push-to-market to-push))
-          )
-          (var-set held-mia u0)
-          (var-set held-mia to-push)
-        )
+        (var-set held-mia
+          (- to-push
+            (if (>= (+ to-push (market-size)) MIN_MARKET)
+              (match (push-to-market to-push)
+                pushed pushed
+                e u0
+              )
+              u0
+            )))
         (map-set positions member {
           epoch: epo,
           scale: (var-get scale),
@@ -383,6 +389,15 @@
         (var-set proceeds-carry u0)
         (var-set total-shares (+ (var-get total-shares) shares))
         (and joining (var-set members (+ (var-get members) u1)))
+        (print {
+          notification: "rung-deposit",
+          payload: {
+            member: member,
+            amount: amount,
+            shares: shares,
+            epoch: epo,
+          },
+        })
         (ok {
           amount: amount,
           shares: shares,
@@ -401,17 +416,21 @@
     (try! (sync))
     (let (
         (to-push (var-get held-mia))
-        (pushed (and
-          (> to-push u0)
-          (>= (+ to-push (market-size)) MIN_MARKET)
-          (is-ok (push-to-market to-push))
+        ;; with nothing resting to add, a seated offer is still repriced at
+        ;; the current par (change-offer none)
+        (pushed (if (and
+            (or (> to-push u0) (> (market-size) u0))
+            (>= (+ to-push (market-size)) MIN_MARKET)
+          )
+          (match (push-to-market to-push)
+            n n
+            e u0
+          )
+          u0
         ))
       )
-      (if pushed
-        (var-set held-mia u0)
-        true
-      )
-      (ok pushed)
+      (var-set held-mia (- to-push pushed))
+      (ok (> pushed u0))
     )
   )
 )
@@ -480,9 +499,28 @@
               (var-set epoch (+ epo u1))
               (var-set total-shares u0)
               (var-set unfilled-index SCALE)
+              (print {
+                notification: "rung-epoch-closed",
+                payload: {
+                  epoch: epo,
+                  reserve: u0,
+                  proceeds: u0,
+                  members: u0,
+                },
+              })
+              true
             )
           )
           (is-ok (push))
+          (print {
+            notification: "rung-withdraw",
+            payload: {
+              member: member,
+              mia: take,
+              shares: shares-out,
+              epoch: epo,
+            },
+          })
           (ok {
             mia: take,
             stx: (get stx paid),
@@ -546,6 +584,15 @@
         left: (var-get members),
         reserve: free,
         proceeds: (var-get current-proceeds),
+      })
+      (print {
+        notification: "rung-epoch-closed",
+        payload: {
+          epoch: epo,
+          reserve: free,
+          proceeds: (var-get current-proceeds),
+          members: (var-get members),
+        },
       })
       (var-set current-proceeds u0)
       (var-set proceeds-carry u0)
@@ -629,6 +676,21 @@
       )
       (var-set reserved-mia (- (var-get reserved-mia) back))
       (and (not current) (count-reserve-claim pos-epoch back owed))
+      (if (or (> owed u0) (> back u0))
+        (begin
+          (print {
+            notification: "rung-payout",
+            payload: {
+              member: who,
+              stx: owed,
+              mia: back,
+              epoch: pos-epoch,
+            },
+          })
+          true
+        )
+        true
+      )
       (if current
         (map-set positions who
           (merge pos {
@@ -654,16 +716,39 @@
 (define-private (push-to-market (to-push uint))
   (let (
       (resting (market-size))
-      (total (+ resting to-push))
-      (ask (ask-for total))
-    )
-    (asserts! (> ask u0) ERR_ZERO_PRICE)
-    (as-contract? ((with-ft MIA MIA_NAME to-push))
-      (try! (if (> resting u0)
-        (contract-call? MARKET change-offer (some to-push) ask)
-        (contract-call? MARKET place-offer to-push ask)
+      ;; never ask the book for more than its per-offer max (= MAX_MIA): MIA
+      ;; sent straight to the rung can push held-mia past the cap, and the
+      ;; excess waits in held-mia instead of failing the whole push
+      (room (sub0 MAX_MIA resting))
+      (amount (if (> to-push room)
+        room
+        to-push
       ))
+      (ask (ask-for (+ resting amount)))
     )
+    (asserts! (> (+ resting amount) u0) ERR_ZERO_AMOUNT)
+    (asserts! (> ask u0) ERR_ZERO_PRICE)
+    (try! (as-contract? ((with-ft MIA MIA_NAME amount))
+      (try! (if (> resting u0)
+        (contract-call? MARKET change-offer
+          (if (> amount u0)
+            (some amount)
+            none
+          )
+          ask
+        )
+        (contract-call? MARKET place-offer amount ask)
+      ))
+    ))
+    (print {
+      notification: "rung-push",
+      payload: {
+        added: amount,
+        offer: (+ resting amount),
+        ask: ask,
+      },
+    })
+    (ok amount)
   )
 )
 
