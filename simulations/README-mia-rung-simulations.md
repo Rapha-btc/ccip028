@@ -61,3 +61,12 @@ The book is paused and then unpaused through two sim proposals, each executed by
 | Withdraw covered by waiting MIA | X withdraws 500k, paid from the MIA waiting in the rung. The offer is untouched. |
 | Withdraw that needs the book | Y withdraws 800k. The offer is cancelled (cancel works while paused) and can't be re-placed, so 700k waits in the rung. |
 | Unpause | Anyone pushes, and 700k is back in the book. Y gets its last 200k and X its last 500k. The rung ends empty. |
+
+## stxer-mia-rung-rescale.mjs — 58/58
+
+https://stxer.xyz/simulations/mainnet/2da236e2b8088cb8e70b8194e8556954
+
+| Area | Checked |
+| --- | --- |
+| Rescale | X's 1M is filled down to about 500 MIA. `unfilled-index` drops below `MINT_FLOOR`, so `sync` rescales (scale 1, shares ÷ 1000). Y then joins with 1M, and half of the grown offer fills. X gets half of its ~500 MIA plus fill 1 plus its share of fill 2. Y gets half its 1M plus its share of fill 2. Both match within a few micro units. |
+| Sold out below 1 MIA | X's 1M is filled down to about 0.5 MIA. Y's deposit closes that round and opens round 1, placing 1M. X claims the closed round: all its STX plus the 0.5 MIA leftover. Y withdraws exactly 1M. |
