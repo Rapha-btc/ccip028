@@ -10,6 +10,7 @@
     "test:activation": "vitest run --project activation",
     "test:book": "vitest run --project book",
     "test:vault": "vitest run --project vault --project vault-unit",
+    "test:rungs": "vitest run --project rungs",
     "coverage": "python3 tests/coverage.py",
     "check": "python3 tests/build.py --check",
     "fuzz:book": "bash tests/fuzz/run.sh book invariant",
