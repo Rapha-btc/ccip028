@@ -69,8 +69,11 @@ test('three distinct approvers activate without a vote; duplicates do not count;
   expect(cvToString(w.read(BOOK, 'get-par-scaled'))).toBe('u0');
   expect(w.read(BOOK, 'get-info').value['min-deposit']).toEqual(Cl.uint(100000000000n));
   expect(result(w.signal(w.approvers[2]))).toBe('(ok u3)');
-  // CCIP-028 lowers the book's 100,000 MIA default to 10,000 MIA
-  expect(w.read(BOOK, 'get-info').value['min-deposit']).toEqual(Cl.uint(10000000000n));
+  // CCIP-028 sets regular offers to 100,000 MIA (rungs keep 10,000 MIA)
+  expect(w.read(BOOK, 'get-info').value['min-deposit']).toEqual(Cl.uint(100000000000n));
+  expect(w.read(BOOK, 'min-deposit-for', [w.cp('mia-rung-250-v1')])).toEqual(Cl.uint(10000000000n));
+  // crossing opens 1008 burn blocks after this first update-par
+  expect(cvToString(w.read(BOOK, 'get-info'))).toContain('(par-scaled u');
   expect(w.extension(VAULT)).toBe('true');
   expect(w.extension(BOOK)).toBe('false');
   expect(w.extension(PROPOSAL)).toBe('false');
@@ -169,6 +172,9 @@ test('permissionless funding, maker placement, expired-window swap, book funding
   ok(w.call(VAULT, 'fuel-fair-book'));
   expect(w.stx(`${w.deployer}.${BOOK}`)).toBe(proceeds);
   const before = w.stx(w.stranger);
+  // crossing opens 1008 burn blocks after activation's update-par (289 already mined)
+  expect(result(w.call(BOOK, 'cross-book'))).toBe('(err u15014)');
+  w.sim.mineEmptyBurnBlocks(1008 - 289);
   ok(w.call(BOOK, 'cross-book'));
   expect(w.stx(w.stranger) - before).toBe(100000000n);
   expect(w.read('mock-mia', 'get-burned')).toEqual(Cl.uint(mia));

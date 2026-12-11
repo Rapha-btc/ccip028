@@ -49,6 +49,11 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   ok(sim.transferSTX(1n, `${admin}.${B}`, admin));
   err(call('cross-book', [], alice), 15011);
   ok(gov('update-par'));
+  // Crossing opens 1008 burn blocks after the first update-par.
+  err(call('cross-book', [], alice), 15014);
+  sim.mineEmptyBurnBlocks(1007);
+  err(call('cross-book', [], alice), 15014);
+  sim.mineEmptyBurnBlocks(1);
 
   // Read-only API and offer validation paths.
   assert.ok(cvToString(read('get-info')).includes('(paused false)'));
@@ -64,6 +69,12 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   assert.equal(read('at-or-below-par?', [u(1000), u(1)]).type, 'true');
   assert.equal(read('at-or-below-par?', [u(1000), u(parFor(1000) + 1n)]).type, 'false');
   eq(read('get-par-ustx', [u(0)]).value, 0n);
+  // The 10 seated rungs (and only they) get the 10k MIA rung minimum.
+  const rung = 'mia-rung-1000-v1';
+  eq(cvToString(read('is-rung', [cp(rung)])), 'true');
+  eq(cvToString(read('is-rung', [Cl.principal(alice)])), 'false');
+  eq(read('min-deposit-for', [cp(rung)]).value, 10_000_000_000n);
+  eq(read('min-deposit-for', [Cl.principal(alice)]).value, 10n);
   err(call('place-offer', [u(9), u(1)]), 15005);
   err(call('place-offer', [u(10_000_000_000_001n), u(1)]), 15001);
   err(call('place-offer', [u(100), u(0)]), 15001);
@@ -107,8 +118,20 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   ok(call('change-offer', [Cl.none(), u(currentPar / 2n)], carol));
   const carolAsk = currentPar / 2n;
   ok(sim.transferSTX(carolAsk + 1n, `${admin}.${B}`, admin));
+  // A placed or changed regular offer fills only 2 burn blocks later.
+  eq(cvToString(read('fillable?', [Cl.principal(carol)])), 'false');
+  err(call('cross-book', [], bob), 15006);
+  sim.mineEmptyBurnBlocks(1);
+  eq(cvToString(read('fillable?', [Cl.principal(carol)])), 'false');
+  sim.mineEmptyBurnBlocks(1);
+  eq(cvToString(read('fillable?', [Cl.principal(carol)])), 'true');
   const beforeBurn = readContract('mock-mia', 'get-total-supply');
   const crossed = ok(call('cross-book', [], bob));
+  // A 2-burn-block cooldown separates crosses.
+  err(call('cross-book', [], alice), 15013);
+  sim.mineEmptyBurnBlocks(1);
+  err(call('cross-book', [], alice), 15013);
+  sim.mineEmptyBurnBlocks(1);
   assert.ok(cvToString(crossed).includes('acquired'));
   assert.ok(readContract('mock-mia', 'get-total-supply').value.value < beforeBurn.value.value);
   assert.ok(cvToString(read('get-offer', [Cl.principal(bob)])).includes('(amount u1050)'));
@@ -116,6 +139,7 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   // A one-unit budget cannot buy one unit at the current ask; the partial fill
   // path then pays from a smaller-than-ask budget and leaves the remainder.
   ok(call('change-offer', [Cl.none(), u(parFor(1050))], bob));
+  sim.mineEmptyBurnBlocks(2);
   ok(sim.transferSTX(1n, `${admin}.${B}`, admin));
   err(call('cross-book', [], alice), 15006);
   const partialBudget = parFor(1000) / 2n;
@@ -124,17 +148,29 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   assert.ok(cvToString(read('get-offer', [Cl.principal(bob)])).includes('(amount'));
   assert.ok(read('get-book-totals').value.amount.value > 0n);
 
-  // Fill the fixed-capacity book, reject an equal-or-worse newcomer, then
+  // Fill the 40 regular slots, reject an equal-or-worse newcomer, then
   // admit a strictly cheaper offer and refund the evicted owner's MIA.
-  for (let index = 0; index < 49; index += 1) {
+  for (let index = 0; index < 39; index += 1) {
     ok(sim.callPublicFn(maker(index), 'place', [u(1000), u(1)], admin));
   }
-  eq(read('get-offer-count').value, 50n);
-  ok(sim.callPublicFn(maker(49), 'place', [u(2000), u(1)], admin));
-  err(sim.callPublicFn(maker(50), 'place', [u(1000), u(2)], admin), 15003);
-  eq(read('get-offer-count').value, 50n);
+  eq(read('get-offer-count').value, 40n);
+  ok(sim.callPublicFn(maker(39), 'place', [u(2000), u(1)], admin));
+  eq(cvToString(read('get-offer', [Cl.principal(bob)])), 'none');
+  err(sim.callPublicFn(maker(40), 'place', [u(1000), u(2)], admin), 15003);
+  eq(read('get-offer-count').value, 40n);
+
+  // A seated rung still enters the full book (10 slots are reserved for rungs),
+  // at its own 10k MIA minimum, and is never the offer a regular one evicts.
+  ok(sim.callPublicFn(rung, 'initialize', [u(1000)], carol));
+  ok(sim.callPublicFn(rung, 'deposit', [u(10_000_000_000n)], carol));
+  assert.ok(cvToString(read('get-offer', [cp(rung)])).includes('(amount u10000000000)'));
+  eq(read('get-offer-count').value, 41n);
+  err(sim.callPublicFn(maker(40), 'place', [u(1000), u(1)], admin), 15003);
+  ok(sim.callPublicFn(maker(40), 'place', [u(3000), u(1)], admin));
+  assert.ok(cvToString(read('get-offer', [cp(rung)])).includes('(amount u10000000000)'));
+  eq(read('get-offer-count').value, 41n);
   ok(sim.callPublicFn(maker(0), 'cancel', [], admin));
-  eq(read('get-offer-count').value, 49n);
+  eq(read('get-offer-count').value, 40n);
 
   // Recall all unspent STX without touching sellers' MIA or offer records.
   // This also covers the new public function in this suite's coverage gate.
@@ -230,6 +266,7 @@ test('mw4761 partly filled offers below 100k MIA can reprice but cannot add belo
   assert.deepEqual(read('get-info').value['min-deposit'], Cl.uint(minimum));
   ok(call('place-offer', [Cl.uint(minimum), Cl.uint(1_000_000)]));
   ok(sim.transferSTX(500_000n, bookPrincipal, dao));
+  sim.mineEmptyBurnBlocks(1008);
   ok(call('cross-book'));
   const leftover = minimum / 2n;
   const offer = read('get-offer', [Cl.principal(seller)]).value;
