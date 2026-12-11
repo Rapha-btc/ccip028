@@ -48,3 +48,16 @@ https://stxer.xyz/simulations/mainnet/feb553e57ae8392b3f98ca468036df17
 | Partial before execute | X deposits 1M and withdraws 300k. X gets exactly 300k, and 700k is placed at execute. |
 | Partial after a fill | Y adds 700k and half of the 1.4M fills. X withdraws 100k: exactly 100k MIA plus X's half of the fill. The offer goes straight back at 600k. |
 | Rest | X's second withdraw returns its last 250k and no extra STX. Y gets 350k plus its half of the fill. The rung ends empty. |
+
+## stxer-mia-rung-paused.mjs — 62/62
+
+https://stxer.xyz/simulations/mainnet/c1abb6185eafc77cc90f42cd2c40baa8
+
+The book is paused and then unpaused through two sim proposals, each executed by three approvers.
+
+| Area | Checked |
+| --- | --- |
+| Deposit while paused | Accepted. The MIA waits in the rung and the offer stays unchanged. Push returns `(ok false)`, and a cross fails with `u15007`. |
+| Withdraw covered by waiting MIA | X withdraws 500k, paid from the MIA waiting in the rung. The offer is untouched. |
+| Withdraw that needs the book | Y withdraws 800k. The offer is cancelled (cancel works while paused) and can't be re-placed, so 700k waits in the rung. |
+| Unpause | Anyone pushes, and 700k is back in the book. Y gets its last 200k and X its last 500k. The rung ends empty. |
