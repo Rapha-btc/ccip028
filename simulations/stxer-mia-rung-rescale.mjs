@@ -16,8 +16,10 @@ async function main() {
   const xs0 = await s.stx(X);
   const f1 = ask(ONE, par, 1000) - ask(500n * M, par, 1000);
   await s.fill('fill all but ~500 MIA', f1);
-  const left = field(await s.offer(r), 'amount');
-  s.check('~500 MIA left in the book', left, function l(v) { return v > 400n * M && v < 600n * M; });
+  // a partial fill leaving under 10k MIA is refunded to the rung (ccd015 dust rule)
+  s.check('leftover under 10k left the book', await s.offer(r), 'none');
+  const left = await s.mia(r);
+  s.check('~500 MIA refunded to the rung', left, function l(v) { return v > 400n * M && v < 600n * M; });
   await s.call('sync after the fill', Z, r, 'sync');
   s.check('rescaled: scale = 1', await s.read(r, '(get-state)'), function v(x) { return x.includes('(scale u1)'); });
   await s.call('Y joins the rescaled rung with 1M', Y, r, 'deposit', [Cl.uint(ONE)]);
@@ -39,8 +41,9 @@ async function main() {
   const xq = await s.stx(X), xqm = await s.mia(X);
   const f3 = ask(ONE, par, 2000) - ask(M / 2n, par, 2000);
   await s.fill('fill all but ~0.5 MIA', f3);
-  const dust = field(await s.offer(q), 'amount') ?? 0n;
-  s.check('under 1 MIA left in the book', dust < M, true);
+  s.check('dust under 10k left the book', await s.offer(q), 'none');
+  const dust = await s.mia(q);
+  s.check('under 1 MIA refunded to the rung', dust > 0n && dust < M, true);
   await s.call('Y deposits: the old round closes, a new one starts', Y, q, 'deposit', [Cl.uint(ONE)], function e(v) { return v.includes('(epoch u1)'); });
   s.check('new round placed: 1M', field(await s.offer(q), 'amount'), ONE);
   await s.call('X claims the closed round', X, q, 'claim');

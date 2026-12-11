@@ -11,6 +11,27 @@ Three approvers then signal, and the proposal executes.
 
 Run with `node simulations/stxer-mia-rung.mjs` and `node simulations/stxer-mia-rung-edges.mjs`.
 
+## Rerun after the bounty fixes (2026-12-11) — 546/546
+
+Contracts at `20bfb32` (push capped at the 10M book max, push reprices a seated
+offer, under-10k partial-fill leftovers refunded, rung print events). The
+rescale sim now checks the refunded leftover instead of a dust offer.
+
+| Sim | Result | Run |
+| --- | --- | --- |
+| stxer-mia-rung.mjs | 80/80 | https://stxer.xyz/simulations/mainnet/b71c9339bb3e96a1db5a168afd39c467 |
+| stxer-mia-rung-edges.mjs | 78/78 | https://stxer.xyz/simulations/mainnet/f72a2cd08452f29aa42f98ca22e1545e |
+| stxer-mia-rung-partial.mjs | 51/51 | https://stxer.xyz/simulations/mainnet/3f2aeb94656555e1a61a2fd1fa27c211 |
+| stxer-mia-rung-paused.mjs | 62/62 | https://stxer.xyz/simulations/mainnet/ead2656d890e27202cf8302ba2a86e86 |
+| stxer-mia-rung-rescale.mjs | 60/60 | https://stxer.xyz/simulations/mainnet/f0ea5def437802a935611ec30b4f738d |
+| stxer-mia-rung-rescale4.mjs | 60/60 | https://stxer.xyz/simulations/mainnet/072fe2c61ccf947e1bf5c474b03131ac |
+| stxer-mia-rung-dust.mjs | 56/56 | https://stxer.xyz/simulations/mainnet/9966016a3eb5f58cdc66a37cf09d260e |
+| stxer-mia-rung-donations.mjs | 53/53 | https://stxer.xyz/simulations/mainnet/921016e6a2b543dafa7d6eca17f837f5 |
+| stxer-mia-rung-offer-age.mjs | 46/46 | https://stxer.xyz/simulations/mainnet/aa30cbcf683d1817e9c97fa1d99a9dfe |
+
+Clarinet SDK (`npm test`): 94/94.
+
+
 ## stxer-mia-rung.mjs — 80/80
 
 https://stxer.xyz/simulations/mainnet/150b569149b33698a4a3efbd816b08b8
