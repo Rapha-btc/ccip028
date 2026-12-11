@@ -40,6 +40,22 @@
 (define-constant ERR_NO_BUDGET (err u15010))
 (define-constant ERR_PAR_NOT_SET (err u15011))
 (define-constant ERR_PAR_CALCULATION (err u15012))
+(define-constant ERR_CROSS_COOLDOWN (err u15013))
+(define-constant CROSS_COOLDOWN u2)
+(define-constant ERR_CROSS_NOT_OPEN (err u15014))
+(define-constant CROSS_DELAY u1008)
+(define-constant RUNG_MIN_DEPOSIT u10000000000)
+(define-map RUNGS principal bool)
+(map-set RUNGS .mia-rung-250-v1 true)
+(map-set RUNGS .mia-rung-500-v1 true)
+(map-set RUNGS .mia-rung-750-v1 true)
+(map-set RUNGS .mia-rung-1000-v1 true)
+(map-set RUNGS .mia-rung-1500-v1 true)
+(map-set RUNGS .mia-rung-2000-v1 true)
+(map-set RUNGS .mia-rung-2500-v1 true)
+(map-set RUNGS .mia-rung-3000-v1 true)
+(map-set RUNGS .mia-rung-3500-v1 true)
+(map-set RUNGS .mia-rung-3750-v1 true)
 
 (define-constant MICRO_CITYCOINS (pow u10 u6)) ;; MIA v2 carries 6 decimals
 (define-constant ONE_MILLION_MIA (* u1000000 MICRO_CITYCOINS))
@@ -78,8 +94,29 @@
 
 (define-data-var total-burned-mia uint u0)
 (define-data-var total-spent-ustx uint u0)
+(define-data-var last-cross-burn uint u0)
+(define-data-var cross-opens-at uint u0)
 
 ;; PUBLIC FUNCTIONS
+
+(define-read-only (is-rung (who principal))
+  (default-to false (map-get? RUNGS who))
+)
+
+(define-read-only (min-deposit-for (who principal))
+  (if (is-rung who)
+    RUNG_MIN_DEPOSIT
+    (var-get min-deposit)
+  )
+)
+
+(define-private (not-rung-offer (rec {
+  owner: principal,
+  amount: uint,
+  ustx: uint,
+}))
+  (not (is-rung (get owner rec)))
+)
 
 (define-public (is-dao-or-extension)
   (ok (asserts!
@@ -150,6 +187,9 @@
     (try! (is-dao-or-extension))
     (asserts! (> snapshot u0) ERR_PAR_CALCULATION)
     (var-set par-scaled snapshot)
+    (and (is-eq (var-get cross-opens-at) u0)
+      (var-set cross-opens-at (+ burn-block-height CROSS_DELAY))
+    )
     (ok (print {
       notification: "update-par",
       payload: {
@@ -177,7 +217,7 @@
       (book (var-get offer-book))
     )
     (asserts! (not (var-get paused)) ERR_PAUSED)
-    (asserts! (>= amount (var-get min-deposit)) ERR_BELOW_MIN_DEPOSIT)
+    (asserts! (>= amount (min-deposit-for owner)) ERR_BELOW_MIN_DEPOSIT)
     (asserts! (<= amount MAX_PER_TRANSACTION) ERR_INVALID_OFFER)
     (asserts! (and (> ask-ustx u0) (<= ask-ustx MAX_ASK)) ERR_INVALID_OFFER)
     (asserts! (> (var-get par-scaled) u0) ERR_PAR_NOT_SET)
@@ -187,7 +227,10 @@
     (try! (contract-call? MIA_TOKEN_V2 transfer amount owner current-contract none))
     (let (
         (base (if (is-eq (len book) MAX_OFFERS)
-          (let ((worst (unwrap-panic (element-at? book (- (len book) u1)))))
+          (let (
+              (open (filter not-rung-offer book))
+              (worst (unwrap-panic (element-at? open (- (len open) u1))))
+            )
             ;; a full book only accepts a strictly better price, evicting the worst
             (asserts!
               (< (* ask-ustx (get amount worst)) (* (get ustx worst) amount))
@@ -246,7 +289,7 @@
       )
       ;; a partial fill can leave an offer under min-deposit: it may still
       ;; reprice; the minimum applies only when MIA is added (bounty mw4761 H4)
-      (asserts! (or (is-eq adding u0) (>= namount (var-get min-deposit)))
+      (asserts! (or (is-eq adding u0) (>= namount (min-deposit-for owner)))
         ERR_BELOW_MIN_DEPOSIT
       )
       (asserts! (<= namount MAX_PER_TRANSACTION) ERR_INVALID_OFFER)
@@ -301,6 +344,11 @@
     (asserts! (not (var-get paused)) ERR_PAUSED)
     (asserts! (> budget u0) ERR_NO_BUDGET)
     (asserts! (> (var-get par-scaled) u0) ERR_PAR_NOT_SET)
+    (asserts! (>= burn-block-height (var-get cross-opens-at)) ERR_CROSS_NOT_OPEN)
+    (asserts! (>= burn-block-height (+ (var-get last-cross-burn) CROSS_COOLDOWN))
+      ERR_CROSS_COOLDOWN
+    )
+    (var-set last-cross-burn burn-block-height)
     (let (
         ;; the allowance caps STX out at `budget`, even if the fill math is wrong
         (res (try! (as-contract? ((with-stx budget))
