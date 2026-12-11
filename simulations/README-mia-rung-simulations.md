@@ -81,3 +81,12 @@ https://stxer.xyz/simulations/mainnet/30077a87352a9be29ea5b186f4cb8bd5
 | Under 10k | X deposits 5k before execute. At execute it isn't placed (under `MIN_MARKET`). Y adds 3k (8k total), still waiting. Z adds 2k, reaching 10k, and it's placed. |
 | Dropping under 10k | X withdraws its 5k. The 5k left can't go back in the book and waits in the rung. Y and Z withdraw exactly 3k and 2k. |
 | Full book, entering | 50 regular offers sit at 50% par. A rung at 90% or 65% par takes deposits but can't enter, because it isn't cheaper than the worst regular offer. The MIA waits in the rung and withdraws in full. Seats stop an offer that is already in the book from being evicted. They don't guarantee a place for an offer priced worse than a full book. |
+
+## stxer-mia-rung-donations.mjs — 53/53
+
+https://stxer.xyz/simulations/mainnet/73804c431436ff44ed253fab6391e174
+
+| Area | Checked |
+| --- | --- |
+| STX sent straight to a rung | 1000 STX is treated as proceeds and goes to the members at that moment: X and Y get 500 each. Z, who joined after, gets 0. |
+| MIA sent straight to a rung | 30k MIA is pushed into the book with the rest. After a half fill, X, Y and Z each withdraw an equal 505k MIA and an equal STX share, and the rung ends with 0 MIA. A gift can't be stolen and doesn't break the accounting. |
