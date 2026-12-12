@@ -163,6 +163,37 @@ rebuilding share balances from events needs to see shares divided by 1000).
      1 µSTX), `rung-rescale` printed;
    - otherwise it just stores the new index.
 
+### `deposit`
+
+1. Guards: initialized, amount ≥ 1k MIA, then `sync`, then deposit + held +
+   book ≤ 10M (`u7017`).
+2. `settle-proceeds` pays what the member is already owed and converts its
+   shares to the current scale (or ends a position in a closed round).
+3. The MIA moves in.
+4. `orphan`: if the rung has no shares, MIA already sitting there (gifts) is
+   added to this deposit.
+5. Shares = `(amount + orphan) × SCALE ÷ unfilled-index`, total capped at 1e18.
+6. If held + new + book ≥ 10k MIA, `push-to-market`; `held-mia` keeps what was
+   not pushed (cap or failed push).
+7. The position gets the current round and scale, the shares are added, and
+   `paid-index` = current `proceeds-index`, so the member earns nothing from
+   past fills. `proceeds-carry` is reset (the divisor changes; the carry is
+   under 1 µSTX). `members` + 1 if new.
+8. Prints `rung-deposit`; returns amount, shares, round and anything just paid.
+
+Versus prod `jing-buy-stx-10-v2`, only four changes; the shares and settle
+logic (steps 2, 4, 5, 7) are unchanged:
+
+1. The 10M cap check (`u7017`): Jing has no cap; the book refuses an offer
+   over 10M.
+2. Partial push: Jing pushes all or nothing (`held = 0` on success,
+   `held = to-push` otherwise). Here `push-to-market` returns what it pushed
+   and `held-mia = to-push − pushed`, so a gift that takes the rung over 10M
+   waits in `held-mia` instead of failing the whole push (bounty fix 8ac5825).
+3. Fixed minimum: Jing reads its market's `min-market` live; here
+   `MIN_MARKET` (10k MIA) matches the book's rung minimum.
+4. Jing's ladder `log-deposit` becomes a `rung-deposit` print; sBTC → MIA.
+
 ## How the indexes work
 
 In short: each share tracks two running numbers: MIA left per share
