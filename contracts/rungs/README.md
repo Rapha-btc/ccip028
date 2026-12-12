@@ -194,6 +194,132 @@ logic (steps 2, 4, 5, 7) are unchanged:
    `MIN_MARKET` (10k MIA) matches the book's rung minimum.
 4. Jing's ladder `log-deposit` becomes a `rung-deposit` print; sBTC → MIA.
 
+### `withdraw`
+
+1. Guards: a position and amount > 0; then `sync` and `settle-proceeds`. A
+   member of a closed round is paid and its position ends there.
+2. `mine` = shares × index ÷ `SCALE` (its MIA). `partial` = shares for
+   `amount`, rounded up so the rung never under-burns shares. `full` if
+   `amount ≥ mine`, or if what would remain rounds to 0 MIA.
+3. `take`: the last member taking all gets the whole offer + held (no dust);
+   a full withdraw gets `mine`; a partial one `amount`.
+4. `pull-to-held-mia` cancels the book offer if held MIA is not enough, then
+   `take` is sent to the member.
+5. Position deleted (full) or reduced (partial, `paid-index` reset);
+   `total-shares` and `members` go down; if `members` hits 0 the round closes
+   (`rung-epoch-closed`).
+6. `push` puts the rest back on the book; prints `rung-withdraw` (with `held`).
+
+Versus prod `jing-buy-stx-10-v2`, the withdraw math is the same. Three changes:
+
+1. No Pyth `update` argument and no `escrow-for` guard: the `ccd015` book has
+   no oracle or escrow.
+2. A `push` at the end, so the remaining MIA goes straight back on the book.
+   Jing left it held until the next `deposit` or `push`, because its push
+   needs the oracle price (`current-floor`); our book prices from par.
+3. Jing's ladder `log-withdraw` and `log-epoch-closed` became the
+   `rung-withdraw` and `rung-epoch-closed` prints (same data, plus
+   `final-proceeds-index`); sBTC → MIA.
+
+### `claim` and helpers
+
+Byte-identical to prod `jing-buy-stx-10-v2`.
+
+- `claim`: needs a position; runs `sync`, then `settle-proceeds` (STX owed and,
+  for a closed round, the MIA back).
+- `own-name` / `expected-name(bps)`: the contract's own name and
+  `mia-rung-<bps>-v1`; `initialize` compares them.
+- `position-of(who)`: the member's saved position, or an empty one (0 shares,
+  current round, scale and index) for a new member, so `deposit` can always
+  add new shares to "existing shares", even on a first deposit.
+
+### `roll-tail`
+
+Closes a sold-out round (called by `sync`). Same logic as Jing's; changes:
+`cancel-offer` instead of `cancel-token-x-deposit`, a `rung-epoch-closed`
+print instead of the ladder `log-epoch-closed`, sBTC → MIA.
+
+1. Cancels any book offer (unreachable today: under-10k leftovers already
+   leave the book). The call runs in `as-contract? ()` with no allowances:
+   the book sends MIA back to the rung and the rung sends nothing, so the
+   empty list is correct and locks the rung out of moving any asset.
+2. `free` = the rung's MIA − `reserved-mia`: this round's leftover dust.
+3. Freezes the round: `epoch-final-proceeds`, `-unfilled`, `-scale`.
+4. `reserved-mia += free`, `held-mia = 0`, and `epoch-reserve` =
+   {`left`: members, `reserve`: `free`, `proceeds`: unpaid STX}.
+5. Prints `rung-epoch-closed`.
+6. Fresh round: `current-proceeds`, carry, shares, members to 0; `epoch` + 1;
+   index back to 1e12.
+
+### `count-reserve-claim(e, back, paid)`
+
+Byte-identical to prod `jing-buy-stx-10-v2`. Runs after a member of closed
+round `e` is paid:
+
+- the last claimer (`left` = 1) deletes the round's `epoch-reserve`;
+- anyone else: `left` − 1, and the MIA (`back`) and STX (`paid`) just paid are
+  subtracted from the reserve, floored at 0 (a rounding guard that cannot
+  trigger);
+- no reserve entry (a round closed by its last withdraw): nothing.
+
+### `settle-proceeds(who)`
+
+Pays a member what it is owed; called by `deposit`, `withdraw` and `claim`.
+Same as Jing's except the ladder `log-payout` became the `rung-payout` print
+(same condition: only when STX or MIA was paid; Jing wrote it as
+`(and (or (> owed u0) (> back u0)) (log-payout ...))`) and sBTC → MIA.
+
+1. Same inputs as `get-position`: the live scale and index for the current
+   round, the frozen `final-scale` / `final-index` for a closed one; shares
+   converted with `carried()`.
+2. `epoch-payout` decides: `back` (MIA) is 0 for the current round (MIA stays
+   until a withdraw), the reserve share (or all of it for the last claimer)
+   for a closed round; `owed` (STX) from `earned()`.
+3. Sends `owed` with an exact `with-stx owed` allowance; `stx-accounted` and,
+   for the current round, `current-proceeds` go down; the carry is cleared if
+   it is the only member.
+4. Sends `back` with a `with-ft` allowance, lowers `reserved-mia`, and calls
+   `count-reserve-claim` for a closed round.
+5. Prints `rung-payout` if anything was paid.
+6. Current round: the position is rewritten at the current scale with
+   `paid-index = upto`. Closed round: the position is deleted.
+
+### `push-to-market(to-push)`
+
+Rewritten for the `ccd015` book.
+
+1. `room` = 10M − what is on the book; `amount` = the smaller of `to-push`
+   and `room`.
+2. `ask` = `ask-for(offer + amount)`: the whole offer's total STX price at the
+   current par.
+3. Guards: something on the book or being added (`u7004`, unreachable); `ask`
+   > 0 (`u7008`): before par is set the ask is 0, so a push before execute
+   places nothing.
+4. With exactly `amount` MIA allowed out: `change-offer` on an existing offer
+   (adds `amount`, or `none` for a pure reprice, and sets the new ask), or
+   `place-offer` when there is none.
+5. Prints `rung-push`; returns `amount`, the MIA actually pushed.
+
+Versus Jing: Jing's checked a pause flag, a 24h escrow cooldown and a Pyth
+floor, deposited sBTC into the Jing market at that floor, returned ok/err and
+printed nothing. Ours prices from the book's par (no oracle, no pause), caps
+the push at the 10M max, reprices through `change-offer`, returns the amount
+pushed, and prints `rung-push`.
+
+### `pull-to-held-mia(amount)`
+
+Called by `withdraw` before paying out. Same logic as Jing's.
+
+- Held MIA covers it: nothing to do.
+- Otherwise it checks held + book covers it (`u7007`, unreachable), cancels
+  the whole book offer (no allowances: the MIA comes back in), and sets
+  `held-mia = held + what was on the book`. `withdraw` then sends `take`, and
+  its closing `push` puts the rest back on the book.
+
+Jing's version read a separate `on-book` (current-cycle deposit + parked
+deposit, since its market has cycles); here that is just `market-size`, so
+`on-book` was removed.
+
 ## How the indexes work
 
 In short: each share tracks two running numbers: MIA left per share
