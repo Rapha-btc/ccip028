@@ -153,7 +153,7 @@
     },
     {
       "label": "ccip028-activate-mia-fair-redemption executed",
-      "actual": "(some u264992)",
+      "actual": "(some u265043)",
       "pass": true
     },
     {
@@ -183,7 +183,7 @@
     },
     {
       "label": "sim-pause-book executed",
-      "actual": "(some u264992)",
+      "actual": "(some u265043)",
       "pass": true
     },
     {
@@ -273,7 +273,7 @@
     },
     {
       "label": "sim-unpause-book executed",
-      "actual": "(some u266000)",
+      "actual": "(some u266051)",
       "pass": true
     },
     {
@@ -312,6 +312,6 @@
       "pass": true
     }
   ],
-  "url": "https://stxer.xyz/simulations/mainnet/c1abb6185eafc77cc90f42cd2c40baa8",
-  "parentHeight": 9693812
+  "url": "https://stxer.xyz/simulations/mainnet/35cbe7071d302c72aa502af58ec11ccd",
+  "parentHeight": 9699489
 }

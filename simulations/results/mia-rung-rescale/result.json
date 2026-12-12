@@ -143,7 +143,7 @@
     },
     {
       "label": "ccip028-activate-mia-fair-redemption executed",
-      "actual": "(some u264992)",
+      "actual": "(some u265043)",
       "pass": true
     },
     {
@@ -162,7 +162,12 @@
       "pass": true
     },
     {
-      "label": "~500 MIA left in the book",
+      "label": "leftover under 10k left the book",
+      "actual": "none",
+      "pass": true
+    },
+    {
+      "label": "~500 MIA refunded to the rung",
       "actual": "499999729",
       "pass": true
     },
@@ -173,7 +178,7 @@
     },
     {
       "label": "rescaled: scale = 1",
-      "actual": "(tuple (ask u919119) (epoch u0) (held-mia u0) (members u1) (pooled u499999729) (proceeds-index u1837321880000000) (resting u499999729) (scale u1) (spread-bps u1000) (total-shares u1000000000) (unfilled-index u499999729000))",
+      "actual": "(tuple (ask u0) (epoch u0) (held-mia u499999729) (members u1) (pooled u499999729) (proceeds-index u1837321880000000) (resting u0) (scale u1) (spread-bps u1000) (total-shares u1000000000) (unfilled-index u499999729000))",
       "pass": true
     },
     {
@@ -247,7 +252,12 @@
       "pass": true
     },
     {
-      "label": "under 1 MIA left in the book",
+      "label": "dust under 10k left the book",
+      "actual": "none",
+      "pass": true
+    },
+    {
+      "label": "under 1 MIA refunded to the rung",
       "actual": "true",
       "pass": true
     },
@@ -292,6 +302,6 @@
       "pass": true
     }
   ],
-  "url": "https://stxer.xyz/simulations/mainnet/2da236e2b8088cb8e70b8194e8556954",
-  "parentHeight": 9693815
+  "url": "https://stxer.xyz/simulations/mainnet/2027d0b14c453988592001c5bf69fd80",
+  "parentHeight": 9699491
 }

@@ -143,7 +143,7 @@
     },
     {
       "label": "ccip028-activate-mia-fair-redemption executed",
-      "actual": "(some u264992)",
+      "actual": "(some u265043)",
       "pass": true
     },
     {
@@ -168,7 +168,7 @@
     },
     {
       "label": "scale after fill 1",
-      "actual": "(tuple (ask u919119) (epoch u0) (held-mia u0) (members u1) (pooled u499999729) (proceeds-index u1837321880000000) (resting u499999729) (scale u1) (spread-bps u1000) (total-shares u1000000000) (unfilled-index u499999729000))",
+      "actual": "(tuple (ask u0) (epoch u0) (held-mia u499999729) (members u1) (pooled u499999729) (proceeds-index u1837321880000000) (resting u0) (scale u1) (spread-bps u1000) (total-shares u1000000000) (unfilled-index u499999729000))",
       "pass": true
     },
     {
@@ -193,7 +193,7 @@
     },
     {
       "label": "scale after fill 2",
-      "actual": "(tuple (ask u919578) (epoch u0) (held-mia u0) (members u2) (pooled u500249422) (proceeds-index u2755982321865107) (resting u500249424) (scale u2) (spread-bps u1000) (total-shares u2001001084) (unfilled-index u249999576000))",
+      "actual": "(tuple (ask u0) (epoch u0) (held-mia u500249424) (members u2) (pooled u500249422) (proceeds-index u2755982321865107) (resting u0) (scale u2) (spread-bps u1000) (total-shares u2001001084) (unfilled-index u249999576000))",
       "pass": true
     },
     {
@@ -218,7 +218,7 @@
     },
     {
       "label": "scale after fill 3",
-      "actual": "(tuple (ask u919578) (epoch u0) (held-mia u0) (members u3) (pooled u500249420) (proceeds-index u3215312012788325) (resting u500249424) (scale u3) (spread-bps u1000) (total-shares u4002007785) (unfilled-index u124999612000))",
+      "actual": "(tuple (ask u0) (epoch u0) (held-mia u500249424) (members u3) (pooled u500249420) (proceeds-index u3215312012788325) (resting u0) (scale u3) (spread-bps u1000) (total-shares u4002007785) (unfilled-index u124999612000))",
       "pass": true
     },
     {
@@ -243,7 +243,7 @@
     },
     {
       "label": "scale after fill 4",
-      "actual": "(tuple (ask u919578) (epoch u0) (held-mia u0) (members u4) (pooled u500249420) (proceeds-index u3444976534881768) (resting u500249424) (scale u4) (spread-bps u1000) (total-shares u8004026839) (unfilled-index u62499718000))",
+      "actual": "(tuple (ask u0) (epoch u0) (held-mia u500249424) (members u4) (pooled u500249420) (proceeds-index u3444976534881768) (resting u0) (scale u4) (spread-bps u1000) (total-shares u8004026839) (unfilled-index u62499718000))",
       "pass": true
     },
     {
@@ -302,6 +302,6 @@
       "pass": true
     }
   ],
-  "url": "https://stxer.xyz/simulations/mainnet/be647bad25ef4b8bddb2b289f15b4f46",
-  "parentHeight": 9693824
+  "url": "https://stxer.xyz/simulations/mainnet/13d7b525f9b59ac5b1f78d027a2afdcc",
+  "parentHeight": 9699490
 }

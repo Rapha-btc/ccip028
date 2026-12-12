@@ -143,7 +143,7 @@
     },
     {
       "label": "ccip028-activate-mia-fair-redemption executed",
-      "actual": "(some u264992)",
+      "actual": "(some u265043)",
       "pass": true
     },
     {
@@ -267,6 +267,6 @@
       "pass": true
     }
   ],
-  "url": "https://stxer.xyz/simulations/mainnet/73804c431436ff44ed253fab6391e174",
-  "parentHeight": 9693822
+  "url": "https://stxer.xyz/simulations/mainnet/5087754a77345e717fd0ec12fb1435c6",
+  "parentHeight": 9699479
 }

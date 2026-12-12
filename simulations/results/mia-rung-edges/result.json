@@ -162,7 +162,7 @@
       "pass": true
     },
     {
-      "label": "rung: deposit below MIN_DEPOSIT -> u7005",
+      "label": "rung: deposit below MIN_DEPOSIT (1k MIA) -> u7005",
       "actual": "(err u7005)",
       "pass": true
     },
@@ -183,7 +183,7 @@
     },
     {
       "label": "CCIP-028 executed with empty rungs",
-      "actual": "(some u264992)",
+      "actual": "(some u265043)",
       "pass": true
     },
     {
@@ -392,6 +392,6 @@
       "pass": true
     }
   ],
-  "url": "https://stxer.xyz/simulations/mainnet/0b246c5f9cce3d35b65525df3dd4330f",
-  "parentHeight": 9693874
+  "url": "https://stxer.xyz/simulations/mainnet/17108125fac6e15a36d9b5cf2dca0b8d",
+  "parentHeight": 9699483
 }

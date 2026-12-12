@@ -32,6 +32,20 @@ rescale sim now checks the refunded leftover instead of a dust offer.
 Clarinet SDK (`npm test`): 94/94.
 
 
+## stxer-mia-rung-scale-epochs.mjs — 170/170
+
+https://stxer.xyz/simulations/mainnet/224b6520d5eddf96016d763d42901a35
+
+One rung (10%), 7 members, every payout checked against an exact pro-rata model.
+
+| Area | Checked |
+| --- | --- |
+| Rescales | 3 in one round: scale 0 → 1 → 2 → 3, members joining, claiming and partly withdrawing between them. |
+| Round changes | Round 0 sells out (index below 1e6) with 6 members left; round 1 ends when its last member withdraws. |
+| Late claimer | A, who joined at scale 0, claims round 0 last after 3 rescales and 2 round changes, and takes the rest of the reserve. |
+| Payouts | Every member within 4 µ of the model; the last claimer is 7 µSTX / 4 µMIA over, the others' rounding dust, as designed. |
+| Totals | Members received exactly the STX that came into the book (21,874,515,507 µSTX). The rung, its reserve and every position end empty. |
+
 ## stxer-mia-rung.mjs — 80/80
 
 https://stxer.xyz/simulations/mainnet/150b569149b33698a4a3efbd816b08b8

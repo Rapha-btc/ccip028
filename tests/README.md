@@ -5,10 +5,10 @@ All suites test the current production sources, pinned in
 
 | Contract | SHA-256 |
 | --- | --- |
-| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `f3e1ed93…` |
+| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `ca029d9f…` |
 | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a…` |
 | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `d0424324…` |
-| `contracts/rungs/mia-rung.clar` | `b0a6314e…` |
+| `contracts/rungs/mia-rung.clar` | `0b0697e8…` |
 | `contracts/rungs/mia-rung-dispatch.clar` | `bdde659c…` |
 
 A changed contract fails every build until its pin is updated there.
@@ -24,7 +24,7 @@ same way (Rendezvous 1.2.0).
 npm ci
 npm test             # all Clarinet SDK suites (builds the projects first)
 npm run test:costs   # the same with cost tracking (receipts carry costs; catches cost-limit failures)
-npm run coverage     # merged coverage of book and vault from the last `npm test`
+npm run coverage     # merged coverage from the last `npm test`; fails if a reachable rung/dispatch/proposal branch is missed
 npm run check        # clarinet check of every generated project (needs the clarinet CLI)
 npm run fuzz:book    # Rendezvous: book invariants
 npm run fuzz:vault   # Rendezvous: vault invariants, then vault properties

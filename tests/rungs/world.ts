@@ -8,6 +8,8 @@
 // wallets funded with MIA before activation. Regular sellers that fill the book
 // are the harness's mock-book-seller contracts.
 import { expect } from 'vitest';
+import { appendFileSync, mkdirSync, writeFileSync } from 'fs';
+import { basename } from 'path';
 import { initSimnet } from '@stacks/clarinet-sdk';
 import { Cl, cvToString } from '@stacks/transactions';
 
@@ -34,8 +36,10 @@ export function simProposal(body: string) {
   return `(impl-trait '${DAO}.proposal-trait.proposal-trait)\n(define-public (execute (sender principal))\n  (begin\n    ${body}\n    (ok true)\n  )\n)\n`;
 }
 
+const written = new Set<string>();
+
 export async function world(extra: [string, string][] = []) {
-  const sim = await initSimnet(MANIFEST, true, { trackCosts: process.env.TEST_COSTS === '1' });
+  const sim = await initSimnet(MANIFEST, true, { trackCoverage: true, trackCosts: process.env.TEST_COSTS === '1' });
   const accounts = sim.getAccounts();
   const D = accounts.get('deployer')!;
   const APPROVERS = [1, 2, 3, 4, 5].map(function w(i) { return accounts.get(`wallet_${i}`)!; });
@@ -98,7 +102,15 @@ export async function world(extra: [string, string][] = []) {
   function sendStx(amount: bigint, to: string) {
     expect(sim.transferSTX(amount, to, D).result.type).toBe('ok');
   }
-  function count() { return checks; }
+  // count() ends every test: it also writes the test's coverage for
+  // `npm run coverage` (first write per file this run replaces a stale report)
+  function count() {
+    const out = `tests/.build/reports/rungs/${basename(expect.getState().testPath ?? 'rungs')}.lcov`;
+    mkdirSync('tests/.build/reports/rungs', { recursive: true });
+    if (written.has(out)) appendFileSync(out, sim.collectReport(false, '').coverage);
+    else { writeFileSync(out, sim.collectReport(false, '').coverage); written.add(out); }
+    return checks;
+  }
 
   // The DAO: Direct Execute with the 5 approvers and threshold 3, as in the
   // activation suite, but with a far sunset (like mainnet's) instead of the
