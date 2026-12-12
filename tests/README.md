@@ -8,7 +8,7 @@ All suites test the current production sources, pinned in
 | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `ca029d9f…` |
 | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a…` |
 | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `d0424324…` |
-| `contracts/rungs/mia-rung.clar` | `0b0697e8…` |
+| `contracts/rungs/mia-rung.clar` | `0b2e30e5…` |
 | `contracts/rungs/mia-rung-dispatch.clar` | `bdde659c…` |
 
 A changed contract fails every build until its pin is updated there.

@@ -303,7 +303,7 @@ with 0 shares. A round also ends when its last member withdraws.
 
 ## Events
 
-`rung-initialize`, `rung-deposit`, `rung-withdraw`, `rung-rescale` (epoch, new scale, indexes, shares), `rung-push` (MIA added, new
+`rung-initialize`, `rung-deposit` (with `held`, MIA still off the book), `rung-withdraw` (with `held`), `rung-rescale` (epoch, new scale, indexes, shares), `rung-push` (MIA added, new
 offer size, new ask), `rung-payout` (STX and MIA paid, with the round), and
-`rung-epoch-closed` (sold-out roll with reserve, proceeds and members, or the
-last member out). One SecondLayer subscription indexes all 10 rungs.
+`rung-epoch-closed` (sold-out roll with reserve, proceeds, members and
+`final-proceeds-index`, or the last member out). One SecondLayer subscription indexes all 10 rungs.
