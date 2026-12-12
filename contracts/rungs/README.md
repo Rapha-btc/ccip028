@@ -316,7 +316,15 @@ Called by `withdraw` before paying out. Same logic as Jing's.
   `held-mia = held + what was on the book`. `withdraw` then sends `take`, and
   its closing `push` puts the rest back on the book.
 
-Jing's version read a separate `on-book` (current-cycle deposit + parked
+Versus Jing's `pull-to-held-sats`: Jing pulled out only the `gap`
+(`amount − held`) with `withdraw-token-x`, and cancelled the whole deposit
+only when the rest would fall under its minimum. The `ccd015` book cannot take
+part of an offer out (`change-offer` only adds MIA), so ours always cancels
+the whole offer and `withdraw`'s closing `push` puts the rest back; no `gap`
+is needed. The only cost: the re-placed offer goes behind same-price ties
+(rungs skip the 2-block age rule, so it is fillable again at once).
+
+Jing's version also read a separate `on-book` (current-cycle deposit + parked
 deposit, since its market has cycles); here that is just `market-size`, so
 `on-book` was removed.
 
