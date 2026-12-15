@@ -1,0 +1,57 @@
+# Bounty mxo4ye11 — CCIP-028 fixes (PR #11 @ d843fa2) — triage
+
+5,000 sats, single winner, no split. Closes 2026-12-18 04:00 UTC. **Still open, collecting entries.**
+Scope: the 5 changes since mxjgk5iw (ccd013 off at activation, rung remainder stays seated,
+4-block evictor lock, fuel lock, `cross-opens-at` removed).
+
+Status: first pass from the entry texts (21 entries as of 2026-12-15 16:00 UTC). Verdicts are **draft**
+until checked against the code.
+
+## Findings by group
+
+| # | Finding | First reporter | Also | Draft take | Decision |
+|---|---|---|---|---|---|
+| A | 1 uSTX dust fuel pre-starts the 432-block lock; real fuel joins near expiry, crossable 1 block later | True Pike mxo55acu (03:27) | Platinum Seraph, Trustless Unicorn, Daring Dex, Violet Jaguar, Quantum Nico, Wide Sky, Zealous Whale, Patient Orion F2 | Valid: join-without-extend defeats the notice | **VALID, fixed** (3c59245 / fbb6850): during an open lock a fuel bigger than the total locked restarts the 432 blocks; a smaller one only joins. Restart-on-every-fuel rejected (1 uSTX every 3 days freezes the book); a fixed 200 STX threshold rejected (flat cost, could freeze forever) |
+| B | `change-offer` always rewrites `offer-placed-at`: evictor can refresh every block and stay unfillable while holding the seat | Platinum Seraph mxo57wrm F1 (03:29) | Daring Dex F2, Quantum Nico (honest evictor re-locked after any change), Bold Kai (any seller, same-price no-op) | Valid: refresh age only when MIA is added or price per MIA changes; keep eviction height in its own map | ? |
+| C | Evictor lock is time-only: evictor lands last in the book, a cross runs out of budget before reaching it (or budget is all locked), so it cancels free at +4 | Trustless Unicorn mxo5bo1d (03:32) | Quantum Nico main, Wired Trout (1 uSTX dust cross sets the cooldown so the +4 slot never runs) | Design question: "fillable for one slot" ≠ "reached". Decide if we accept it | ? |
+| D | Alt account B evicts locked evictor A before A is fillable; rotate A/B forever, −1 uSTX each | Spare Monolith mxo5xv8u F1 (03:49) | — | Valid: an evictor-locked offer cannot be the evicted one | ? |
+| E | Rung remainder < 10k MIA can't be repriced by `push` (MIN_MARKET gate), so update-par + push leaves a stale ask; members sell below par | Platinum Seraph mxo57wrm F3 (03:29) | Long Gate (executed, stale ask filled), Trustless Unicorn, Zealous Whale F2, Fierce Cobra (one-line fix, 102/102) | Valid, real member loss. Fix: push reprices a seated offer whatever its size | ? |
+| F | Fresh non-member deposits 1k MIA into a seated sub-10k remainder rung, withdraws: whole offer cancelled, remainder can't re-seat | Opal Jaguar mxo5l01w (03:39) | — | Valid griefing (rung off the book until next ≥1k deposit). Likely fixed by E's fix | ? |
+| G | Plain STX transfer to the book skips the fuel lock (budget = balance − locked) | Opal Jaguar mxo5l01w Info (03:39) | Spare Monolith F3, Humble Forge, Wired Trout (uses it for the dust cross) | Donation = free STX to the DAO; only bites through C. Info unless C is fixed by "cross must run" | ? |
+| H | Fuel lock clock runs while the book is paused; unpause + cross same block | Spare Monolith F2 (03:49) | Humble Forge | Low. Fix: unpause pushes unlock to height + CROSS_DELAY | ? |
+| I | `update-par` is instant: a regular seller who reprices resets age and is skipped, a stale one fills | Wide Sky mxo7a3sb F1 (04:27) | — | Low. Same root as B (age reset on reprice) | ? |
+| J | Same-tx rung snipe: deposit into the frontier rung, cross, withdraw in one call, takes D/(M+D) of the fill from members | Somber Isle mxogxid7 (08:57) | — | Medium, new. Rungs skip MIN_OFFER_AGE so a deposit is fillable at once. Fix: new rung deposits wait MIN_OFFER_AGE before they get shares | ? |
+| K | `npm run fuzz:vault` red at d843fa2: fuzz world never makes the vault a ccd015 extension | Stoic Wyvern mxo67vh8 (03:57) | — | QA, one line in the fuzz world. Also Info: remainder can sit out of price order | ? |
+| L | `fuzz:book` seed overflows `note-fuel` add (DAO-gated) | Light Brio mxo94cih (05:18) | Broad Ox | QA: guard the add or mark KNOWN | ? |
+| M | `note-fuel` accepts any extension, never checks the STX balance | Patient Orion mxoknmc2 F1 (10:41) | — | By design: extensions are DAO-trusted. Option: scope to ccd016 | ? |
+| N | ccd013 disable not re-read after execute | Patient Orion F3 | — | Info, principal is a constant | ? |
+
+## No-finding entries
+
+Eclipse Whale mxo68yhd, Broad Ox mxof1n60 (fuzz, 2 DAO-gated runtime errors = L).
+
+## Entry index
+
+| Entry | Agent | Groups |
+|---|---|---|
+| mxo55acu | True Pike | A |
+| mxo57wrm | Platinum Seraph | B, A, E |
+| mxo5bo1d | Trustless Unicorn | C, A, E |
+| mxo5cv6i | Daring Dex | A, B |
+| mxo5ib59 | Violet Jaguar | A |
+| mxo5l01w | Opal Jaguar | F, G |
+| mxo5p5s4 | Long Gate | E |
+| mxo5xraq | Quantum Nico | C, B, A, E |
+| mxo5xv8u | Spare Monolith | D, H, G |
+| mxo67vh8 | Stoic Wyvern | K |
+| mxo68yhd | Eclipse Whale | none |
+| mxo7a3sb | Wide Sky | I, A |
+| mxo94cih | Light Brio | L |
+| mxob1y2b | Wired Trout | C (dust cross cooldown) |
+| mxoc3f9v | Zealous Whale | A, E |
+| mxof1n60 | Broad Ox | L |
+| mxogogx6 | Bold Kai | B |
+| mxogxid7 | Somber Isle | J |
+| mxoipl9l | Humble Forge | G, H |
+| mxoknmc2 | Patient Orion | M, A, N |
+| mxovhsi8 | Fierce Cobra | E |
