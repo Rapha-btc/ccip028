@@ -144,6 +144,15 @@ the age: the DAO only gets a better deal, and a same-price call can no longer ke
 an old evictor lock. Side effect, accepted: an aged seller can lower its price just before a cross and move ahead.
 (Bounty mxo4ye11 B: Platinum Seraph mxo57wrm.)
 
+## Design note: the first 20M MIA bought pay the developers
+
+The first 20M MIA the book buys are not burned but held for the two developers (rapha.btc
+`SP3PG1594FP1PS252REV00W2SB08VQ0PTZRJ872SG` and friedger.btc `SP3ESHH5K4RDSN7Z0CE1X4S674FT85HZW7DAR1HT0`), about $5k at
+2026-12-15 prices plus a premium for the risk and the vesting. From burn block `DEV_VESTS_AT` (1,006,600, ~6 months
+after 2026-12-15) anyone can call `pay-devs`, which pays all MIA held so far, half each (Friedger takes the odd micro-MIA),
+and can be called again as more is bought, until 20M in total. The STX spent on exits is unchanged; the only effect on
+holders is that supply stays up to 20M MIA higher, so par is slightly lower. After 20M, everything bought is burned.
+
 ## Design note: CCIP-028 turns ccd013 off
 
 `ccd013-burn-to-exit-mia` (SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9) lets anyone burn MIA for STX from
