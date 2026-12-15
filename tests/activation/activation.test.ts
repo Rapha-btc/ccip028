@@ -186,7 +186,8 @@ test('permissionless funding, maker placement, expired-window swap, book funding
   expect(cvToString(w.read(BOOK, 'get-locked-fuel'))).toBe('u0');
   ok(w.call(BOOK, 'cross-book'));
   expect(w.stx(w.stranger) - before).toBe(100000000n);
-  expect(w.read('mock-mia', 'get-burned')).toEqual(Cl.uint(mia));
+  // the first 2,000 uMIA (test-scale dev cap) are kept for the developers, the rest is burned
+  expect(w.read('mock-mia', 'get-burned')).toEqual(Cl.uint(mia - 2000n));
   expect(w.ft(`${w.deployer}.${VAULT}`)).toBe(0n);
   expect(w.stx(`${w.deployer}.${VAULT}`)).toBe(0n);
 });

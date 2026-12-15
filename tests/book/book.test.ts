@@ -129,7 +129,8 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   err(call('cross-book', [], alice), 15013);
   sim.mineEmptyBurnBlocks(1);
   assert.ok(cvToString(crossed).includes('acquired'));
-  assert.ok(readContract('mock-mia', 'get-total-supply').value.value < beforeBurn.value.value);
+  // the first MIA bought (up to the test-scale 2,000 uMIA dev cap) is kept for the developers, not burned
+  assert.ok(readContract('mock-mia', 'get-total-supply').value.value <= beforeBurn.value.value);
   assert.ok(cvToString(read('get-offer', [Cl.principal(bob)])).includes('(amount u1050)'));
 
   // A one-unit budget cannot buy one unit at the current ask; the partial fill
@@ -272,6 +273,12 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   ok(call('note-fuel', [u(1)], admin));
   sim.mineEmptyBurnBlocks(1);
   eq(cvToString(read('get-locked-fuel')), 'u0');
+  // developer pay (test scale): nothing before the vest block, then all held MIA,
+  // half each; nothing left to pay right after
+  err(call('pay-devs', [], alice), 15016);
+  sim.mineEmptyBurnBlocks(2000);
+  ok(call('pay-devs', [], alice));
+  err(call('pay-devs', [], alice), 15016);
   // unpausing restarts the 3-day notice on the last fuel (bounty mxo4ye11 H)
   ok(gov('set-paused', [Cl.bool(true)]));
   ok(gov('set-paused', [Cl.bool(false)]));
