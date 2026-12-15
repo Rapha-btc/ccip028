@@ -95,7 +95,9 @@ restart on every fuel would let anyone keep the budget frozen with 1 uSTX every 
 uSTX fuel open a lock that a real fuel joins just before it ends, crossable 1 block later. With the "bigger than locked"
 rule a dust lock cannot shorten a real fuel's notice, and keeping the budget frozen costs more than the whole locked
 amount each round. A smaller fuel joining late gets less notice, but sellers already saw a larger amount announced. STX
-already unlocked stays crossable. (Bounty mxo4ye11 A: True Pike mxo55acu.) `dao-recall-stx` clears the
+already unlocked stays crossable. (Bounty mxo4ye11 A: True Pike mxo55acu.) Unpausing the book restarts the 3 days on
+the last fuel, since sellers could not place offers while it was paused; as `fuel-locked` keeps the last fuel's amount,
+this can re-lock up to that amount for 3 days (bounty mxo4ye11 H: Spare Monolith mxo5xv8u). `dao-recall-stx` clears the
 lock, since it empties the book.
 
 ## Design note: no rung MIA leaves the book in the day before a fuel unlocks
