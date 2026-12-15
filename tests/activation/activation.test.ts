@@ -13,6 +13,7 @@ const DIRECT = `${DAO}.ccd001-direct-execute`;
 const TREASURY = `${DAO}.ccd002-treasury-mia-rewards-v3`;
 const BACKING = ['ST3NBRSFKX28FQ2ZJ1MAKX58HKHSDGNV5N7R21XCP', 'STNHKEPYEPJ8ET55ZZ0M5A34J0R3N5FM2CMMMAZ6'];
 
+const CCD013 = 'SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.ccd013-burn-to-exit-mia';
 function result(receipt: any) { return cvToString(receipt.result); }
 // clarinet-sdk 4 returns (ok true) for a deploy; 3.x returned true
 const deployed = (receipt: any) => ['true', '(ok true)'].includes(result(receipt));
@@ -38,7 +39,7 @@ async function setup() {
   function activate() { for (const who of approvers.slice(0, 3)) ok(signal(who)); }
   function stx(who: string) { return sim.getAssetsMap().get('STX')?.get(who) ?? 0n; }
   function ft(who: string) { return read('mock-ft', 'get-balance', [Cl.principal(who)]).value.value; }
-  function extension(name: string) { return cvToString(read(BASE_DAO, 'is-extension', [cp(name)])); }
+  function extension(name: string) { return cvToString(read(BASE_DAO, 'is-extension', [name.includes('.') ? Cl.principal(name) : cp(name)])); }
   ok(call('bootstrap', 'configure', [Cl.list(approvers.map(function principal(who) { return Cl.principal(who); }))], deployer));
   ok(call(BASE_DAO, 'construct', [cp('bootstrap')], DAO));
   return { sim, deployer, approvers, stranger, cp, call, read, signal, activate, stx, ft, extension };
@@ -53,6 +54,7 @@ test('strangers, deployer and approvers cannot invoke activation directly or thr
   }
   expect(result(w.signal(w.stranger))).toBe('(err u1001)');
   expect(w.extension(VAULT)).toBe('false');
+  expect(w.extension(CCD013)).toBe('true');
   expect(cvToString(w.read(BOOK, 'get-par-scaled'))).toBe('u0');
 });
 
@@ -75,6 +77,8 @@ test('three distinct approvers activate without a vote; duplicates do not count;
   // crossing opens 432 burn blocks (3 days) after this first update-par
   expect(cvToString(w.read(BOOK, 'get-info'))).toContain('(par-scaled u');
   expect(w.extension(VAULT)).toBe('true');
+  // ccd013 is off: the book is the only redemption path (bounty mxjgk5iw, mxmif5jw)
+  expect(w.extension(CCD013)).toBe('false');
   expect(w.extension(BOOK)).toBe('false');
   expect(w.extension(PROPOSAL)).toBe('false');
   expect(w.read(BOOK, 'get-par-scaled')).toEqual(par);
@@ -131,6 +135,7 @@ test('failed par initialization rolls back extension, allowlist, proposal execut
   ok(w.signal(w.approvers[0])); ok(w.signal(w.approvers[1]));
   expect(result(w.signal(w.approvers[2]))).toBe('(err u15012)');
   expect(w.extension(VAULT)).toBe('false');
+  expect(w.extension(CCD013)).toBe('true');
   expect(cvToString(w.read(TREASURY, 'is-allowed', [w.cp('mock-ft')]))).toBe('false');
   expect(cvToString(w.read(BASE_DAO, 'executed-at', [w.cp(PROPOSAL)]))).toBe('none');
   expect(cvToString(w.read(DIRECT, 'get-signals', [w.cp(PROPOSAL)]))).toBe('u2');

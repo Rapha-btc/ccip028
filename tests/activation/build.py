@@ -34,6 +34,7 @@ BOOTSTRAP = f'''
  (begin
   (asserts! (is-eq contract-caller '{DAO}.base-dao) (err u1))
   (try! (contract-call? '{DAO}.base-dao set-extension '{DAO}.ccd001-direct-execute true))
+  (try! (contract-call? '{DAO}.base-dao set-extension 'SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.ccd013-burn-to-exit-mia true))
   (map enable (var-get approvers))
   (try! (contract-call? '{DAO}.ccd001-direct-execute set-signals-required u3))
   (try! (contract-call? '{DAO}.ccd001-direct-execute set-sunset-block (+ block-height u1000)))
