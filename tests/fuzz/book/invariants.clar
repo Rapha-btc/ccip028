@@ -107,8 +107,8 @@
 ;; ============================================================================
 
 (define-read-only (invariant-stx-conserved)
-  ;; dao-recall-stx moves the whole book balance to the mining treasury
-  (is-eq (+ (stx-get-balance current-contract) (stx-get-balance MINING_TREASURY))
+  ;; dao-recall-stx moves the whole book balance to the rewards treasury (bounty mxjgk5iw, mxkpr9z3)
+  (is-eq (+ (stx-get-balance current-contract) (stx-get-balance REWARDS_TREASURY))
          (- (var-get rv-funded) (var-get total-spent-ustx))))
 
 ;; ============================================================================
