@@ -21,8 +21,8 @@ test('uninitialized rung at execute, under-10k pooling, full-book entry', async 
   const xm = mia(X);
   call('X withdraws all: 5k left drops under 10k', X, r, 'withdraw', [Cl.uint(10000000n * M)]);
   check('X got 5k', mia(X) - xm, 5000n * M);
-  check('5k cannot go back in the book', offer(r), 'none');
-  check('5k waits in the rung', mia(r), 5000n * M);
+  check('5k stays seated: only X\'s share leaves the book (bounty mxo4ye11 F)', field(offer(r), 'amount'), 5000n * M);
+  check('nothing waits in the rung', mia(r), 0n);
   const ym = mia(Y), zm = mia(Z);
   call('Y withdraws all', Y, r, 'withdraw', [Cl.uint(10000000n * M)]);
   call('Z withdraws all', Z, r, 'withdraw', [Cl.uint(10000000n * M)]);

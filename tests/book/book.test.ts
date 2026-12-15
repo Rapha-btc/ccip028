@@ -159,6 +159,15 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   sim.mineEmptyBurnBlocks(2);
   // bob re-places at par: the worst offer the full-book section below evicts
   ok(call('place-offer', [u(1050), u(parFor(1050))], bob));
+  // a rung cheaper than bob reduces its offer and stays seated ahead of bob
+  // (reduce-offer, bounty mxo4ye11 F), then leaves
+  const rung5 = 'mia-rung-500-v1';
+  ok(sim.callPublicFn(rung5, 'initialize', [u(500)], carol));
+  ok(sim.callPublicFn(rung5, 'deposit', [u(10_000_000_000n)], carol));
+  ok(sim.callPublicFn(rung5, 'withdraw', [u(4_000_000_000n)], carol));
+  assert.ok(cvToString(read('get-offer', [cp(rung5)])).includes('(amount u6000000000)'));
+  ok(sim.callPublicFn(rung5, 'withdraw', [u(10_000_000_000n)], carol));
+  eq(cvToString(read('get-offer', [cp(rung5)])), 'none');
 
   // Fill the 40 regular slots, reject an equal-or-worse newcomer, then
   // admit a strictly cheaper offer and refund the evicted owner's MIA.
@@ -188,6 +197,13 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   // at its own 10k MIA minimum, and is never the offer a regular one evicts.
   ok(sim.callPublicFn(rung, 'initialize', [u(1000)], carol));
   ok(sim.callPublicFn(rung, 'deposit', [u(10_000_000_000n)], carol));
+  assert.ok(cvToString(read('get-offer', [cp(rung)])).includes('(amount u10000000000)'));
+  eq(read('get-offer-count').value, 41n);
+  // a member withdraw takes only its share off the rung's offer: the rest stays seated
+  // even under the 10k minimum (reduce-offer, bounty mxo4ye11 F), then tops back up
+  ok(sim.callPublicFn(rung, 'withdraw', [u(5_000_000_000n)], carol));
+  assert.ok(cvToString(read('get-offer', [cp(rung)])).includes('(amount u5000000000)'));
+  ok(sim.callPublicFn(rung, 'deposit', [u(5_000_000_000n)], carol));
   assert.ok(cvToString(read('get-offer', [cp(rung)])).includes('(amount u10000000000)'));
   eq(read('get-offer-count').value, 41n);
   err(sim.callPublicFn(maker(40), 'place', [u(1000), u(1)], admin), 15003);
@@ -234,6 +250,8 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   // (the vault) reports a fuel; a fuel inside an open lock joins it and restarts the
   // clock only if it is bigger than what is already locked (mxo4ye11 A: dust lock).
   err(call('note-fuel', [u(5)], alice), 15000);
+  // reduce-offer is for rungs only (bounty mxo4ye11 F)
+  err(call('reduce-offer', [u(1), u(1)], alice), 15000);
   ok(call('note-fuel', [u(5)], admin));
   eq(cvToString(read('get-locked-fuel')), 'u5');
   sim.mineEmptyBurnBlocks(100);

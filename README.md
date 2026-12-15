@@ -79,6 +79,12 @@ take a 10k MIA rung off the book with a 1 µSTX cross, and `push` could not re-s
 mxjgk5iw, first reported by mxjhbhqz). A tiny remainder causes no stuck cross: a budget that buys 0 of it skips it. The 10k
 minimum still applies to seat a rung or add to it; a closed round's remainder is pulled back by `roll-tail` as before.
 
+A member withdraw takes only what it needs off the rung's seated offer: `reduce-offer` (rungs only) gives that MIA back
+and keeps the rest seated, repriced at par, even under 10k. Before, a withdraw cancelled the whole offer and a rest under
+10k could not be re-seated, so anyone could take a rung off the book with a 1k deposit and an immediate withdraw. The
+whole offer is still cancelled when the withdraw needs all of it or the rest is too small to price (bounty mxo4ye11 F:
+Opal Jaguar mxo5l01w).
+
 ## Design note: fueled STX waits 3 days before crossing
 
 The vault sends STX to the book with a plain transfer, which the book cannot see, so `fuel-fair-book` reports each fuel to

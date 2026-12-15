@@ -31,13 +31,13 @@ test('rung deposits and withdrawals while the book is paused', async function ()
   check('paid from MIA waiting in the rung: offer untouched', field(offer(r), 'amount'), ONE);
   check('500k still waits in the rung', mia(r), 500000n * M);
   const ym1 = mia(Y);
-  call('Y withdraws 800k: more than waits, so the offer is cancelled while paused', Y, r, 'withdraw', [Cl.uint(800000n * M)]);
+  call('Y withdraws 800k: more than waits, so 300k comes off the offer while paused', Y, r, 'withdraw', [Cl.uint(800000n * M)]);
   check('Y got 800k', mia(Y) - ym1, 800000n * M);
-  check('offer cancelled, cannot re-place while paused', offer(r), 'none');
-  check('rest waits in the rung', mia(r), 700000n * M);
+  check('offer reduced, 700k stays seated (bounty mxo4ye11 F)', field(offer(r), 'amount'), 700000n * M);
+  check('nothing waits in the rung', mia(r), 0n);
 
   w.executeVia(UNPAUSE);
-  call('anyone pushes after unpause', X, r, 'push', [], '(ok true)');
+  call('anyone pushes after unpause: reprice only', X, r, 'push', [], '(ok false)');
   check('700k back in the book', field(offer(r), 'amount'), 700000n * M);
   const ym = mia(Y), xm2 = mia(X);
   call('Y withdraws all', Y, r, 'withdraw', [Cl.uint(10000000n * M)]);
