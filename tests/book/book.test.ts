@@ -272,6 +272,12 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   ok(call('note-fuel', [u(1)], admin));
   sim.mineEmptyBurnBlocks(1);
   eq(cvToString(read('get-locked-fuel')), 'u0');
+  // unpausing restarts the 3-day notice on the last fuel (bounty mxo4ye11 H)
+  ok(gov('set-paused', [Cl.bool(true)]));
+  ok(gov('set-paused', [Cl.bool(false)]));
+  eq(cvToString(read('get-locked-fuel')), 'u1002');
+  sim.mineEmptyBurnBlocks(432);
+  eq(cvToString(read('get-locked-fuel')), 'u0');
 
   const sourcePath = resolve(testDir, '../../contracts/extensions/ccd015-redemption-book-mia-stx.clar');
   const source = readFileSync(sourcePath, 'utf8');
