@@ -180,6 +180,10 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   err(sim.callPublicFn(maker(39), 'change', [u(2)], admin), 15015);
   ok(sim.callPublicFn(maker(39), 'change', [u(1)], admin));
   sim.mineEmptyBurnBlocks(2);
+  // fillable now, but still locked for one more cross slot (4 blocks in all)
+  eq(cvToString(read('evictor-locked?', [cp(maker(39))])), 'true');
+  err(sim.callPublicFn(maker(39), 'cancel', [], admin), 15015);
+  sim.mineEmptyBurnBlocks(2);
   eq(cvToString(read('evictor-locked?', [cp(maker(39))])), 'false');
   err(sim.callPublicFn(maker(40), 'place', [u(1000), u(2)], admin), 15003);
   eq(read('get-offer-count').value, 40n);

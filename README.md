@@ -101,7 +101,7 @@ contract change.
 A full book accepts a strictly better offer and evicts the worst one. Before this, the newcomer could cancel inside its
 2-block age window (when it cannot be filled yet), get its MIA back and evict the same victim again each time it
 re-placed, for gas only (bounty mxjgk5iw, mxjk3qo3, reproduced by mxjm7a2). Now `place-offer` marks an offer that evicted
-someone (`evictor`); while that offer is younger than `MIN_OFFER_AGE` (`evictor-locked?`), `cancel-offer` and a
+someone (`evictor`); while that offer is younger than `MIN_OFFER_AGE` + `CROSS_COOLDOWN` (4 blocks, `evictor-locked?`, so it is fillable for at least one cross slot before it can leave), `cancel-offer` and a
 `change-offer` that raises its price per MIA fail with `u15015`. Lowering the price or adding MIA stays allowed. Every
 `place-offer` clears the old mark first, so only offers that actually evicted are locked; everyone else can still change
 their mind freely.
