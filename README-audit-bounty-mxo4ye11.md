@@ -1,11 +1,19 @@
 # Bounty mxo4ye11 — CCIP-028 fixes (PR #11 @ d843fa2) — triage
 
-5,000 sats, single winner, no split. Closes 2026-12-18 04:00 UTC. **Still open, collecting entries.**
+5,000 sats, single winner, no split. Closes 2026-12-18 04:00 UTC. **Closed.**
 Scope: the 5 changes since mxjgk5iw (ccd013 off at activation, rung remainder stays seated,
 4-block evictor lock, fuel lock, `cross-opens-at` removed).
 
 Status: first pass from the entry texts (21 entries as of 2026-12-15 16:00 UTC). Verdicts are **draft**
 until checked against the code.
+
+## Winner: PAID
+
+**Somber Isle** (mxogxid7, SP3DYQMQ74WCT8595PVA127P0YZYVR489YQE7YD6Q), J: a rung can be blocked (filled to its cap, then
+withdraw + cross in one call). 5,000 sats, tx c40f5750adebf61f0b53cf6d144831879b1bad89377788b7e51b802eb777ac40.
+
+Tips: True Pike 4,000 (A, first + 3k bonus, tx 0cf1d23d…), Platinum Seraph 2,000 (B + E, tx 336e87b7…), Opal Jaguar
+1,000 (F, tx 51593ce5…), Spare Monolith 1,000 (H, tx a0257d01…). Total 13,000 sats.
 
 ## Fixed findings
 
