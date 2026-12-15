@@ -116,6 +116,14 @@ someone (`evictor`); while that offer is younger than `MIN_OFFER_AGE` + `CROSS_C
 `place-offer` clears the old mark first, so only offers that actually evicted are locked; everyone else can still change
 their mind freely.
 
+## Design note: `change-offer` restarts the offer age only when MIA is added or the price goes up
+
+An offer must be `MIN_OFFER_AGE` old to be filled. `change-offer` restarts that age only when it adds MIA (new MIA must
+wait like a new offer) or raises the price per MIA (no last-second raise before a cross). A lower or same price keeps
+the age: the DAO only gets a better deal, and a same-price call can no longer keep an offer unfillable forever or re-arm
+an old evictor lock. Side effect, accepted: an aged seller can lower its price just before a cross and move ahead.
+(Bounty mxo4ye11 B: Platinum Seraph mxo57wrm.)
+
 ## Design note: CCIP-028 turns ccd013 off
 
 `ccd013-burn-to-exit-mia` (SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9) lets anyone burn MIA for STX from

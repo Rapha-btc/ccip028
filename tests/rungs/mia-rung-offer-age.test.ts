@@ -4,7 +4,7 @@ import { test } from 'vitest';
 import { Cl } from '@stacks/transactions';
 import { world, ask, field, M, PS, ONE } from './world';
 
-test('a fresh regular offer at par cannot be evicted-and-crossed in one block; change-offer restarts the clock', async function () {
+test('a fresh regular offer at par cannot be evicted-and-crossed in one block; adding MIA restarts the clock, a lower price does not', async function () {
   const w = await world();
   const { X, Y, Z, R, BOOK, check, call, read, stx, offer } = w;
   w.initAll();
@@ -30,8 +30,10 @@ test('a fresh regular offer at par cannot be evicted-and-crossed in one block; c
   check('attacker X got nothing', stx(X) - xs, 0n);
   check('X offer still in the book', field(offer(X), 'amount'), ONE);
 
-  call('X reprices with change-offer: clock restarts', X, BOOK, 'change-offer', [Cl.none(), Cl.uint(ONE * par / PS - 1n)]);
-  check('X not fillable after change-offer', fillable(X), 'false');
+  call('X lowers its price: keeps its age (bounty mxo4ye11 B)', X, BOOK, 'change-offer', [Cl.none(), Cl.uint(ONE * par / PS - 1n)]);
+  check('X still fillable after a lower price', fillable(X), 'true');
+  call('X adds MIA: clock restarts', X, BOOK, 'change-offer', [Cl.some(Cl.uint(M)), Cl.uint(ONE * par / PS - 1n)]);
+  check('X not fillable after adding MIA', fillable(X), 'false');
   w.advance(2);
   check('X fillable 2 burn blocks later', fillable(X), 'true');
   call('cross after 2 burn blocks', Z, BOOK, 'cross-book');
