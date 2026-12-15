@@ -97,8 +97,9 @@ lock, since it empties the book.
 A seated rung keeps its ask until its `push` runs, and `push` reprices it at the current par. Activation already pushes all
 10 rungs right after its `update-par`. Any later proposal that calls `update-par` must also call `push` on the 10 rungs in
 the same transaction (as activation does); otherwise a cross landing before the pushes fills the rungs at the old par
-(bounty mxjgk5iw, finding mxjhuagd). `push` is permissionless, but only the same-transaction push closes the window. No
-contract change.
+(bounty mxjgk5iw, finding mxjhuagd). `push` is permissionless, but only the same-transaction push closes the window.
+`push` reprices a seated offer whatever its size, including a partial-fill remainder under `MIN_MARKET`; held MIA is added
+only when the total reaches `MIN_MARKET` (bounty mxo4ye11 E: Platinum Seraph mxo57wrm).
 
 ## Design note: why crossing has a 2-block cooldown
 
