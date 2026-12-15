@@ -7,6 +7,18 @@ Scope: the 5 changes since mxjgk5iw (ccd013 off at activation, rung remainder st
 Status: first pass from the entry texts (21 entries as of 2026-12-15 16:00 UTC). Verdicts are **draft**
 until checked against the code.
 
+## Fixed findings
+
+| # | Bug | Our fix | First | Also |
+|---|---|---|---|---|
+| A | 1 uSTX fuel shortens the 3-day notice | a fuel bigger than the open lock restarts the clock (3c59245) | True Pike | Platinum Seraph, Trustless Unicorn, Daring Dex, Violet Jaguar, Quantum Nico, Wide Sky, Zealous Whale, Patient Orion |
+| B | `change-offer` resets the age even at the same price | age restarts only on added MIA or a higher price (4eb45eb) | Platinum Seraph | Daring Dex, Quantum Nico, Bold Kai |
+| E | rung remainder under 10k not repriced, sold below par | `push` always reprices a seated offer (a53c954) | Platinum Seraph | Long Gate, Trustless Unicorn, Zealous Whale, Fierce Cobra |
+| F | outsider deposit + withdraw takes a rung off the book | book `reduce-offer`: a withdraw takes only what it needs (f2a814f) | Opal Jaguar | — |
+| H | fuel notice runs while the book is paused | unpause restarts the 3-day clock (a529dad) | Spare Monolith | Humble Forge |
+| J | rung snipe / fill to cap then withdraw + cross | no rung MIA off the book from 144 blocks before a fuel unlock to 4 after (ee09f6e) | Somber Isle | — |
+| K | `fuzz:vault` red (test only) | fuzz world registers the vault as an extension (a0f5ed9) | Stoic Wyvern | — |
+
 ## Findings by group
 
 | # | Finding | First reporter | Also | Draft take | Decision |
