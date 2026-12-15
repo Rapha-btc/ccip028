@@ -172,6 +172,15 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   eq(read('get-offer-count').value, 40n);
   ok(sim.callPublicFn(maker(39), 'place', [u(2000), u(1)], admin));
   eq(cvToString(read('get-offer', [Cl.principal(bob)])), 'none');
+  // bounty mxjgk5iw (mxjk3qo3): the evictor cannot undo the eviction inside
+  // the age window, neither by cancelling nor by raising its price per MIA
+  eq(cvToString(read('evictor-locked?', [cp(maker(39))])), 'true');
+  eq(cvToString(read('evictor-locked?', [cp(maker(0))])), 'false');
+  err(sim.callPublicFn(maker(39), 'cancel', [], admin), 15015);
+  err(sim.callPublicFn(maker(39), 'change', [u(2)], admin), 15015);
+  ok(sim.callPublicFn(maker(39), 'change', [u(1)], admin));
+  sim.mineEmptyBurnBlocks(2);
+  eq(cvToString(read('evictor-locked?', [cp(maker(39))])), 'false');
   err(sim.callPublicFn(maker(40), 'place', [u(1000), u(2)], admin), 15003);
   eq(read('get-offer-count').value, 40n);
 

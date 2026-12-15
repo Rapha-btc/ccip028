@@ -87,6 +87,16 @@ the same transaction (as activation does); otherwise a cross landing before the 
 (bounty mxjgk5iw, finding mxjhuagd). `push` is permissionless, but only the same-transaction push closes the window. No
 contract change.
 
+## Design note: an evictor cannot undo its eviction for 2 blocks
+
+A full book accepts a strictly better offer and evicts the worst one. Before this, the newcomer could cancel inside its
+2-block age window (when it cannot be filled yet), get its MIA back and evict the same victim again each time it
+re-placed, for gas only (bounty mxjgk5iw, mxjk3qo3, reproduced by mxjm7a2). Now `place-offer` marks an offer that evicted
+someone (`evictor`); while that offer is younger than `MIN_OFFER_AGE` (`evictor-locked?`), `cancel-offer` and a
+`change-offer` that raises its price per MIA fail with `u15015`. Lowering the price or adding MIA stays allowed. Every
+`place-offer` clears the old mark first, so only offers that actually evicted are locked; everyone else can still change
+their mind freely.
+
 ## Design note: CCIP-028 turns ccd013 off
 
 `ccd013-burn-to-exit-mia` (SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9) lets anyone burn MIA for STX from
