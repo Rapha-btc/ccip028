@@ -98,6 +98,17 @@ amount each round. A smaller fuel joining late gets less notice, but sellers alr
 already unlocked stays crossable. (Bounty mxo4ye11 A: True Pike mxo55acu.) `dao-recall-stx` clears the
 lock, since it empties the book.
 
+## Design note: no rung MIA leaves the book in the day before a fuel unlocks
+
+A rung has a fixed price and a 10M MIA cap, so nobody can get in by pricing lower. Without a rule, a bot could fill a rung
+to the cap during the 3-day fuel notice, refusing everyone else, then withdraw and cross in one transaction so the budget
+skips the emptied rung and reaches its own regular offer. Now a rung withdraw that must take MIA off the book fails
+(`u7018`, `cross-due?`) from 144 blocks (1 day) before the fuel unlocks until 4 blocks after: a bot that leaves must do so
+a day early, leaving others a day to take the room, and a same-call deposit + cross + withdraw cannot take its MIA back.
+The minimum after unlock is 2 blocks (a cross 1 block before unlock delays the next to unlock + 1); 4 matches the evictor
+lock. MIA already held in the rung and STX proceeds stay withdrawable at any time. Regular seats need no such rule: a
+newcomer evicts the worst offer by pricing lower. (Bounty mxo4ye11 J: Somber Isle mxogxid7.)
+
 ## Design note: a future par update must push the 10 rungs
 
 A seated rung keeps its ask until its `push` runs, and `push` reprices it at the current par. Activation already pushes all

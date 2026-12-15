@@ -254,6 +254,7 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   err(call('reduce-offer', [u(1), u(1)], alice), 15000);
   ok(call('note-fuel', [u(5)], admin));
   eq(cvToString(read('get-locked-fuel')), 'u5');
+  assert.ok(read('get-fuel-unlocks-at').value > 0n);
   sim.mineEmptyBurnBlocks(100);
   ok(call('note-fuel', [u(2)], admin));
   eq(cvToString(read('get-locked-fuel')), 'u7');
