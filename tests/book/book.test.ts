@@ -231,7 +231,8 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   err(gov('update-par'), 15012);
 
   // Fuel lock (Friedger, 3 days between fueling and crossing): only an extension
-  // (the vault) reports a fuel; a fuel inside an open lock joins it, never extends it.
+  // (the vault) reports a fuel; a fuel inside an open lock joins it and restarts the
+  // clock only if it is bigger than what is already locked (mxo4ye11 A: dust lock).
   err(call('note-fuel', [u(5)], alice), 15000);
   ok(call('note-fuel', [u(5)], admin));
   eq(cvToString(read('get-locked-fuel')), 'u5');
@@ -239,6 +240,18 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   ok(call('note-fuel', [u(2)], admin));
   eq(cvToString(read('get-locked-fuel')), 'u7');
   sim.mineEmptyBurnBlocks(332);
+  eq(cvToString(read('get-locked-fuel')), 'u0');
+  // dust opens a lock, a real fuel joins 1 block before it ends: the real fuel restarts it
+  ok(call('note-fuel', [u(1)], admin));
+  sim.mineEmptyBurnBlocks(431);
+  ok(call('note-fuel', [u(1000)], admin));
+  sim.mineEmptyBurnBlocks(1);
+  eq(cvToString(read('get-locked-fuel')), 'u1001');
+  sim.mineEmptyBurnBlocks(430);
+  eq(cvToString(read('get-locked-fuel')), 'u1001');
+  // dust joining the big lock does not push it back
+  ok(call('note-fuel', [u(1)], admin));
+  sim.mineEmptyBurnBlocks(1);
   eq(cvToString(read('get-locked-fuel')), 'u0');
 
   const sourcePath = resolve(testDir, '../../contracts/extensions/ccd015-redemption-book-mia-stx.clar');

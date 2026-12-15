@@ -1,5 +1,5 @@
 {
-  "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "46685942e174ace2eff0bb5d06fbb49a6f7556f1c98dcaa543f6802f1f4c8748",
+  "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "c91b745949a7067f1845ce800bb1a4de289ca775987eeb04c4a0402ecc61c78e",
   "contracts/extensions/ccd016-swap-vault-mia-v2.clar": "163493a1197efd7adaa363491042380182580378a2c8011f95af4f55a328f547",
   "contracts/proposals/ccip028-activate-mia-fair-redemption.clar": "342c714667c91cb87a85e8d7f582a753c4c78ed553bd29bbd22cf921d01f6392",
   "contracts/rungs/mia-rung.clar": "89625bade846689e20142a592a9a0e24a243714d96767e90e4231350a93f8498",

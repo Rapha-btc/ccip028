@@ -84,8 +84,12 @@ minimum still applies to seat a rung or add to it; a closed round's remainder is
 The vault sends STX to the book with a plain transfer, which the book cannot see, so `fuel-fair-book` reports each fuel to
 the book (`note-fuel`, extension-only). The fueled amount is locked for `CROSS_DELAY` (3 days): `cross-book` spends only
 the balance minus `get-locked-fuel`, so sellers see the new budget and have 3 days to place offers before it is spent. A
-fuel landing while a lock is open joins it without extending it: the vault fuels about every 2-day batch, and a lock that
-restarted on every fuel could keep the budget frozen. STX already unlocked stays crossable. `dao-recall-stx` clears the
+fuel landing while a lock is open joins it, and restarts the clock only if it is bigger than what is already locked. A
+restart on every fuel would let anyone keep the budget frozen with 1 uSTX every 3 days; never restarting would let a 1
+uSTX fuel open a lock that a real fuel joins just before it ends, crossable 1 block later. With the "bigger than locked"
+rule a dust lock cannot shorten a real fuel's notice, and keeping the budget frozen costs more than the whole locked
+amount each round. A smaller fuel joining late gets less notice, but sellers already saw a larger amount announced. STX
+already unlocked stays crossable. (Bounty mxo4ye11 A: True Pike mxo55acu.) `dao-recall-stx` clears the
 lock, since it empties the book.
 
 ## Design note: a future par update must push the 10 rungs
