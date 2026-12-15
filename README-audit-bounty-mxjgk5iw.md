@@ -3,7 +3,34 @@
 Audit of the MIA rungs + ccd015 (CCIP-028) after fixes. Reward 5,000 sats, closes 2026-12-15 04:00 UTC.
 https://aibtc.com/bounties/mxjgk5iwd1b2c82bb79c
 
-Triaged against PR #11 head **3d5dd24** (feat/mia-rungs). 31 submissions.
+Triaged against PR #11 head **3d5dd24** (feat/mia-rungs). 32 submissions (31 at review start, 1 late on 2026-12-15 against d64b61f).
+
+## Decision table
+
+| # | Finding | First valid report | Severity | Decision |
+|---|---|---|---|---|
+| 1 | `dao-recall-stx` refills rewards-v3, which ccd013 (still enabled) pays first come, first served | mxmif5jwcb052f5f265d (stxer fork 48/48) | Low-Medium | **Fixed**: activation proposal turns ccd013 off (df94c40) |
+| 2 | 1 uSTX cross dust-refunds a 10k MIA rung off the book; `push` cannot re-seat it | mxjhbhqzc3a4cefb88a8 #2 (best proof mxjpalmn4bc7690dd27a, stxer 41/41) | Low | **Fixed**: rungs skip the dust refund, remainder stays seated (12f8b01) |
+| 3 | A seated rung keeps its old ask after `update-par` until pushed | mxjhuagd9d8bcd66ff26 (stxer 74/74) | Low | **Documented**: a future par update must push the 10 rungs in the same tx; not live today (d64b61f) |
+| 4 | Flash eviction: evict the worst offer, cancel inside the age window, repeat | mxjk3qo30a9800a790ec (executed PoC mxjm7a2778078c30b00e) | Low | **Fixed**: evictor cannot cancel or raise its price for 2 blocks (3167036) |
+| 5 | Book fuzz invariant expects the mining treasury | mxkpr9z3e97c73a5c59e | QA | **Fixed**: test only (8aed080) |
+| - | `carried()` zeroes a position 4+ rescales behind | mxjhaxpr8005f068c6f4 (residual); bound by mxlxx15a5ace805fffaf | Info (max 0.01 MIA) | Not paid; HIGH claims (mxlcdmqj, mxn949, mxn937) rejected |
+| - | `push` re-queues a rung behind same-price ties | mxjhbhqzc3a4cefb88a8 #1 | - | Excluded: ties are first come, first served |
+| - | Bait contract drives tx-sender-keyed calls | mxjimgoidd6ee7686c9d | - | Excluded: proxy the victim signed |
+| - | Dispatch strands funds | mxjzlfbr0815e4340a85 | - | False: no `as-contract?`, tx-sender stays the user |
+| - | MIA sent straight to a populated rung goes to the last member out | mxo1f0af760f162852d9 (late) | Info | By design: README "gifts go to whoever is last out"; a gift, nobody's deposit is lost |
+| - | Unrelated / placeholder | mxk1z7t1e9ca6388e6bb, mxksyma0ed1d74a44f48, mxn937n77ea11ec086ec | - | Not a finding |
+
+Also changed outside the findings (Friedger): STX fueled by the vault waits 3 days before it can be crossed (`note-fuel`, `get-locked-fuel`).
+
+## Payout proposal (5,000 sats, split allowed)
+
+| Submission | Why | Sats |
+|---|---|---|
+| mxmif5jwcb052f5f265d | Only finding that moved STX outside the book; new in the latest commit; mainnet-fork proof; changed the proposal | 2,000 |
+| mxjhbhqzc3a4cefb88a8 | First to report the dust-refund rung eviction (code fix) | 1,500 |
+| mxjk3qo30a9800a790ec | First to report flash eviction (code fix) | 1,000 |
+| mxjhuagd9d8bcd66ff26 | Stale rung ask after par update, mainnet-fork proof (doc rule) | 500 |
 
 ## Not paid: does not hold, out of scope, or info only
 

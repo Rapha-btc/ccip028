@@ -177,9 +177,13 @@ test('permissionless funding, maker placement, expired-window swap, book funding
   ok(w.call(VAULT, 'fuel-fair-book'));
   expect(w.stx(`${w.deployer}.${BOOK}`)).toBe(proceeds);
   const before = w.stx(w.stranger);
-  // crossing opens 432 burn blocks after activation's update-par (289 already mined)
-  expect(result(w.call(BOOK, 'cross-book'))).toBe('(err u15014)');
-  w.sim.mineEmptyBurnBlocks(432 - 289);
+  // the fueled STX stays uncrossable for 3 days (432 burn blocks) after the fuel
+  expect(cvToString(w.read(BOOK, 'get-locked-fuel'))).toBe(`u${proceeds}`);
+  expect(result(w.call(BOOK, 'cross-book'))).toBe('(err u15010)');
+  w.sim.mineEmptyBurnBlocks(431);
+  expect(result(w.call(BOOK, 'cross-book'))).toBe('(err u15010)');
+  w.sim.mineEmptyBurnBlocks(1);
+  expect(cvToString(w.read(BOOK, 'get-locked-fuel'))).toBe('u0');
   ok(w.call(BOOK, 'cross-book'));
   expect(w.stx(w.stranger) - before).toBe(100000000n);
   expect(w.read('mock-mia', 'get-burned')).toEqual(Cl.uint(mia));

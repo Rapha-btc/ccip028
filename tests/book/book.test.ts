@@ -230,6 +230,17 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   eq(read('calculate-par').value.value, 0n);
   err(gov('update-par'), 15012);
 
+  // Fuel lock (Friedger, 3 days between fueling and crossing): only an extension
+  // (the vault) reports a fuel; a fuel inside an open lock joins it, never extends it.
+  err(call('note-fuel', [u(5)], alice), 15000);
+  ok(call('note-fuel', [u(5)], admin));
+  eq(cvToString(read('get-locked-fuel')), 'u5');
+  sim.mineEmptyBurnBlocks(100);
+  ok(call('note-fuel', [u(2)], admin));
+  eq(cvToString(read('get-locked-fuel')), 'u7');
+  sim.mineEmptyBurnBlocks(332);
+  eq(cvToString(read('get-locked-fuel')), 'u0');
+
   const sourcePath = resolve(testDir, '../../contracts/extensions/ccd015-redemption-book-mia-stx.clar');
   const source = readFileSync(sourcePath, 'utf8');
   const sourceSha256 = createHash('sha256').update(source).digest('hex');

@@ -79,6 +79,15 @@ take a 10k MIA rung off the book with a 1 µSTX cross, and `push` could not re-s
 mxjgk5iw, first reported by mxjhbhqz). A tiny remainder causes no stuck cross: a budget that buys 0 of it skips it. The 10k
 minimum still applies to seat a rung or add to it; a closed round's remainder is pulled back by `roll-tail` as before.
 
+## Design note: fueled STX waits 3 days before crossing
+
+The vault sends STX to the book with a plain transfer, which the book cannot see, so `fuel-fair-book` reports each fuel to
+the book (`note-fuel`, extension-only). The fueled amount is locked for `CROSS_DELAY` (3 days): `cross-book` spends only
+the balance minus `get-locked-fuel`, so sellers see the new budget and have 3 days to place offers before it is spent. A
+fuel landing while a lock is open joins it without extending it: the vault fuels about every 2-day batch, and a lock that
+restarted on every fuel could keep the budget frozen. STX already unlocked stays crossable. `dao-recall-stx` clears the
+lock, since it empties the book.
+
 ## Design note: a future par update must push the 10 rungs
 
 A seated rung keeps its ask until its `push` runs, and `push` reprices it at the current par. Activation already pushes all
