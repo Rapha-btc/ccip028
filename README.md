@@ -96,6 +96,12 @@ the same transaction (as activation does); otherwise a cross landing before the 
 (bounty mxjgk5iw, finding mxjhuagd). `push` is permissionless, but only the same-transaction push closes the window. No
 contract change.
 
+## Design note: why crossing has a 2-block cooldown
+
+After a cross, the next `cross-book` waits `CROSS_COOLDOWN` (2 burn blocks). That is exactly `MIN_OFFER_AGE`, so an offer
+placed right after a cross is fillable by the next one: new sellers get a fair shot at the leftover budget instead of
+whoever already sat in the book. It is also why the evictor lock is 4 blocks (2 to age + 2 of cooldown), not 3.
+
 ## Design note: an evictor cannot undo its eviction for 2 blocks
 
 A full book accepts a strictly better offer and evicts the worst one. Before this, the newcomer could cancel inside its
