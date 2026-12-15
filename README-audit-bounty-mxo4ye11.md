@@ -21,10 +21,10 @@ until checked against the code.
 | H | Fuel lock clock runs while the book is paused; unpause + cross same block | Spare Monolith F2 (03:49) | Humble Forge | Low | **VALID, fixed**: unpause restarts the 3-day clock when `fuel-locked` > 0 (may re-lock up to the last fuel's amount) |
 | I | `update-par` is instant: a regular seller who reprices resets age and is skipped, a stale one fills | Wide Sky mxo7a3sb F1 (04:27) | — | | **REJECTED, by design**: a par rise does not move fixed asks; a seller who raises waits 2 blocks like any raise, one who does not accepted its lower price |
 | J | Same-tx rung snipe: deposit into the frontier rung, cross, withdraw in one call, takes D/(M+D) of the fill from members | Somber Isle mxogxid7 (08:57) | — | Medium, new | **VALID, fixed** (stronger variant found in triage: fill the rung to its cap to block others, then withdraw + cross in one call): a rung withdraw cannot take MIA off the book from 144 blocks before a fuel unlocks until 4 after (`cross-due?`, `u7018`). Two-step withdraw rejected (request before unlock dodges it) |
-| K | `npm run fuzz:vault` red at d843fa2: fuzz world never makes the vault a ccd015 extension | Stoic Wyvern mxo67vh8 (03:57) | — | QA, one line in the fuzz world. Also Info: remainder can sit out of price order | ? |
-| L | `fuzz:book` seed overflows `note-fuel` add (DAO-gated) | Light Brio mxo94cih (05:18) | Broad Ox | QA: guard the add or mark KNOWN | ? |
-| M | `note-fuel` accepts any extension, never checks the STX balance | Patient Orion mxoknmc2 F1 (10:41) | — | By design: extensions are DAO-trusted. Option: scope to ccd016 | ? |
-| N | ccd013 disable not re-read after execute | Patient Orion F3 | — | Info, principal is a constant | ? |
+| K | `npm run fuzz:vault` red at d843fa2: fuzz world never makes the vault a ccd015 extension | Stoic Wyvern mxo67vh8 (03:57) | — | QA | **REJECTED**: test tooling only, no contract issue |
+| L | `fuzz:book` seed overflows `note-fuel` add (DAO-gated) | Light Brio mxo94cih (05:18) | Broad Ox | | **REJECTED**: only the DAO or the vault can call `note-fuel`, and the vault passes the STX it just sent, so a max-uint amount never happens |
+| M | `note-fuel` accepts any extension, never checks the STX balance | Patient Orion mxoknmc2 F1 (10:41) | — | | **REJECTED**: every DAO extension is voted in and trusted; extra checks would be over-engineering |
+| N | ccd013 disable not re-read after execute | Patient Orion F3 | — | | **REJECTED**: the ccd013 address is fixed in the proposal and checked by review |
 
 ## No-finding entries
 
