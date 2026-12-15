@@ -23,14 +23,12 @@ Triaged against PR #11 head **3d5dd24** (feat/mia-rungs). 32 submissions (31 at 
 
 Also changed outside the findings (Friedger): STX fueled by the vault waits 3 days before it can be crossed (`note-fuel`, `get-locked-fuel`).
 
-## Payout proposal (5,000 sats, split allowed)
+## Winner: PAID
 
-| Submission | Why | Sats |
-|---|---|---|
-| mxmif5jwcb052f5f265d | Only finding that moved STX outside the book; new in the latest commit; mainnet-fork proof; changed the proposal | 2,000 |
-| mxjhbhqzc3a4cefb88a8 | First to report the dust-refund rung eviction (code fix) | 1,500 |
-| mxjk3qo30a9800a790ec | First to report flash eviction (code fix) | 1,000 |
-| mxjhuagd9d8bcd66ff26 | Stale rung ask after par update, mainnet-fork proof (doc rule) | 500 |
+**mxjk3qo30a9800a790ec, Wide Sky** (SP1VKS050212SXEFR22DX8MYF4NFV8BB19S16JXRM), flash eviction: first report, exact trace,
+and the fix we built on (lock the evictor during the age window; we marked only evictors and made it 4 blocks).
+Accepted 2026-12-15 02:58 UTC; 5,000 sats paid in tx
+0x188a11bdf141ffd9ad2f8fc5b45d2e0b9d95c98c110bfdbf65ed5f109fe0e5a9 (memo BNTY:mxjgk5iwd1b2c82bb79c); bounty status `paid`.
 
 ## Not paid: does not hold, out of scope, or info only
 
