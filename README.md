@@ -69,6 +69,16 @@ first served anyway:
 The rung minimum deposit is 1k MIA (it was 100 µMIA), so re-queuing a rung
 with dust deposits is no longer free. Regular offers still need 100k MIA.
 
+## Design note: a rung keeps its partial-fill remainder seated
+
+When a partial fill leaves an offer under 10k MIA, the book refunds the remainder and removes the offer: a rounded-down
+leftover is priced a hair cheaper than its place, which broke book order and the full-book worst-offer check. Rungs are
+exempt. A rung has its own reserved seat and is never evicted, so the worst-offer check does not apply, and a partly filled
+rung is always the marginal offer at the front, where being cheaper keeps it in order. Without the exemption anyone could
+take a 10k MIA rung off the book with a 1 µSTX cross, and `push` could not re-seat it until a new deposit (bounty
+mxjgk5iw, first reported by mxjhbhqz). A tiny remainder causes no stuck cross: a budget that buys 0 of it skips it. The 10k
+minimum still applies to seat a rung or add to it; a closed round's remainder is pulled back by `roll-tail` as before.
+
 ## Design note: CCIP-028 turns ccd013 off
 
 `ccd013-burn-to-exit-mia` (SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9) lets anyone burn MIA for STX from

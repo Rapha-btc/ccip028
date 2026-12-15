@@ -38,11 +38,14 @@ test('coverage 2: three members claim from a closed round with a leftover reserv
   check('X reads a third of the pooled MIA', field(read(r, 'get-position', [Cl.principal(X)]), 'mia'), near(ONE, 2n));
   const total = 3n * ONE;
   check('offer = 3M', field(offer(r), 'amount'), total);
-  // fill all but 2 MIA: the leftover is under 10k, so the book refunds it to
-  // the rung, and 2 MIA out of 3M is below the sold-out line -> the round closes
+  // fill all but 2 MIA: a rung keeps the remainder seated (bounty mxjgk5iw);
+  // 2 MIA out of 3M is below the sold-out line, so the next sync closes the
+  // round and roll-tail pulls the remainder back off the book
   const fuel = ask(total, par, 2000) - ask(2n * M, par, 2000);
   w.fill('fill all but 2 MIA', fuel);
-  check('leftover left the book', offer(r), 'none');
+  check('remainder stays seated', field(offer(r), 'amount'), near(2n * M, M / 10n));
+  call('sync closes the round', X, r, 'sync');
+  check('roll-tail pulled the remainder off the book', offer(r), 'none');
   const left = mia(r);
   check('~2 MIA back in the rung', left, near(2n * M, M / 10n));
   const s0 = [X, Y, Z].map(stx), m0 = [X, Y, Z].map(mia);
