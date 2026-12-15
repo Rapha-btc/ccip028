@@ -69,6 +69,16 @@ first served anyway:
 The rung minimum deposit is 1k MIA (it was 100 µMIA), so re-queuing a rung
 with dust deposits is no longer free. Regular offers still need 100k MIA.
 
+## Design note: CCIP-028 turns ccd013 off
+
+`ccd013-burn-to-exit-mia` (SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9) lets anyone burn MIA for STX from
+`ccd002-treasury-mia-rewards-v3`, first come, first served, at a fixed ratio (1,710 µSTX per MIA at the time of writing).
+`dao-recall-stx` sends the book's unspent STX back to that same treasury on purpose (it never raises par), so with ccd013
+still on, a recall would be taken by the fastest `redeem-mia` caller within a block or two, skipping the book's price
+priority, rungs, offer age and cross delay. The book buys and burns MIA itself and never calls ccd013, so the activation
+proposal turns ccd013 off (`base-dao set-extension ... false`): the book is the only redemption path and recalled STX stays
+parked for the DAO. A later proposal can turn ccd013 back on. (Bounty mxjgk5iw, finding mxmif5jw.)
+
 ## Status
 
 Ready for mainnet deployment (pending the deployer choice and the governance discussion):
