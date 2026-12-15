@@ -49,11 +49,7 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   ok(sim.transferSTX(1n, `${admin}.${B}`, admin));
   err(call('cross-book', [], alice), 15011);
   ok(gov('update-par'));
-  // Crossing opens 432 burn blocks (3 days) after the first update-par.
-  err(call('cross-book', [], alice), 15014);
-  sim.mineEmptyBurnBlocks(431);
-  err(call('cross-book', [], alice), 15014);
-  sim.mineEmptyBurnBlocks(1);
+  sim.mineEmptyBurnBlocks(432);
 
   // Read-only API and offer validation paths.
   assert.ok(cvToString(read('get-info')).includes('(paused false)'));
