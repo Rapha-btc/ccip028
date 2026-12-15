@@ -79,6 +79,14 @@ take a 10k MIA rung off the book with a 1 µSTX cross, and `push` could not re-s
 mxjgk5iw, first reported by mxjhbhqz). A tiny remainder causes no stuck cross: a budget that buys 0 of it skips it. The 10k
 minimum still applies to seat a rung or add to it; a closed round's remainder is pulled back by `roll-tail` as before.
 
+## Design note: a future par update must push the 10 rungs
+
+A seated rung keeps its ask until its `push` runs, and `push` reprices it at the current par. Activation already pushes all
+10 rungs right after its `update-par`. Any later proposal that calls `update-par` must also call `push` on the 10 rungs in
+the same transaction (as activation does); otherwise a cross landing before the pushes fills the rungs at the old par
+(bounty mxjgk5iw, finding mxjhuagd). `push` is permissionless, but only the same-transaction push closes the window. No
+contract change.
+
 ## Design note: CCIP-028 turns ccd013 off
 
 `ccd013-burn-to-exit-mia` (SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9) lets anyone burn MIA for STX from
