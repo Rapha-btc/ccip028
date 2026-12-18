@@ -24,7 +24,11 @@
 //   1. ALEX amm-pool-v2-01 swap-helper wSTX -> wMIA with a min-dy floor
 //   2. ccd015 place-offer for exactly the floor amount, ask = par (or below)
 //   3. ccd016 fuel-fair-book, when the vault holds STX for the book
-//   4. ccd015 cross-book
+//   4. ccd015 cross-book (v1 book only, see below)
+// Book v2 fills an offer only a day (144 Bitcoin blocks) after it was
+// placed, so a fresh offer rests on the book: the round places it and fuels
+// the book, and a later round (the offer still resting) crosses it, paid
+// cheapest first. Against a v1 book (no offer age) the round crosses at once.
 // If (1) comes out short, (2) fails for lack of MIA; nothing else moves. A
 // partly filled offer rests on the book; the next round only crosses again.
 //
@@ -120,6 +124,9 @@ export async function readState(reader, bot, cfg = DEFAULTS) {
   return {
     paused: info.paused.value, minDeposit: u(info['min-deposit']), par: u(info['par-scaled']),
     bookUstx: u(info['budget-ustx']), book,
+    // v2 offer age: a fresh offer cannot fill in the round that places it
+    v2: info['offer-age'] !== undefined,
+    offerAge: info['offer-age'] ? u(info['offer-age']) : 0n,
     vaultUstx: await reader.stx(cfg.vault), pythFeeBudget: u(vaultCfg['pyth-fee-budget']),
     pool: { x: u(p['balance-x']), y: u(p['balance-y']), feeRateX: u(p['fee-rate-x']), threshold: u(p['threshold-x']),
       maxIn: u(p['max-in-ratio']), maxOut: u(p['max-out-ratio']) },
@@ -140,9 +147,10 @@ export async function plan(reader, bot, cfg = DEFAULTS, cancel = false) {
   const budget = s.bookUstx + fuel;
   // the STX the book can spend now; below `dust` it cannot pay a minimum-size offer in full
   const out = { state: s, calls: [], notes: [], budget, dust: ask(s.minDeposit) };
-  const crossCalls = () => [
+  // placing: on a v2 book the new offer is too young to fill, so only fuel
+  const crossCalls = (placing = false) => [
     ...(fuel > 0n ? [{ label: 'fuel-fair-book', contract: cfg.vault, fn: 'fuel-fair-book', args: [], ...noOutflow(bot) }] : []),
-    { label: 'cross-book', contract: cfg.book, fn: 'cross-book', args: [], ...noOutflow(bot) },
+    ...(placing && s.v2 ? [] : [{ label: 'cross-book', contract: cfg.book, fn: 'cross-book', args: [], ...noOutflow(bot) }]),
   ];
 
   if (s.paused || s.par === 0n) { out.notes.push('book paused or par not set: nothing to do'); return out; }
@@ -218,7 +226,8 @@ export async function plan(reader, bot, cfg = DEFAULTS, cancel = false) {
   }
   out.best = best;
   if (best.amount < s.minDeposit) { out.notes.push(`size ${fmt(best.amount)} MIA is under the book minimum ${fmt(s.minDeposit)}`); return out; }
-  const fees = 4n * cfg.feeUstx;
+  // v2: the cross happens in a later round, so count it here too
+  const fees = BigInt(2 + crossCalls(true).length + (s.v2 ? 1 : 0)) * cfg.feeUstx;
   if ((best.gain - fees) * 10000n < best.dx * cfg.minProfitBps) {
     out.notes.push(`profit ${fmt(best.gain - fees)} STX on ${fmt(best.dx)} STX is under ${cfg.minProfitBps} bps`); return out;
   }
@@ -236,7 +245,8 @@ export async function plan(reader, bot, cfg = DEFAULTS, cancel = false) {
       // a full book refunds the evicted worst offer to its owner (Deny aborts without this)
       Pc.principal(cfg.book).willSendLte(s.book.length >= 50 ? s.book[s.book.length - 1].amount : 0n).ft(MIA, 'miamicoin')],
   });
-  out.calls.push(...crossCalls());
+  out.calls.push(...crossCalls(true));
+  if (s.v2) out.notes.push(`the offer can fill ${s.offerAge} Bitcoin blocks after it is placed; a later round crosses it`);
   return out;
 }
 

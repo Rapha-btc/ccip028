@@ -54,6 +54,9 @@ BOOK_SELLER = '''(define-public (place (amount uint) (ask uint))
     (try! (contract-call? .ccd015-redemption-book-mia-stx place-offer amount ask))))
 (define-public (cancel)
   (as-contract? () (try! (contract-call? .ccd015-redemption-book-mia-stx cancel-offer))))
+(define-public (change (add (optional uint)) (ask uint))
+  (as-contract? ((with-ft .mock-mia "miamicoin" (default-to u0 add)))
+    (try! (contract-call? .ccd015-redemption-book-mia-stx change-offer add ask))))
 '''
 
 

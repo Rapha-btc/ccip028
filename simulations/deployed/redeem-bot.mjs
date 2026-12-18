@@ -117,7 +117,8 @@ try {
   function loopRounds() { return h.report.receipts.filter((r) => /^loop round \d+: place-offer$/.test(r.label)).map(() => null); }
   h.check('loop stops by itself: book out of STX, or ALEX no longer under par by MIN_PROFIT_BPS', loop.stop, (v) => v === 'empty' || v === 'arb-closed');
   if (closed) h.report.loopStopReason = closed;
-  h.check('loop traded in several rounds', loop.rounds.length >= 3, true);
+  // an early arb-closed stop depends on live ALEX prices: one round is enough then
+  h.check(loop.stop === 'empty' ? 'loop traded in several rounds' : 'loop traded before the arb closed', loop.rounds.length >= (loop.stop === 'empty' ? 3 : 1), true);
   if (loop.stop === 'empty') {
     h.check('every loop round bought, offered and crossed', loop.rounds.every((r) => r.calls.map((c) => c.fn).join(',').startsWith('swap-helper,place-offer')), true);
   }

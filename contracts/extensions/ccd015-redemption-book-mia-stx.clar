@@ -1,7 +1,8 @@
 ;; Title: CCD015 - MiamiCoin Redemption Book, STX-denominated (MIA)
-;; Version: 1.0.0
+;; Version: 2.0.0
 ;; Summary: STX from the ccd016 vault buys MIA sell offers at or below par,
-;; cheapest first; the MIA bought is burned.
+;; cheapest first; the MIA bought is burned. An offer fills only once it is a
+;; day old, so every seller has time to answer a lower price or an eviction.
 ;;
 ;; Forked from SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.mia-fair-faktory-v2
 ;; (sorted offer book, insertion sort, frontier partial fill), with three
@@ -12,6 +13,26 @@
 ;;   3. Par is the DAO's formula-locked snapshot (update-par): a proposal
 ;;      decides when par moves, never what to. Asks are in uSTX, so the par
 ;;      check is a direct comparison, with no oracle.
+;;
+;; v2 (offer age): an offer fills only from OFFER_AGE burn blocks (about a
+;; day) after it was placed. In v1 one transaction could place an offer that
+;; evicted the worst one in a full book and cross it at once, so the evicted
+;; seller never had a chance to bid lower. Now:
+;;   - cross-book skips offers younger than OFFER_AGE (and offers above par),
+;;     still cheapest first; the STX they would have taken waits for the next
+;;     cross.
+;;   - an evicted seller keeps their offer's age if they place again within
+;;     OFFER_AGE (no more MIA, no higher price per MIA). The evictor cannot
+;;     fill before that window closes, so an eviction never costs a seller
+;;     their turn, even when re-entering evicts someone else in turn.
+;;   - an offer that evicted another cannot be cancelled or raised in price
+;;     until it can fill: evicting honest offers is not free.
+;;   - change-offer restarts the age only when it adds MIA or raises the price
+;;     per MIA; a lower or equal price keeps it.
+;;   - no offer fills before `fills-from`: LAUNCH_DELAY after the first
+;;     update-par, so every offer placed in the first day competes on price
+;;     alone at the first cross; and OFFER_AGE after each unpause, since no
+;;     one can place an offer while the book is paused.
 ;;
 ;; Offers must be at or below par at placement and at cross time. A fill
 ;; burns MIA worth par * amount of claim on the treasury T but pays only the
@@ -40,6 +61,7 @@
 (define-constant ERR_NO_BUDGET (err u15010))
 (define-constant ERR_PAR_NOT_SET (err u15011))
 (define-constant ERR_PAR_CALCULATION (err u15012))
+(define-constant ERR_EVICTOR_LOCKED (err u15013))
 
 (define-constant MICRO_CITYCOINS (pow u10 u6)) ;; MIA v2 carries 6 decimals
 (define-constant ONE_MILLION_MIA (* u1000000 MICRO_CITYCOINS))
@@ -56,11 +78,21 @@
 (define-constant MINING_TREASURY 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.ccd002-treasury-mia-mining-v3)
 ;; the pox5 staking contract CCIP-027 moved the mining treasury into
 (define-constant POX5_STAKING 'SPN4Y5QPGQA8882ZXW90ADC2DHYXMSTN8VAR8C3X.ccd014-pox5-staking-mia)
+;; where dao-recall-stx returns the unspent STX budget: it is converted yield,
+;; so it goes back to the rewards side. The book only reads the mining
+;; treasury and never sends it anything.
+(define-constant REWARDS_TREASURY 'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.ccd002-treasury-mia-rewards-v3)
 
 ;; --- par -------------------------------------------------------------------
 ;; update-par (DAO) commits the formula: STX backing over combined v1 + v2
 ;; supply, scaled by PAR_SCALE. u0 until then: no offers, no crossing.
 (define-constant PAR_SCALE (pow u10 u8))
+
+;; --- offer age (burn blocks) -----------------------------------------------
+(define-constant OFFER_AGE u144) ;; about a day
+;; the first cross waits two days after the first update-par: offers placed
+;; in the first day all become fillable together and compete on price alone
+(define-constant LAUNCH_DELAY (* u2 OFFER_AGE))
 
 ;; DATA VARS
 
@@ -78,6 +110,21 @@
 
 (define-data-var total-burned-mia uint u0)
 (define-data-var total-spent-ustx uint u0)
+
+;; no offer fills before this burn height (set by the first update-par and by
+;; every unpause)
+(define-data-var fills-from uint u0)
+;; the burn height an offer's age counts from
+(define-map offer-placed-at principal uint)
+;; offers that entered a full book by evicting the worst one
+(define-map evictor principal bool)
+;; the last offer evicted from each owner, for a re-entry that keeps its age
+(define-map evicted principal {
+  placed-at: uint,
+  amount: uint,
+  ustx: uint,
+  until: uint,
+})
 
 ;; PUBLIC FUNCTIONS
 
@@ -106,27 +153,36 @@
   (begin
     (try! (is-dao-or-extension))
     (var-set paused pause)
+    ;; nobody can place an offer while paused: after an unpause, everyone
+    ;; gets a full OFFER_AGE before anything fills
+    (and (not pause)
+      (var-set fills-from (max-of (var-get fills-from) (+ burn-block-height OFFER_AGE)))
+    )
     (ok (print {
       notification: "set-paused",
-      payload: { paused: pause },
+      payload: {
+        paused: pause,
+        fills-from: (var-get fills-from),
+      },
     }))
   )
 )
 
-;; DAO exit for the unspent STX budget (bounty mw4761 H5): all of it to the
-;; mining treasury, which par already counts as backing.
+;; DAO exit for the unspent STX budget (bounty mw4761 H5): all of it back to
+;; the rewards treasury it was converted from. The mining treasury (par's
+;; backing) never changes.
 (define-public (dao-recall-stx)
   (let ((balance (stx-get-balance current-contract)))
     (try! (is-dao-or-extension))
     (asserts! (> balance u0) ERR_NO_BUDGET)
     (try! (as-contract? ((with-stx balance))
-      (try! (stx-transfer? balance current-contract MINING_TREASURY))
+      (try! (stx-transfer? balance current-contract REWARDS_TREASURY))
     ))
     (ok (print {
       notification: "dao-recall-stx",
       payload: {
         amount: balance,
-        to: MINING_TREASURY,
+        to: REWARDS_TREASURY,
       },
     }))
   )
@@ -149,6 +205,10 @@
   (let ((snapshot (unwrap! (calculate-par) ERR_PAR_CALCULATION)))
     (try! (is-dao-or-extension))
     (asserts! (> snapshot u0) ERR_PAR_CALCULATION)
+    ;; the first par opens the book: the first cross waits LAUNCH_DELAY
+    (and (is-eq (var-get par-scaled) u0)
+      (var-set fills-from (max-of (var-get fills-from) (+ burn-block-height LAUNCH_DELAY)))
+    )
     (var-set par-scaled snapshot)
     (ok (print {
       notification: "update-par",
@@ -185,6 +245,9 @@
     (var-set target-owner owner)
     (asserts! (is-eq (len (filter is-target-owner book)) u0) ERR_HAS_OFFER)
     (try! (contract-call? MIA_TOKEN_V2 transfer amount owner current-contract none))
+    ;; a re-entry after an eviction keeps the evicted offer's age (see header)
+    (map-set offer-placed-at owner (carried-placed-at owner amount ask-ustx))
+    (map-delete evicted owner)
     (let (
         (base (if (is-eq (len book) MAX_OFFERS)
           (let ((worst (unwrap-panic (element-at? book (- (len book) u1)))))
@@ -194,10 +257,22 @@
               ERR_BOOK_FULL
             )
             (try! (refund-rec worst))
+            ;; the evicted seller may come back with its age for OFFER_AGE,
+            ;; no shorter than this offer's wait to fill
+            (map-set evicted (get owner worst) {
+              placed-at: (default-to u0 (map-get? offer-placed-at (get owner worst))),
+              amount: (get amount worst),
+              ustx: (get ustx worst),
+              until: (+ burn-block-height OFFER_AGE),
+            })
+            (map-set evictor owner true)
             (var-set target-owner (get owner worst))
             (filter not-target-owner book)
           )
-          book
+          (begin
+            (map-delete evictor owner)
+            book
+          )
         ))
         (res (fold insert-step base {
           nrec: nrec,
@@ -213,7 +288,7 @@
     )
     (print {
       notification: "place-offer",
-      payload: nrec,
+      payload: (merge nrec { fillable-at: (fillable-at owner) }),
     })
     (ok true)
   )
@@ -243,6 +318,8 @@
           ustx: new-ask-ustx,
         })
         (rest (filter not-target-owner book))
+        ;; a higher price per MIA than the current offer
+        (raises (> (* new-ask-ustx (get amount cur)) (* (get ustx cur) namount)))
       )
       ;; a partial fill can leave an offer under min-deposit: it may still
       ;; reprice; the minimum applies only when MIA is added (bounty mw4761 H4)
@@ -251,6 +328,11 @@
       )
       (asserts! (<= namount MAX_PER_TRANSACTION) ERR_INVALID_OFFER)
       (asserts! (at-or-below-par? namount new-ask-ustx) ERR_ABOVE_PAR)
+      (asserts! (not (and raises (is-evictor-locked owner))) ERR_EVICTOR_LOCKED)
+      ;; more MIA or a higher price is a new offer: its age restarts
+      (and (or (> adding u0) raises)
+        (map-set offer-placed-at owner burn-block-height)
+      )
       (and
         (> adding u0)
         (try! (contract-call? MIA_TOKEN_V2 transfer adding owner current-contract none))
@@ -268,7 +350,7 @@
       )
       (print {
         notification: "change-offer",
-        payload: nrec,
+        payload: (merge nrec { fillable-at: (fillable-at owner) }),
       })
       (ok true)
     )
@@ -280,6 +362,7 @@
     (var-set target-owner tx-sender)
     (let ((mine (filter is-target-owner book)))
       (asserts! (> (len mine) u0) ERR_OFFER_NOT_FOUND)
+      (asserts! (not (is-evictor-locked tx-sender)) ERR_EVICTOR_LOCKED)
       (try! (refund-rec (unwrap-panic (element-at? mine u0))))
       (var-set offer-book (filter not-target-owner book))
     )
@@ -294,7 +377,7 @@
 ;; --- crossing (the DAO side) ----------------------------------------------
 
 ;; Spend the contract's own STX on the book, cheapest first, skipping offers
-;; above par, and burn the MIA bought. Anyone may call; the payer is this
+;; above par and offers that cannot fill yet, and burn the MIA bought. Anyone may call; the payer is this
 ;; contract and nothing goes to the caller, so a seller may call it too.
 (define-public (cross-book)
   (let ((budget (stx-get-balance current-contract)))
@@ -365,6 +448,18 @@
 
 (define-read-only (get-offer-book)
   (var-get offer-book)
+)
+
+;; Burn height from which `owner`'s offer can fill; none without an offer.
+(define-read-only (get-fillable-at (owner principal))
+  (match (get-offer owner)
+    offer (some (fillable-at owner))
+    none
+  )
+)
+
+(define-read-only (get-fills-from)
+  (var-get fills-from)
 )
 
 (define-read-only (get-offer-count)
@@ -439,12 +534,63 @@
     calculated-par: (calculate-par),
     ;; the crossing budget: STX already pushed in by the ccd016 vault
     budget-ustx: (stx-get-balance current-contract),
+    fills-from: (var-get fills-from),
+    offer-age: OFFER_AGE,
     total-burned-mia: (var-get total-burned-mia),
     total-spent-ustx: (var-get total-spent-ustx),
   }
 )
 
 ;; PRIVATE FUNCTIONS
+
+(define-private (max-of
+    (a uint)
+    (b uint)
+  )
+  (if (> a b)
+    a
+    b
+  )
+)
+
+(define-private (fillable-at (owner principal))
+  (max-of (+ (default-to u0 (map-get? offer-placed-at owner)) OFFER_AGE)
+    (var-get fills-from)
+  )
+)
+
+(define-private (is-fillable (owner principal))
+  (>= burn-block-height (fillable-at owner))
+)
+
+;; An evictor cannot cancel or raise its price until its offer can fill.
+(define-private (is-evictor-locked (owner principal))
+  (and
+    (default-to false (map-get? evictor owner))
+    (not (is-fillable owner))
+  )
+)
+
+;; The age base for a new offer: the evicted offer's, if the owner was evicted
+;; and comes back within OFFER_AGE (or before fills-from, e.g. after an
+;; unpause), with no more MIA and no higher price per MIA; otherwise now.
+(define-private (carried-placed-at
+    (owner principal)
+    (amount uint)
+    (ask uint)
+  )
+  (match (map-get? evicted owner)
+    e (if (and
+        (< burn-block-height (max-of (get until e) (var-get fills-from)))
+        (<= amount (get amount e))
+        (<= (* ask (get amount e)) (* (get ustx e) amount))
+      )
+      (get placed-at e)
+      burn-block-height
+    )
+    burn-block-height
+  )
+)
 
 (define-private (push-rec
     (lst (list 50 {
@@ -591,8 +737,9 @@
       (ask (get ustx entry))
       (amount (get amount entry))
     )
-    ;; par is the hard ceiling: above it, the DAO does not buy
-    (if (not (at-or-below-par? amount ask))
+    ;; par is the hard ceiling: above it, the DAO does not buy; an offer too
+    ;; young to fill waits for a later cross
+    (if (or (not (at-or-below-par? amount ask)) (not (is-fillable (get owner entry))))
       (merge acc { kept: (push-rec (get kept acc) entry) })
       (if (>= remaining ask)
         (begin

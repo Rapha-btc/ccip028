@@ -12,9 +12,9 @@ The governance discussion is [citycoins/governance#53](https://github.com/cityco
 
 | Deploy order | Source | SHA-256 | Purpose |
 | --- | --- | --- | --- |
-| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `06d81b882c6b07a73564978e07d6f65151e80300af38f49ae7b9090a55306a79` | Pays STX for MIA offers at or below par, cheapest first, and burns the acquired MIA |
+| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `a8863363be6e92d4662e298ea2eae6e48acfcf826f4ffb7c762c7d03d1ed3bd6` | Pays STX for MIA offers at or below par, cheapest first, and burns the acquired MIA |
 | 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601` | Converts treasury sBTC through Jing and forwards STX only to the book |
-| 3. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `bd21cc2ce734ac20ec010141d50d48b468ecde9184c029b86bb682f28da93f16` | Activates the book and vault through the existing DAO |
+| 3. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `cdea8575f124d698aef995133af9a265305fa63192bf0d1a3460454e25c61308` | Activates the book and vault through the existing DAO |
 
 All three deploy as **Clarity 7**. Epoch 4.1 activates at Bitcoin block 979,500 and from then on
 mainnet rejects a deploy that pins a Clarity version: every new contract gets the epoch default,
@@ -29,6 +29,37 @@ at `SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH`, and the live Jing
 `.swap-router-sbtc-stx-jing-v6-1` (deployed bytes `2e838afd…` and `9a047f84…`). Nothing else
 has to be deployed first. The hashes are pinned in `tests/source-hashes.json`; the tests and
 simulations refuse other bytes.
+
+## Book v2: offer age
+
+The first deployment (`SP287ZSWRHF9NJEM0RE4SC5E9X6MVQCA8DTTQCC1P`, book `06d81b88…`) let one
+transaction place an offer and cross it. In a full book that offer could evict the worst one
+and be paid in the same transaction, so the evicted seller never had a chance to bid lower.
+Book v2 (`a8863363…`) fills an offer only a day (`OFFER_AGE`, 144 Bitcoin blocks) after it
+was placed, so every seller has time to answer a lower price or an eviction, and the price
+alone decides who is paid. **The v1 proposal must not be executed.** v2, the vault and the
+proposal deploy from a new address under the same names. The vault (`c300ab4a…`) is
+byte-identical; the vault's relative `.ccd015-redemption-book-mia-stx` binds the new
+deployer's book. The proposal (`cdea8575…`) also turns CCD013 off (below).
+
+- `cross-book` still spends the book's whole STX balance, cheapest first and at or below par,
+  but skips offers that cannot fill yet; the STX they would have taken waits for a later cross.
+- **Evictions.** An evicted seller keeps their offer's age if they place again within a day
+  with no more MIA and no higher price per MIA, so an eviction never costs them their turn,
+  even when coming back evicts someone else in turn. An offer that evicted another cannot be
+  cancelled or raised in price until it can fill (`u15013`).
+- `change-offer` restarts the age only when it adds MIA or raises the price per MIA; a lower or
+  equal price keeps it.
+- **First cross.** No offer fills before `fills-from`, which the first `update-par` sets two days
+  ahead: every offer placed in the first day after activation becomes fillable at the same
+  height and competes on price alone. Each unpause sets `fills-from` a day ahead, since nobody
+  can place an offer while the book is paused.
+- New read-only functions are `get-fillable-at` (per owner) and `get-fills-from`; `get-info`
+  adds `fills-from` and `offer-age`, and the `place-offer` and `change-offer` events add
+  `fillable-at`. The v1 ABI and error codes are otherwise unchanged; new is `u15013` (an
+  evictor's cancel or price raise before it can fill).
+- `dao-recall-stx` sends the whole balance to the rewards treasury. The book never sends STX to
+  the mining treasury: par's backing only changes through the DAO's own treasury decisions.
 
 ## Mainnet deployment
 
@@ -78,6 +109,10 @@ Execute's sunset, then the deployed bytes and state). Run it before and after ev
 - Enables **only CCD016** as a DAO extension, which lets its fixed funding path
   withdraw sBTC from the rewards treasury. This is a DAO extension authorization,
   not a token-scoped capability: review the deployed vault's complete code before granting it.
+- Turns **CCD013** (`ccd013-burn-to-exit-mia`) off. It pays first come, first served from the
+  rewards treasury at a fixed ratio, and that is where `dao-recall-stx` and the vault's STX exit
+  return STX; the book becomes the only redemption path and returned STX stays parked for the DAO.
+  A later proposal can turn it back on.
 - Ensures the rewards treasury allows the sBTC token. An existing allowance is harmless.
 - Sets the launch parameters below, snapshots par using CCD015's own formula,
   and unpauses the book.
@@ -86,8 +121,8 @@ Execute's sunset, then the deployed bytes and state). Run it before and after ev
   changes, the DAO execution record and the final approver signal.
 
 Neither the book nor the proposal receives permanent DAO extension privileges.
-The old CCD013 ratio, treasury principal, existing offers and governance approvers
-are not modified. Existing offers must be cancelled and reposted by their owners
+The old CCD013 ratio and treasury principal, the mining treasury, existing offers and
+governance approvers are not modified. Existing offers must be cancelled and reposted by their owners
 if they want to use the new book.
 
 | Setting | Activation value |
@@ -144,7 +179,7 @@ vault's extension status, treasury sBTC allowance, book par and vault configurat
 | Window elapsed and order remains | CCD016 `jing-reclaim(some update)` | Returns remaining book sBTC to the vault |
 | Window elapsed and vault holds sBTC | CCD016 `router-swap(update)` | Sells a bounded chunk at the oracle-derived floor; repeat as needed with cooldown |
 | Vault holds STX | CCD016 `fuel-fair-book` | Transfers STX to CCD015 |
-| Book has STX and eligible offers | CCD015 `cross-book` | Pays sellers and burns the acquired MIA |
+| Book has STX and offers that can fill | CCD015 `cross-book` | Pays sellers, cheapest first, among offers at least a day old (and past `fills-from`), and burns the acquired MIA |
 
 Fetch a current signed Pyth Lazer update for price-bearing calls. A price or
 liquidity failure is a reason to retry later, not to lower guards automatically.

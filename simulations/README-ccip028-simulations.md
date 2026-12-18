@@ -2,7 +2,7 @@
 
 Every run forks the Stacks mainnet tip on [stxer](https://stxer.xyz), deploys the repository's
 book, vault and proposal (checked against [`tests/source-hashes.json`](../tests/source-hashes.json):
-book `06d81b88…`, vault `c300ab4a…`, proposal `bd21cc2c…`) and moves no real funds. The vault
+book `a8863363…`, vault `c300ab4a…`, proposal `cdea8575…`) and moves no real funds. The vault
 runs against the LIVE Jing stack it binds: `markets-sbtc-stx-jing-v6-5` and
 `swap-router-sbtc-stx-jing-v6-1` (deployed bytes pinned; nothing of Jing is redeployed).
 
@@ -30,13 +30,13 @@ executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (
 
 | Flow | Checks | Mainnet fork | Report |
 | --- | --- | --- | --- |
-| **CCIP-028 activation and full cycle**: 3 real approvers execute the proposal; 100k sats rest on Jing, the window elapses, reclaim, router-swap (232.77 STX), fuel the book, a 100k MIA offer crosses for 100 STX and burns from the real supply | 50/50 | [stxer](https://stxer.xyz/simulations/mainnet/8e9aa4f7122f5cb1d3fc894b5105cfdf) | [result.json](results/ccip028-activation/result.json) |
+| **CCIP-028 activation and full cycle**: 3 real approvers execute the proposal (ccd013 turned off); 100k sats rest on Jing, the window elapses, reclaim, router-swap (232.77 STX), fuel the book, a 100k MIA offer crosses for 100 STX and burns from the real supply | 55/55 | [stxer](https://stxer.xyz/simulations/mainnet/807f1b7a0f9f713f99ce6a7cc4317d3b) | [result.json](results/ccip028-activation/result.json) |
 | CCIP-028 DAO recall of the vault's sBTC (bounty mw4761) | 40/40 | [stxer](https://stxer.xyz/simulations/mainnet/5116c7b39f09829de5bece68daf42e02) | [result.json](results/ccip028-recall-fix/result.json) |
 | Book par check: 2,042.49 STX per 1M MIA from independent reads | 25/25 | [stxer](https://stxer.xyz/simulations/mainnet/eb0dc9f4af8215e2aa6f1f9108c42ba8) | [stx-par-check.json](results/ccd015/stx-par-check.json) |
-| Book coverage: offer lifecycle, par gates, crossing, burn, pause, DAO setters; 50-offer book, eviction, cheapest-first fill | 270/270 | [phase 1](https://stxer.xyz/simulations/mainnet/0ad24189cd04090e6334e8cdba1e6b0b), [phase 2](https://stxer.xyz/simulations/mainnet/f3127bec0100a0f5704db270e4a739b0) | [stx-coverage.json](results/ccd015/stx-coverage.json) |
-| Book and proposal negative paths (exact error codes, nothing moves) | 52/52 | [stxer](https://stxer.xyz/simulations/mainnet/5fdce0b328332752814b70051aaf82f8) | [ccd015-ccip028-negatives.json](results/coverage-negatives/ccd015-ccip028-negatives.json) |
-| Book: changing a partly filled offer (bounty mw4761) | 30/30 | [stxer](https://stxer.xyz/simulations/mainnet/18b69382392602972b0b189df19a17e0) | [result.json](results/ccd015-change-offer-partial/result.json) |
-| Book: DAO recall of its STX to the mining treasury | 34/34 | [stxer](https://stxer.xyz/simulations/mainnet/870edb895043b0725a07629c25a3d85a) | [result.json](results/ccd015-dao-recall-stx/result.json) |
+| Book coverage: offer lifecycle, par gates, offer age, crossing, burn, pause, DAO setters; 50-offer book, eviction, cheapest-first fill | 274/274 | [phase 1](https://stxer.xyz/simulations/mainnet/ae4fd9069bbf93cbf4cd0587d3b93718), [phase 2](https://stxer.xyz/simulations/mainnet/d6f0e2da13cd4c1f458e5270fc92c431) | [stx-coverage.json](results/ccd015/stx-coverage.json) |
+| Book and proposal negative paths (exact error codes, nothing moves) | 52/52 | [stxer](https://stxer.xyz/simulations/mainnet/aa5ba7467f9ee2f2eb38097a0dffd73f) | [ccd015-ccip028-negatives.json](results/coverage-negatives/ccd015-ccip028-negatives.json) |
+| Book: changing a partly filled offer (bounty mw4761) | 32/32 | [stxer](https://stxer.xyz/simulations/mainnet/c97f039ae272a41d222eafcd6877763f) | [result.json](results/ccd015-change-offer-partial/result.json) |
+| Book: DAO recall of its STX to the rewards treasury (mining treasury unchanged) | 36/36 | [stxer](https://stxer.xyz/simulations/mainnet/434a26ed75b522262c34b68398cdff62) | [result.json](results/ccd015-dao-recall-stx/result.json) |
 | Vault: when funding restarts the window (bounty mw4761 H2), 4 forks | 104/104 | [A](https://stxer.xyz/simulations/mainnet/8e119c297680632361ca4a3d8c8fb92a), [B](https://stxer.xyz/simulations/mainnet/dea122dc63cab50712003f5856356a9d), [C](https://stxer.xyz/simulations/mainnet/04d6785a065d1eacf95a350e4227a452), [D](https://stxer.xyz/simulations/mainnet/2a6ff42c35b14805603be4871f8ab2f5) | [result.json](results/ccd016-window-restart/result.json) |
 | Vault: stale or high-rebate Lazer updates refused by router-swap | 28/28 | [stxer](https://stxer.xyz/simulations/mainnet/eddfcf221c23976fea8b77393bed7ec8) | [result.json](results/ccd016-router-stale/result.json) |
 | **Vault: DAO `sweep`** of sBTC and STX to the rewards treasury; refused for non-DAO callers; empty sweep | 41/41 | [stxer](https://stxer.xyz/simulations/mainnet/96bf03182eeb5862216c4b8a2079cafc) | [result.json](results/ccd016-sweep/result.json) |

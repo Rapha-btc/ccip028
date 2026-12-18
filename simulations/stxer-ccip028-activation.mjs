@@ -98,6 +98,7 @@ async function main() {
   check('3 deploy receipts (book + vault + proposal)', i, 3);
   report.initialTip = await getSimulationTip(sid);
   await read('Direct Execute enabled', BASE, `(is-extension '${DIRECT})`, 'true');
+  await read('ccd013 enabled before activation', BASE, `(is-extension 'SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.ccd013-burn-to-exit-mia)`, 'true');
   await read('live signal threshold', DIRECT, '(get-signals-required)', 'u3');
   for (const who of APPROVERS) await read(`real approver ${who}`, DIRECT, `(is-approver '${who})`, 'true');
   await read('sunset and current height', DIRECT, '{ sunset: (var-get sunsetBlock), height: block-height, open: (< block-height (var-get sunsetBlock)) }', function open(v) { return v.includes('(open true)'); });
@@ -105,6 +106,7 @@ async function main() {
     await call(`approver signal ${index + 1}`, who, DIRECT, 'direct-execute', [Cl.principal(PROPOSAL)], `(ok u${index + 1})`);
     await read(`vault enabled after signal ${index + 1}`, BASE, `(is-extension '${VAULT})`, index === 2 ? 'true' : 'false');
   }
+  await read('ccd013 disabled by activation', BASE, `(is-extension 'SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.ccd013-burn-to-exit-mia)`, 'false');
   await read('proposal execution recorded', BASE, `(executed-at '${PROPOSAL})`, function recorded(v) { return v.startsWith('(some u'); });
   const par = uint(await read('par micro-STX per 1M MIA', BOOK, '(get-par-ustx-per-1m-mia)'));
   report.parStxPerMillionMia = Number(par) / 1e6;
@@ -148,6 +150,12 @@ async function main() {
   check(`proceeds cover the ${Number(ask) / 1e6} STX offer`, proceeds.toString(), function enough(v) { return BigInt(v) >= ask; });
   await call('permissionless fuel-fair-book', CALLER, VAULT, 'fuel-fair-book');
   await read('all STX proceeds reached book', BOOK, `(stx-get-balance '${BOOK})`, `u${proceeds}`);
+  // offer age: the first cross opens two days after activation's update-par;
+  // the 289-block maker window already ran past it
+  const launch = uint(await read('first cross opens (fills-from)', BOOK, '(get-fills-from)'));
+  check('first cross opens 288 Bitcoin blocks after activation', (launch - BigInt(report.initialTip.burn_height)).toString(), function two(v) { return BigInt(v) >= 288n && BigInt(v) <= 290n; });
+  await read('the offer can fill from launch', BOOK, `(get-fillable-at '${SELLER})`, `(some u${launch})`);
+  check('the fork is past launch', BigInt((await getSimulationTip(sid)).burn_height) >= launch, true);
   const supplyBefore = uint(await read('MIA supply before crossing', MIA, '(get-total-supply)'));
   const sellerBefore = uint(await read('seller STX before crossing', BOOK, `(stx-get-balance '${SELLER})`));
   await call('permissionless cross-book', CALLER, BOOK, 'cross-book');

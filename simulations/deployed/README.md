@@ -2,9 +2,12 @@
 
 These mainnet-fork runs use the CCIP-028 contracts deployed by
 `SP287ZSWRHF9NJEM0RE4SC5E9X6MVQCA8DTTQCC1P`. Nothing of CCIP-028 is deployed on
-the fork:
+the fork. They cover **book v1** (no offer age), which the repository has replaced by
+book v2 and the v2 proposal; `_deployed.mjs` pins the deployed book (`06d81b88…`) and
+proposal (`bd21cc2c…`), while the vault matches `tests/source-hashes.json`. **Do not
+execute the deployed proposal**: these runs show what it would do.
 
-| Contract | Deployed in | sha256 (= `tests/source-hashes.json`) |
+| Contract | Deployed in | sha256 |
 | --- | --- | --- |
 | `ccd015-redemption-book-mia-stx` | block 9687405, [0x242a2e68…](https://explorer.hiro.so/txid/0x242a2e68f8f7e74ccd168fc33333420e0c7dae23aa6d57142a9c8e05f3eb9fa8?chain=mainnet) | `06d81b88…` |
 | `ccd016-swap-vault-mia-v2` | block 9687405, [0xe59ad3f1…](https://explorer.hiro.so/txid/0xe59ad3f191f92ab8fbd78a5366949c2a406c295e293bcfd492fed9a9474c8cbb?chain=mainnet) | `c300ab4a…` |
@@ -15,8 +18,9 @@ the fork:
 1. forks the mainnet tip, or `SIM_BLOCK_HEIGHT` if set, which must be after block 9689364;
 2. checks that each contract's live source hashes to its pin;
 3. checks that the proposal has not executed and the book's par is unset;
-4. executes the deployed proposal with three real approver signals on
-   `ccd001-direct-execute`.
+4. executes the deployed proposal with real approver signals on `ccd001-direct-execute`,
+   counting the live ones: `SPN4Y5QP…` signalled it on mainnet on 2026-12-10 (`u1`), so a
+   fork after that needs two more.
 
 Fixture contracts (the STX-transfer helper) are deployed by a real STX holder,
 never by the CCIP-028 deployer. Senders are unsigned and simulated; nothing is

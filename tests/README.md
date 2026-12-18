@@ -5,9 +5,9 @@ All suites test the current production sources, pinned in
 
 | Contract | SHA-256 |
 | --- | --- |
-| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `06d81b88…` |
+| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `a8863363…` |
 | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a…` |
-| `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `bd21cc2c…` |
+| `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `cdea8575…` |
 
 A changed contract fails every build until its pin is updated there.
 
@@ -37,13 +37,13 @@ run count (defaults 20261105, 1000).
 | Suite | Files | What it covers |
 | --- | --- | --- |
 | activation | [`activation/activation.test.ts`](activation/activation.test.ts) (12) | CCIP-028 through the real base-dao / ccd001-direct-execute / rewards treasury (mainnet requirements): who may execute, 3-of-5 signals, sunset, replay, atomic rollback, funding → swap → book → burn, DAO recalls, a non-extension contract relaying the vault's DAO-only calls (refused for any signer) |
-| book | [`book/book.test.ts`](book/book.test.ts) (2) | every book function and branch; partly filled offers below the minimum |
+| book | [`book/book.test.ts`](book/book.test.ts) (2) | every book function and branch (coverage gate): offer age, first cross two days after the first par, a day after an unpause, eviction (the evicted seller keeps its age, the evictor is locked); partly filled offers below the minimum |
 | vault | [`vault/harness.test.ts`](vault/harness.test.ts) (27) | when funding restarts the window (bounty mw4761 H2, incl. the 72-sat dust line), rejecting updates with an elevated taker rebate, Zest split legs (v6-1 route), split fallback venue |
 | | [`vault/runtime.test.mjs`](vault/runtime.test.mjs) (1) | one long walk through every vault entry point and guard |
 | vault unit | [`vault/unit/dust-allowance-sweep.test.ts`](vault/unit/dust-allowance-sweep.test.ts) (19) | dust line (3/36/71/72 sats, 73 rejected), router allowance `amount + 2 × min-x` (exact boundary, one sat over rolls back), splits that sell nothing (`u16050`, cooldown kept), `sweep` |
 | | [`vault/unit/lifecycle.test.ts`](vault/unit/lifecycle.test.ts) (15) | setter authority and caps, patience vs elapsed phase, DIA fallback, fuel, recall, take chunking, DAO reclaim |
 | | [`vault/unit/properties.test.ts`](vault/unit/properties.test.ts) (6) | Rendezvous-generated inputs, 2 seeds × 500 runs (`RV_RUNS`): dust/close, config bounds, sweep |
-| fuzz book | [`fuzz/book/invariants.clar`](fuzz/book/invariants.clar) | 7 invariants: sorted, bounded, one offer per owner, entries in range, MIA and STX conserved, burns match the token |
+| fuzz book | [`fuzz/book/invariants.clar`](fuzz/book/invariants.clar) | 8 invariants: sorted, bounded, one offer per owner, entries in range, MIA and STX conserved, burns match the token, every offer has an age base (OFFER_AGE set to 0 so crossing stays reachable) |
 | fuzz vault | [`fuzz/vault/harness.clar`](fuzz/vault/harness.clar) | 16 invariants (floors, patience, STX/sBTC destinations and conservation, fees, fuel, clock, treasury flows incl. `sweep`, config, resting peg) and 10 properties (router/split/DIA/take floors, placement, recall, funding clock incl. the real-batch restart, fee payer, fuel, patience); expected values come from the settings and constants, not the vault's own helpers |
 
 ## Layout

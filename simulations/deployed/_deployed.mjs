@@ -17,6 +17,14 @@
 // execution) to rehearse from before it.
 import { SimulationBuilder, getSimulationResult } from 'stxer';
 import { NODE, PINS, sha256, fetchJson } from '../_env.mjs';
+// The SP287ZSW... deployment is book v1 (no offer age) and the v1 proposal
+// (ccd013 left on); the repository now holds book v2 and the v2 proposal.
+// Pin the deployed bytes here; the vault is unchanged.
+const DEPLOYED_PINS = {
+  ...PINS,
+  'contracts/extensions/ccd015-redemption-book-mia-stx.clar': '06d81b882c6b07a73564978e07d6f65151e80300af38f49ae7b9090a55306a79',
+  'contracts/proposals/ccip028-activate-mia-fair-redemption.clar': 'bd21cc2ce734ac20ec010141d50d48b468ecde9184c029b86bb682f28da93f16',
+};
 
 export const DEPLOYED = 'SP287ZSWRHF9NJEM0RE4SC5E9X6MVQCA8DTTQCC1P';
 export const PROPOSAL_HEIGHT = 9689364;
@@ -50,7 +58,7 @@ export function harness(outDir) {
       const [addr, name] = id.split('.');
       const { source } = await fetchJson(`${NODE}/v2/contracts/source/${addr}/${name}?proof=0`);
       h.report.sourceHashes[`${id} (live)`] = sha256(source);
-      h.check(`live ${name} matches the pin for ${file}`, sha256(source), PINS[file]);
+      h.check(`live ${name} matches the pin for ${file}`, sha256(source), DEPLOYED_PINS[file]);
     }
     let builder = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(height).withSender(FIXTURE_DEPLOYER)
       .addEvalCode(BASE, `(executed-at '${PROPOSAL})`);
@@ -72,7 +80,15 @@ export function harness(outDir) {
     await h.read('vault not yet an extension', BASE, `(is-extension '${VAULT})`, 'false');
     await h.read('book par not yet set', BOOK, '(get-par-scaled)', 'u0');
     if (beforeExecute) await beforeExecute();
-    await h.signal3('CCIP-028', PROPOSAL);
+    // Live signals count: SPN4Y5QP... signalled the deployed proposal on
+    // 2026-12-10 (u1). Approvers sign in order, skipping one that has already
+    // signalled (ccd001 refuses a repeat), until the proposal executes.
+    for (const who of APPROVERS) {
+      await h.call(`CCIP-028: approver ${who.slice(0, 8)} signals`, who, DIRECT, 'direct-execute', [Cl.principal(PROPOSAL)],
+        function signalled(v) { return /^\(ok u[1-3]\)$/.test(v) || /^\(err u\d+\)$/.test(v); });
+      if ((await h.read('CCIP-028 executed?', BASE, `(executed-at '${PROPOSAL})`)).startsWith('(some u')) break;
+    }
+    await h.read('CCIP-028 executed', BASE, `(executed-at '${PROPOSAL})`, function recorded(v) { return v.startsWith('(some u'); });
     await h.read('vault is an extension', BASE, `(is-extension '${VAULT})`, 'true');
     await h.read('book is not an extension', BASE, `(is-extension '${BOOK})`, 'false');
     await h.read('book minimum offer 10,000 MIA', BOOK, '(get min-deposit (get-info))', 'u10000000000');

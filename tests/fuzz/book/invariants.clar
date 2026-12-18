@@ -103,8 +103,8 @@
 ;; ============================================================================
 
 (define-read-only (invariant-stx-conserved)
-  ;; dao-recall-stx moves the whole book balance to the mining treasury
-  (is-eq (+ (stx-get-balance current-contract) (stx-get-balance MINING_TREASURY))
+  ;; dao-recall-stx moves the whole book balance to the rewards treasury
+  (is-eq (+ (stx-get-balance current-contract) (stx-get-balance REWARDS_TREASURY))
          (- (var-get rv-funded) (var-get total-spent-ustx))))
 
 ;; ============================================================================
@@ -128,3 +128,19 @@
 
 (define-read-only (invariant-entries-in-range)
   (is-eq (len (filter rv-entry-ok (var-get offer-book))) (len (var-get offer-book))))
+
+;; ============================================================================
+;; 8: OFFER AGE. Every offer on the book has an age base no later than now,
+;; so get-fillable-at is defined for each and no offer's age counts from the
+;; future. (The fuzz build sets OFFER_AGE to 0 so crossing stays reachable
+;; when Rendezvous does not advance burn blocks; the tests/book suite walks
+;; the real 144-block age.)
+;; ============================================================================
+
+(define-private (rv-aged-ok (e {owner: principal, amount: uint, ustx: uint}))
+  (match (map-get? offer-placed-at (get owner e))
+    placed (<= placed burn-block-height)
+    false))
+
+(define-read-only (invariant-offers-have-age)
+  (is-eq (len (filter rv-aged-ok (var-get offer-book))) (len (var-get offer-book))))

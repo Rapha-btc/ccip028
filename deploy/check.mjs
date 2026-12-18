@@ -141,6 +141,7 @@ if (stage === 'predeploy') {
     } else {
       info('executed at', (await read(BASE, 'executed-at', [Cl.principal(PROPOSAL)])).s);
       check('vault is an enabled extension', (await read(BASE, 'is-extension', [Cl.principal(VAULT)])).v === true);
+      check('ccd013 is turned off', (await read(BASE, 'is-extension', [Cl.principal('SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.ccd013-burn-to-exit-mia')])).v === false);
       check('rewards treasury allows sBTC', (await read(TREASURY, 'is-allowed', [Cl.principal(SBTC)])).v === true);
       check('book is unpaused', book.paused === false);
       check('book par is set', book['par-scaled'] > 0n, `par-scaled ${book['par-scaled']}, ${(await read(BOOK, 'get-par-ustx-per-1m-mia')).s} uSTX per 1M MIA`);

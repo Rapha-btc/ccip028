@@ -48,7 +48,37 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   err(call('cross-book', [], alice), 15010);
   ok(sim.transferSTX(1n, `${admin}.${B}`, admin));
   err(call('cross-book', [], alice), 15011);
+  const h = () => BigInt(sim.burnBlockHeight);
+  // the unpause above already gives everyone a day before anything fills
+  assert.ok(read('get-fills-from').value > h());
+  const fillsFrom = () => read('get-fills-from').value;
+  const fillableAt = who => read('get-fillable-at', [Cl.principal(who)]);
+  const mineTo = height => { const n = Number(height - h()); if (n > 0) sim.mineEmptyBurnBlocks(n); };
+  // every offer on the book can fill: past fills-from and a day after the last placement
+  const ageAll = () => { mineTo(fillsFrom()); sim.mineEmptyBurnBlocks(144); };
+  const h0 = h();
   ok(gov('update-par'));
+
+  // ---- offer age: the first cross waits two days after the first par -------
+  const launch = fillsFrom();
+  eq(launch, h0 + 288n);
+  eq(read('get-info').value['offer-age'].value, 144n);
+  eq(read('get-info').value['fills-from'].value, launch);
+  eq(fillableAt(alice).type, 'none');
+  const askAge = 1_000n;
+  assert.ok(parFor(1000) >= askAge, 'fixture par admits the offer-age ask');
+  const placed = ok(call('place-offer', [u(1000), u(askAge)], alice));
+  eq(placed.type, 'true');
+  // any offer placed in the first day fills at launch, so all compete on price
+  eq(fillableAt(alice).value.value, launch);
+  ok(sim.transferSTX(askAge - 1n, `${admin}.${B}`, admin));
+  err(call('cross-book', [], bob), 15006);
+  mineTo(launch - 1n);
+  err(call('cross-book', [], bob), 15006);
+  sim.mineEmptyBurnBlocks(1);
+  eq(ok(call('cross-book', [], bob)).value.spent.value, askAge);
+  eq(fillableAt(alice).type, 'none');
+  eq(sim.getAssetsMap().get('STX').get(`${admin}.${B}`) ?? 0n, 0n);
 
   // Read-only API and offer validation paths.
   assert.ok(cvToString(read('get-info')).includes('(paused false)'));
@@ -98,7 +128,10 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   err(call('place-offer', [u(100), u(1)]), 15007);
   err(call('change-offer', [Cl.none(), u(1)]), 15007);
   err(call('cross-book', [], alice), 15007);
+  const unpausedAt = h();
   ok(gov('set-paused', [Cl.bool(false)]));
+  // nobody could place while paused: everyone gets a day before anything fills
+  eq(fillsFrom(), unpausedAt + 144n);
   ok(call('cancel-offer', [], alice));
 
   // Refreshing par leaves stale high offers untouched; crossing skips them.
@@ -108,6 +141,9 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   const carolAsk = currentPar / 2n;
   ok(sim.transferSTX(carolAsk + 1n, `${admin}.${B}`, admin));
   const beforeBurn = readContract('mock-mia', 'get-total-supply');
+  // carol's lower price kept her age; bob's added MIA restarted his
+  err(call('cross-book', [], bob), 15006);
+  ageAll();
   const crossed = ok(call('cross-book', [], bob));
   assert.ok(cvToString(crossed).includes('acquired'));
   assert.ok(readContract('mock-mia', 'get-total-supply').value.value < beforeBurn.value.value);
@@ -120,20 +156,69 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   err(call('cross-book', [], alice), 15006);
   const partialBudget = parFor(1000) / 2n;
   ok(sim.transferSTX(partialBudget, `${admin}.${B}`, admin));
+  ageAll();
   ok(call('cross-book', [], alice));
   assert.ok(cvToString(read('get-offer', [Cl.principal(bob)])).includes('(amount'));
   assert.ok(read('get-book-totals').value.amount.value > 0n);
 
   // Fill the fixed-capacity book, reject an equal-or-worse newcomer, then
   // admit a strictly cheaper offer and refund the evicted owner's MIA.
+  const mia = who => readContract('mock-mia', 'get-balance', [Cl.principal(who)]).value.value;
+  const seller = (index, fn, args) => sim.callPublicFn(maker(index), fn, args, admin);
+  const sellerId = index => `${admin}.${maker(index)}`;
   for (let index = 0; index < 49; index += 1) {
-    ok(sim.callPublicFn(maker(index), 'place', [u(1000), u(1)], admin));
+    ok(seller(index, 'place', [u(1000), u(1)]));
   }
   eq(read('get-offer-count').value, 50n);
-  ok(sim.callPublicFn(maker(49), 'place', [u(2000), u(1)], admin));
-  err(sim.callPublicFn(maker(50), 'place', [u(1000), u(2)], admin), 15003);
+  const bobOffer = read('get-offer', [Cl.principal(bob)]).value.value;
+  const bobAmount = bobOffer.amount.value;
+  const bobAsk = bobOffer.ustx.value;
+  const bobFillable = fillableAt(bob).value.value;
+  const bobMia = mia(bob);
+  let at = h();
+  ok(seller(49, 'place', [u(2000), u(1)]));
+  eq(read('get-offer', [Cl.principal(bob)]).type, 'none');
+  eq(mia(bob), bobMia + bobAmount);
+  err(seller(50, 'place', [u(1000), u(2)]), 15003);
   eq(read('get-offer-count').value, 50n);
-  ok(sim.callPublicFn(maker(0), 'cancel', [], admin));
+
+  // ---- offer age: evictions ------------------------------------------------
+  // the evictor waits a full day and cannot leave or raise its price until then
+  const evictorFillable = at + 144n;
+  eq(fillableAt(sellerId(49)).value.value, evictorFillable);
+  err(seller(49, 'cancel', []), 15013);
+  err(seller(49, 'change', [Cl.none(), u(2)]), 15013);
+  ok(seller(49, 'change', [Cl.none(), u(1)]));
+  eq(fillableAt(sellerId(49)).value.value, evictorFillable);
+  // a seller that evicted nobody may leave at any time
+  ok(seller(0, 'cancel', []));
+  eq(read('get-offer-count').value, 49n);
+  // bob comes back within the day with no more MIA and no higher price: he
+  // keeps his offer's age and fills before the evictor
+  ok(call('place-offer', [u(bobAmount), u(bobAsk)], bob));
+  eq(fillableAt(bob).value.value, bobFillable);
+  assert.ok(bobFillable <= evictorFillable);
+  // a re-entry with more MIA starts a fresh day
+  ok(seller(0, 'place', [u(2000), u(1)]));
+  ok(seller(1, 'cancel', []));
+  at = h();
+  ok(call('place-offer', [u(bobAmount + 1n), u(bobAsk)], bob));
+  eq(fillableAt(bob).value.value, at + 144n);
+  // so does one at a higher price per MIA
+  ok(seller(1, 'place', [u(2000), u(1)]));
+  ok(seller(2, 'cancel', []));
+  at = h();
+  ok(call('place-offer', [u(bobAmount), u(bobAsk)], bob));
+  eq(fillableAt(bob).value.value, at + 144n);
+  // and one after the day has passed
+  ok(seller(2, 'place', [u(2000), u(1)]));
+  ok(seller(3, 'cancel', []));
+  sim.mineEmptyBurnBlocks(145);
+  at = h();
+  ok(call('place-offer', [u(bobAmount), u(bobAsk)], bob));
+  eq(fillableAt(bob).value.value, at + 144n);
+  // once it can fill, the evictor may leave
+  ok(seller(49, 'cancel', []));
   eq(read('get-offer-count').value, 49n);
 
   // Recall all unspent STX without touching sellers' MIA or offer records.
@@ -143,17 +228,20 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   const recallBook = read('get-offer-book');
   const mining = 'ST3NBRSFKX28FQ2ZJ1MAKX58HKHSDGNV5N7R21XCP';
   const miningBefore = sim.getAssetsMap().get('STX').get(mining) ?? 0n;
+  const rewards = `${admin}.mock-treasury`;
+  const rewardsBefore = sim.getAssetsMap().get('STX').get(rewards) ?? 0n;
   ok(sim.transferSTX(12345n, `${admin}.${B}`, admin));
   const recallBalance = sim.getAssetsMap().get('STX').get(`${admin}.${B}`);
   const recalled = ok(call('dao-recall-stx', [], admin));
   eq(recalled.value.payload.value.amount.value, recallBalance);
-  eq(recalled.value.payload.value.to.value, mining);
-  eq(sim.getAssetsMap().get('STX').get(mining), miningBefore + recallBalance);
+  eq(recalled.value.payload.value.to.value, rewards);
+  eq(sim.getAssetsMap().get('STX').get(rewards), rewardsBefore + recallBalance);
+  // the mining treasury (par's backing) never changes
+  eq(sim.getAssetsMap().get('STX').get(mining) ?? 0n, miningBefore);
   eq(sim.getAssetsMap().get('STX').get(`${admin}.${B}`) ?? 0n, 0n);
   assert.deepEqual(read('get-offer-book'), recallBook);
   err(call('dao-recall-stx', [], admin), 15010);
-  // Remove just the recalled fixture budget before the existing zero-backing case.
-  ok(sim.transferSTX(recallBalance, admin, mining));
+  // The recall left the mining backing untouched, so the zero-backing case below still holds.
 
   // Exercise the empty-backing and zero-snapshot guards without changing the
   // production formula or its dependencies.
@@ -230,6 +318,8 @@ test('mw4761 partly filled offers below 100k MIA can reprice but cannot add belo
   assert.deepEqual(read('get-info').value['min-deposit'], Cl.uint(minimum));
   ok(call('place-offer', [Cl.uint(minimum), Cl.uint(1_000_000)]));
   ok(sim.transferSTX(500_000n, bookPrincipal, dao));
+  // the first cross waits two days after the first par
+  sim.mineEmptyBurnBlocks(288);
   ok(call('cross-book'));
   const leftover = minimum / 2n;
   const offer = read('get-offer', [Cl.principal(seller)]).value;

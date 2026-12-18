@@ -21,6 +21,8 @@ async function main() {
   await h.call('seller places 100k MIA for 100 STX', SELLER, BOOK, 'place-offer', [Cl.uint(MIA_IN), Cl.uint(ASK)]);
   h.report.fixtures.push(`${FUNDER} sends ${BUDGET} uSTX to the book.`);
   await h.call('real holder sends 95 STX to the book', FUNDER, `${DEP}.${STX_SEND[0]}`, 'send', [Cl.uint(BUDGET), Cl.principal(BOOK)]);
+  await h.call('cross-book before the offer can fill -> (err u15006)', CALLER, BOOK, 'cross-book', [], '(err u15006)');
+  await h.age('the offer can fill (first cross: two days after activation)', [SELLER]);
   await h.call('partial cross-book', CALLER, BOOK, 'cross-book', [], `(ok (tuple (acquired u${TAKEN}) (spent u${BUDGET})))`);
   await h.read('offer left under min-deposit', BOOK, `(get-offer '${SELLER})`,
     function left(v) { return v.includes(`(amount u${LEFT})`) && v.includes(`(ustx u${LEFT_ASK})`); });

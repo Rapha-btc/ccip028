@@ -83,6 +83,18 @@ export function harness(outDir) {
     return getSimulationTip(h.sid);
   };
   h.tip = function tip() { return getSimulationTip(h.sid); };
+  // offer age: advance the fork until every listed owner's offer can fill
+  // (a day after placement, and no earlier than fills-from)
+  h.age = async function age(label, owners) {
+    let due = 0n;
+    for (const who of owners) {
+      const at = String(await h.read(`${label}: ${who.slice(0, 8)} fillable at`, BOOK, `(get-fillable-at '${who})`)).match(/^\(some u(\d+)\)$/);
+      if (!at) throw new Error(`${label}: ${who} has no offer`);
+      if (BigInt(at[1]) > due) due = BigInt(at[1]);
+    }
+    const n = Number(due - BigInt((await h.tip()).burn_height));
+    if (n > 0) await h.advance(`${label}: advance ${n} Bitcoin blocks`, n);
+  };
   h.bal = async function bal(label, who) { return h.uint(await h.read(label, SBTC, `(get-balance '${who})`)); };
   h.stx = async function stx(label, who) { return h.uint(await h.read(label, BOOK, `(stx-get-balance '${who})`)); };
   // real sBTC holder donates to the rewards treasury (a disclosed fixture)
@@ -124,6 +136,7 @@ export function harness(outDir) {
     check('deploy receipts (book + vault + ccip028 + extra)', n, 3 + extra.length);
     await h.signal3('CCIP-028', PROPOSAL);
     await h.read('vault is an extension', BASE, `(is-extension '${VAULT})`, 'true');
+    await h.read('ccd013 is off', BASE, `(is-extension 'SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.ccd013-burn-to-exit-mia)`, 'false');
     // ccip028 does not make the book an extension; its DAO calls run as tx-sender = base-dao
     await h.read('book is not an extension', BASE, `(is-extension '${BOOK})`, 'false');
   };

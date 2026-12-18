@@ -122,6 +122,23 @@ async function stxTransfer(label, amount, to) {
   // helper that runs stx-transfer? from tx-sender (the holder's real STX).
   return call(label, STX_WHALE, `${DEP}.sim-stx-send`, 'send', [u(amount), P(to)], '(ok true)');
 }
+// offer age: an offer fills a day (144 Bitcoin blocks) after placement, and
+// no earlier than fills-from (two days after the first par, a day after an
+// unpause). Advance the fork until every offer on the book can fill.
+async function age(label) {
+  let due = 0n;
+  for (const r of await book()) {
+    const at = String(await read('', `(get-fillable-at '${r.owner})`)).match(/^\(some u(\d+)\)$/);
+    if (at && BigInt(at[1]) > due) due = BigInt(at[1]);
+  }
+  const tip = await getSimulationTip(sid);
+  const n = Number(due - BigInt(tip.burn_height));
+  if (n > 0) {
+    const r = await submitSimulationSteps(sid, { steps: [{ AdvanceBlocks: { bitcoin_blocks: n, stacks_blocks_per_bitcoin: 1, bitcoin_interval_secs: 1 } }] });
+    if (r.steps.some((st) => st.Result?.AdvanceBlocks?.Err)) throw new Error(JSON.stringify(r));
+  }
+  check(`${label}: every offer can fill`, BigInt((await getSimulationTip(sid)).burn_height) >= due, true);
+}
 const miaSend = (label, amount, from, to) => call(label, from, MIA, 'transfer', [u(amount), P(from), P(to), Cl.none()], '(ok true)');
 const parUstx = (amount, par) => (amount * par) / PAR_SCALE;
 const proposal = (name, body) => [name, `(impl-trait '${DAO}.proposal-trait.proposal-trait)
@@ -258,6 +275,7 @@ async function phase1() {
   const budget1 = askA + askB3 / 2n;
   await stxTransfer('real STX holder funds the book to A + half of B', budget1 - SEED, BOOK);
   check('book budget', await stx(BOOK), budget1);
+  await age('cross #1 budget');
   const [sa, sb, sc] = [await stx(A), await stx(B), await stx(C)];
   const sup0 = await supply(), esc0 = await mia(BOOK);
   const remB = budget1 - askA, takenB = (amtB2 * remB) / askB3, acq1 = amtA + takenB;
@@ -281,6 +299,7 @@ async function phase1() {
   // --- cross #2: partial on the remainder ---
   const [rAmt, rAsk] = [bk[0].amount, bk[0].ustx], fund2 = 100000000n, taken2 = (rAmt * fund2) / rAsk;
   await stxTransfer('real STX holder sends 100 STX to the book', fund2, BOOK);
+  await age('cross #2 budget');
   const sb2 = await stx(B), sup1 = await supply();
   await call('cross-book #2: B remainder partial again', STRANGER, BOOK, 'cross-book', [], `(ok (tuple (acquired u${taken2}) (spent u${fund2})))`);
   check('B paid 100 STX', await stx(B) - sb2, fund2);
@@ -311,6 +330,7 @@ async function phase1() {
   await call('E change-offer at the same ask -> u15008 (placement gate on change)', E, BOOK, 'change-offer', [Cl.none(), u(askE)], '(err u15008)');
   check('book: C then E', (await book()).map((r) => r.owner).join(','), [C, E].join(','));
   await stxTransfer('fund the book with C + E asks', askC + askE, BOOK);
+  await age('cross #3 budget');
   const [sc2, se2, bud] = [await stx(C), await stx(E), await stx(BOOK)];
   await call('cross-book: C fills, E skipped above par', STRANGER, BOOK, 'cross-book', [], `(ok (tuple (acquired u${amtC}) (spent u${askC})))`);
   check('C paid its ask', await stx(C) - sc2, askC);
@@ -358,6 +378,7 @@ async function phase2() {
   const taken = (bk[10].amount * part) / bk[10].ustx;
   const STX_WHALE_SEND = first10 + part;
   await call('real STX holder funds the book', STX_WHALE, `${DEP}.sim-stx-send`, 'send', [u(STX_WHALE_SEND), P(BOOK)], '(ok true)');
+  await age('full-book budget');
   const before = await Promise.all(bk.slice(0, 12).map((r) => stx(r.owner)));
   const sup0 = await supply();
   await call('cross-book over 50 offers', STRANGER, BOOK, 'cross-book', [], `(ok (tuple (acquired u${AMT * 10n + taken}) (spent u${STX_WHALE_SEND})))`);
