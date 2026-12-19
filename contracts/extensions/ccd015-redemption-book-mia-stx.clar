@@ -305,22 +305,24 @@
         (pool (get pool held))
       )
       (asserts! (<= amount (get mia held)) ERR_INVALID_AMOUNT)
-      (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" amount))
-        (try! (contract-call? MIA_TOKEN_V2 transfer amount current-contract owner none))
-      ))
-      (sub-pool-mia pool amount)
-      (write-position owner pool (- (get mia held) amount))
-      (print {
-        notification: "withdraw",
-        payload: {
-          owner: owner,
-          pool: pool,
-          amount: amount,
-          left: (- (get mia held) amount),
-          claimed-ustx: (get ustx held),
-        },
-      })
-      (ok (- (get mia held) amount))
+      (let ((left (- (get mia held) amount)))
+        (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" amount))
+          (try! (contract-call? MIA_TOKEN_V2 transfer amount current-contract owner none))
+        ))
+        (sub-pool-mia pool amount)
+        (write-position owner pool left)
+        (print {
+          notification: "withdraw",
+          payload: {
+            owner: owner,
+            pool: pool,
+            amount: amount,
+            left: left,
+            claimed-ustx: (get ustx held),
+          },
+        })
+        (ok left)
+      )
     )
   )
 )
