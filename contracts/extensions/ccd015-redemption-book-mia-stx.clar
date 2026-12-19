@@ -284,7 +284,7 @@
           owner: owner,
           pool: pool,
           amount: amount,
-          total: total,
+          unsold-mia: total,
           claimed-ustx: (get ustx held),
         },
       })
@@ -305,23 +305,23 @@
         (pool (get pool held))
       )
       (asserts! (<= amount (get mia held)) ERR_INVALID_AMOUNT)
-      (let ((left (- (get mia held) amount)))
+      (let ((total (- (get mia held) amount)))
         (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" amount))
           (try! (contract-call? MIA_TOKEN_V2 transfer amount current-contract owner none))
         ))
         (sub-pool-mia pool amount)
-        (write-position owner pool left)
+        (write-position owner pool total)
         (print {
           notification: "withdraw",
           payload: {
             owner: owner,
             pool: pool,
             amount: amount,
-            left: left,
+            unsold-mia: total,
             claimed-ustx: (get ustx held),
           },
         })
-        (ok left)
+        (ok total)
       )
     )
   )
@@ -378,7 +378,7 @@
         payload: {
           owner: owner,
           claimed-ustx: (get ustx held),
-          left: (get mia held),
+          unsold-mia: (get mia held),
           caller: tx-sender,
         },
       })
@@ -482,6 +482,8 @@
           clearing-pool: (get level found),
           price-scaled: (get price res),
           acquired: acquired,
+          burned: burned,
+          to-dev: to-dev,
           spent: spent,
           next-closes-at: (var-get closes-at),
         },
