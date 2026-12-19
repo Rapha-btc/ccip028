@@ -81,13 +81,14 @@
     (and acc (> (get p state) u0) (<= (get p state) PRECISION))))
 
 ;; ============================================================================
-;; 1: MIA CONSERVATION. The book's MIA balance equals the MIA its pools hold:
-;; deposits move MIA in, withdrawals move it out, a clear burns what it buys.
+;; 1: MIA CONSERVATION. The book's MIA balance equals the MIA its pools hold
+;; plus what it holds for the developers: deposits move MIA in, withdrawals and
+;; pay-devs move it out, a clear burns what it buys past the developers' cap.
 ;; ============================================================================
 
 (define-read-only (invariant-mia-conserved)
   (is-eq (unwrap-panic (contract-call? .mock-mia get-balance current-contract))
-         (rv-pools-mia)))
+         (+ (rv-pools-mia) (var-get dev-held))))
 
 ;; ============================================================================
 ;; 2: STX CONSERVATION. Claims paid sellers total-spent minus owed; recalls
@@ -129,3 +130,14 @@
 (define-read-only (invariant-state-well-formed)
   (and (get ok (rv-positions))
        (fold rv-pool-ok POOLS_CHEAPEST_FIRST true)))
+;; ============================================================================
+;; 7: the developers get at most 20M MIA, nothing burns before that cap is
+;; full, and what was kept is either still held or was paid to them.
+;; ============================================================================
+
+(define-read-only (invariant-dev-pay-capped)
+  (and (<= (var-get dev-total) DEV_MIA_TOTAL)
+       (or (is-eq (var-get total-burned-mia) u0) (is-eq (var-get dev-total) DEV_MIA_TOTAL))
+       (is-eq (- (var-get dev-total) (var-get dev-held))
+              (+ (unwrap-panic (contract-call? .mock-mia get-balance DEV_RAPHA))
+                 (unwrap-panic (contract-call? .mock-mia get-balance DEV_FRIEDGER))))))

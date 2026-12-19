@@ -164,13 +164,16 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   eq(cleared.value.spent.value, 4000n * price(10) / PS);
   eq(cleared.value['price-scaled'].value, price(10));
   const paid = 1000n * price(10) / PS;
-  eq(read('get-info').value['total-burned-mia'].value, 4000n);
-  eq(cvToString(sim.callReadOnlyFn('mock-mia', 'get-burned', [], admin).result), 'u4000');
+  // all 4,000 fit under the developers' cap (4,500 at test scale): kept, not burned
+  const burned = () => sim.callReadOnlyFn('mock-mia', 'get-burned', [], admin).result.value as bigint;
+  eq(read('get-info').value['total-burned-mia'].value, 0n);
+  eq(burned(), 0n);
+  err(call('pay-devs', [], dave), 15016); // not vested yet
   eq(w.num('owed-ustx'), 4n * paid);
   eq(w.num('budget-ustx'), 0n);
   eq(w.num('epoch'), 2n);
   eq(w.num('closes-at'), h() + 1008n);
-  eq(w.mia(w.book), 2000n);
+  eq(w.mia(w.book), 6000n); // 2,000 unsold + 4,000 for the developers
   assert.deepEqual(w.position(carol), { pool: 49n, mia: 0n, ustx: paid });
   assert.deepEqual(w.position(bob), { pool: 30n, mia: 0n, ustx: paid });
   assert.deepEqual(w.position(alice), { pool: 10n, mia: 1000n, ustx: paid });
@@ -227,6 +230,16 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   eq(r.value.acquired.value, 1000n);
   eq(r.value['price-scaled'].value, price(48));
   eq(w.num('budget-ustx'), budget2 - 1000n * price(48) / PS);
+  // the cap fills: 500 more for the developers, the other 500 are burned
+  eq(w.info()['total-burned-mia'].value, 500n);
+  eq(burned(), 500n);
+  // vested: anyone pays the developers, half each; sellers' unsold MIA stays
+  const devs = ['SP3PG1594FP1PS252REV00W2SB08VQ0PTZRJ872SG', 'SP3ESHH5K4RDSN7Z0CE1X4S674FT85HZW7DAR1HT0'];
+  const bookMia = w.mia(w.book);
+  ok(call('pay-devs', [], dave));
+  for (const dev of devs) eq(w.mia(dev), 2250n);
+  eq(w.mia(w.book), bookMia - 4500n);
+  err(call('pay-devs', [], dave), 15016); // nothing left to pay
 
   // ---- epoch 3: the budget left covers part of pool 30 -----------------------
   const left = w.num('budget-ustx');
@@ -234,6 +247,8 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   r = ok(call('clear'));
   eq(r.value.acquired.value, left * PS / price(30));
   eq(r.value['price-scaled'].value, price(30));
+  // the cap is used up: everything bought is burned
+  eq(burned(), 500n + (r.value.acquired.value as bigint));
 
   // ---- epoch 4: a budget too small for one micro-MIA buys nothing -----------
   w.fundTo(price(30) / PS - 1n);

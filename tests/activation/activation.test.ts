@@ -186,7 +186,8 @@ test('permissionless funding, maker placement, expired-window swap, book funding
   const before = w.stx(w.stranger);
   ok(w.call(BOOK, 'claim'));
   expect(w.stx(w.stranger) - before).toBe(spent);
-  expect(w.read('mock-mia', 'get-burned')).toEqual(Cl.uint(acquired));
+  // the first 4,500 uMIA (test-scale dev cap) are kept for the developers, the rest is burned
+  expect(w.read('mock-mia', 'get-burned')).toEqual(Cl.uint(acquired - 4500n));
   expect(w.ft(`${w.deployer}.${VAULT}`)).toBe(0n);
   expect(w.stx(`${w.deployer}.${VAULT}`)).toBe(0n);
 });

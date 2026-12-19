@@ -32,6 +32,8 @@ def main():
         # Rendezvous does not advance burn blocks: a week-long epoch would
         # never close. tests/book walks the real epoch and freeze.
         ('(define-constant EPOCH_LENGTH u1008)', '(define-constant EPOCH_LENGTH u0)'),
+        # the developers are vested from the start, so pay-devs is reachable
+        ('(define-constant DEV_VESTS_AT u1006600)', '(define-constant DEV_VESTS_AT u0)'),
     ], BOOK)
     source = replace_form(source, '(define-read-only (is-frozen)', '(define-read-only (is-frozen) false)')
     source = replace_form(source, '(define-public (is-dao-or-extension)',
