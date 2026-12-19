@@ -62,11 +62,13 @@ one price.
    - otherwise, if `budget × PAR_SCALE / p_t > cum`: the pool fills partly, up to that amount, it
      becomes the clearing pool, and the walk stops;
    - otherwise the walk stops; the clearing pool stays the previous one.
-   - Empty pools, and pools priced at 0 (only when par is tiny), are skipped.
+   - Pools under 1 MIA (`MIN_POOL_MIA`), and pools priced at 0 (only when par is tiny), are
+     skipped. Rounding can leave a few micro-MIA nobody owns in a pool; without this they could
+     set the price for everyone.
 3. Every pool cheaper than the clearing pool fills completely, and the clearing pool by its share.
    **Everyone is paid the clearing pool's price**: `floor(f_t × p_clear / PAR_SCALE)` per pool.
    The total is at most the budget.
-4. The MIA bought is burned. The STX is credited to the pools (`owed-ustx += spent`); sellers
+4. The first 20M MIA bought are kept for the developers (see below); the rest is burned. The STX is credited to the pools (`owed-ustx += spent`); sellers
    claim it.
 5. The next epoch closes `EPOCH_LENGTH` after the clear. A clear that buys nothing still succeeds,
    so the freeze always ends. A seller who wants out after the close can call `clear` themselves.
@@ -74,6 +76,13 @@ one price.
 With one price, posting your real minimum is the best strategy. A last-block deposit at a lower
 price only lowers the price for sellers who would not have accepted it anyway. Splitting MIA
 across addresses gains nothing.
+
+### Developer pay
+
+The first 20M MIA the book buys are held for the two developers instead of being burned. From burn
+block 1,006,600 (about mid-June 2027) anyone can call `pay-devs`, which pays what is held so far,
+half each, until 20M in total. The STX paid to sellers does not change. `clear` prints `burned` and
+`to-dev` next to `acquired`.
 
 ### Pro-rata accounting per pool
 
@@ -115,6 +124,7 @@ Bounds (uint128):
 | `claim-for (owner)` | anyone | pays `owner` its earned STX; the STX only goes to the owner (a claim bot after each clear) |
 | `claim-many (owners)` | anyone | `claim-for` up to 50 owners; owners without a position are skipped; returns the total paid |
 | `clear` | anyone | after the close |
+| `pay-devs` | anyone | from `DEV_VESTS_AT`: pays the developers the MIA held for them, half each (`u15016` before, or with nothing to pay) |
 | `update-par`, `set-min-deposit`, `set-paused`, `dao-recall-stx` | DAO | the recall sends `budget` only, never sellers' unclaimed STX, to the rewards treasury |
 | `get-position`, `get-pool`, `get-pools`, `pool-price`, `preview-clear`, `get-budget`, `is-frozen`, `get-info` | read-only | `preview-clear` shows what `clear` would do now |
 
@@ -145,8 +155,8 @@ Errors:
   (`bots/claim-bot.mjs` calls `claim-many` after each clear).
 - Prices snap to 1% steps.
 - Remainders after two or more scale changes (fills that leave under about 1e-9 of a pool) round
-  to zero. Dust left in a new generation is owned by nobody and gets burned when the pool next
-  sells out.
+  to zero. Dust left in a new generation is owned by nobody; it is bought with the pool's next
+  sell-out, once the pool holds 1 MIA or more.
 - One position per owner: to sell at two prices, use two addresses.
 
 ## Verification on the branch

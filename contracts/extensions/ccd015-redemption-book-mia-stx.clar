@@ -88,6 +88,9 @@
 ;; P starts at PRECISION; below SCALE_FACTOR it is multiplied by SCALE_FACTOR
 (define-constant PRECISION u1000000000000000000) ;; 1e18
 (define-constant SCALE_FACTOR u1000000000) ;; 1e9
+;; a clear skips pools under 1 MIA: rounding can leave a few micro-MIA in a pool
+;; that nobody owns, and they must not set the price everyone is paid
+(define-constant MIN_POOL_MIA MICRO_CITYCOINS)
 
 ;; --- epochs (burn blocks) --------------------------------------------------
 (define-constant EPOCH_LENGTH u1008) ;; about a week
@@ -680,6 +683,16 @@
   (get mia (get-pool-state pool))
 )
 
+;; what a clear can buy from a pool: all its MIA, or nothing under MIN_POOL_MIA
+(define-private (get-sellable-mia (pool uint))
+  (let ((mia (get-pool-mia pool)))
+    (if (< mia MIN_POOL_MIA)
+      u0
+      mia
+    )
+  )
+)
+
 (define-private (get-sum
     (pool uint)
     (gen uint)
@@ -839,7 +852,7 @@
     })
   )
   (let (
-      (q (get-pool-mia pool))
+      (q (get-sellable-mia pool))
       (price (pool-price pool))
       (cum (get cum acc))
     )
@@ -884,7 +897,7 @@
   (if (< pool (get level acc))
     acc
     (let (
-        (q (get-pool-mia pool))
+        (q (get-sellable-mia pool))
         (f (if (is-eq pool (get level acc))
           (get fill acc)
           q

@@ -387,3 +387,37 @@ test('no capacity to fill and no exit at the close: 51 sellers in one pool, the 
   for (let i = 0; i <= 50; i++) eq(w.position(sellerId(i)).mia, 0n);
   assert.ok(w.position(alice).mia < 1000n);
 });
+
+test('rounding dust nobody owns does not set the price', async function () {
+  const w = await world();
+  const { sim, admin, alice, bob, carol, call, read } = w;
+  ok(sim.callPublicFn('mock-base-dao', 'set-extension', [Cl.principal(admin), Cl.bool(true)], admin));
+  ok(call('set-min-deposit', [u(10)], admin));
+  ok(call('update-par', [], admin));
+  const price = (t: number) => read('pool-price', [u(t)]).value as bigint;
+
+  // a partial fill of pool 5, then both sellers leave: their shares round down
+  // and one micro-MIA stays behind
+  ok(call('deposit', [u(5), u(1001)], alice));
+  ok(call('deposit', [u(5), u(1000)], bob));
+  w.fundTo(1000n * price(5) / PS);
+  w.mineTo(w.num('closes-at'));
+  ok(call('clear'));
+  for (const who of [alice, bob]) ok(call('withdraw', [u(w.position(who)!.mia)], who));
+  assert.deepEqual([w.position(alice), w.position(bob), w.pool(5).mia], [null, null, 1n]);
+
+  // more STX than MIA: carol alone, in pool 49, is paid pool 49's price
+  ok(call('deposit', [u(49), u(10000)], carol));
+  w.fundTo(20000n * price(0) / PS);
+  w.mineTo(w.num('closes-at'));
+  const r = ok(call('clear'));
+  eq(r.value['price-scaled'].value, price(49));
+  eq(r.value.acquired.value, 10000n);
+  eq(w.pool(5).mia, 1n); // still there, sold with the pool's next real deposit
+
+  // the same when the dust sits in a pool cheaper than the clearing pool
+  ok(call('deposit', [u(0), u(1000)], carol));
+  w.mineTo(w.num('closes-at'));
+  eq(ok(call('clear')).value.acquired.value, 1000n);
+  eq(w.pool(5).mia, 1n);
+});

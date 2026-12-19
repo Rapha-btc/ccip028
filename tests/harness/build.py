@@ -38,6 +38,8 @@ REPLACEMENTS = [
     # dev pay at test scale: a 4,500 uMIA cap and vesting at burn block 2,000
     ('(define-constant DEV_MIA_TOTAL u20000000000000)', '(define-constant DEV_MIA_TOTAL u4500)'),
     ('(define-constant DEV_VESTS_AT u1006600)', '(define-constant DEV_VESTS_AT u2000)'),
+    # the tests trade micro-MIA: only a single leftover micro-MIA counts as dust
+    ('(define-constant MIN_POOL_MIA MICRO_CITYCOINS)', '(define-constant MIN_POOL_MIA u2)'),
 ]
 
 BOOK_EXTENSION = ''';; Test-only extension that forwards admin calls through contract-caller.
