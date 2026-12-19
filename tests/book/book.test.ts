@@ -184,10 +184,15 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   eq(cvToString(ok(call('claim', [], bob))), `u${paid}`);
   eq(w.stx(bob) - before, paid);
   eq(w.position(bob), null);
+  // anyone may claim for a seller (a claim bot): the STX goes to the owner,
+  // owners without a position are skipped
   before = w.stx(alice);
-  ok(call('claim', [], alice));
+  const daveBefore = w.stx(dave);
+  eq(cvToString(ok(call('claim-many', [Cl.list([Cl.principal(alice), Cl.principal(dave)])], dave))), `u${paid}`);
   eq(w.stx(alice) - before, paid);
+  eq(w.stx(dave), daveBefore);
   assert.deepEqual(w.position(alice), { pool: 10n, mia: 1000n, ustx: 0n });
+  err(call('claim-for', [Cl.principal(dave)], alice), 15002);
 
   // the DAO recalls only the budget; unclaimed proceeds stay for the sellers
   ok(sim.transferSTX(5000n, w.book, admin));
@@ -203,7 +208,7 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   eq(w.stx(w.book), 2n * paid);
   err(call('dao-recall-stx', [], admin), 15010);
   before = w.stx(sellerId(0));
-  ok(seller(0, 'claim'));
+  eq(cvToString(ok(call('claim-for', [Cl.principal(sellerId(0))], dave))), `u${paid}`);
   eq(w.stx(sellerId(0)) - before, paid);
 
   // ---- epoch 2: the next pool does not fit, so the cheaper pool clears -------

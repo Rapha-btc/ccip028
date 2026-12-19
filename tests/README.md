@@ -5,7 +5,7 @@ All suites test the current production sources, pinned in
 
 | Contract | SHA-256 |
 | --- | --- |
-| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `ff6a6ab5…` |
+| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `67c533a1…` |
 | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a…` |
 | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `cdea8575…` |
 

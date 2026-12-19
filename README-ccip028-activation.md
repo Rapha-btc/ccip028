@@ -12,7 +12,7 @@ The governance discussion is [citycoins/governance#53](https://github.com/cityco
 
 | Deploy order | Source | SHA-256 | Purpose |
 | --- | --- | --- | --- |
-| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `a8863363be6e92d4662e298ea2eae6e48acfcf826f4ffb7c762c7d03d1ed3bd6` | Pays STX for MIA offers at or below par, cheapest first, and burns the acquired MIA |
+| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `67c533a15bc8035133c94f7fe3cc74ec8f0bd1ef61d8578b3f6b0736e8f52f2e` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction, and burns it |
 | 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601` | Converts treasury sBTC through Jing and forwards STX only to the book |
 | 3. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `cdea8575f124d698aef995133af9a265305fa63192bf0d1a3460454e25c61308` | Activates the book and vault through the existing DAO |
 
@@ -35,7 +35,7 @@ simulations refuse other bytes.
 The first deployment (`SP287ZSWRHF9NJEM0RE4SC5E9X6MVQCA8DTTQCC1P`, book `06d81b88…`) let one
 transaction place an offer, evict the worst one in a full book and be paid. **The v1 proposal
 must not be executed.** This branch replaces the 50-slot book with price pools and a weekly
-uniform-price auction (book `ff6a6ab5…`); see [SPEC-ccd015-pool-book.md](SPEC-ccd015-pool-book.md).
+uniform-price auction (book `67c533a1…`); see [SPEC-ccd015-pool-book.md](SPEC-ccd015-pool-book.md).
 
 - 50 pools priced relative to par (100% down to 51%), any number of sellers per pool: nobody can
   be evicted or crowded out.
@@ -43,11 +43,17 @@ uniform-price auction (book `ff6a6ab5…`); see [SPEC-ccd015-pool-book.md](SPEC-
   seller is paid the clearing pool's price; the clearing pool fills pro-rata. The first epoch
   opens with activation's `update-par`, a full week before the first clear.
 - The last day before the close is a freeze: deposits and moves to a cheaper pool only, no
-  withdrawals. Sellers claim their STX at any time.
+  withdrawals. Sellers claim their STX at any time, or anyone claims for them (`claim-for`,
+  `claim-many`: the STX only goes to the owner).
 - `dao-recall-stx` sends the unspent budget, never sellers' unclaimed STX, to the rewards
   treasury. The book never sends STX to the mining treasury.
 - The vault (`c300ab4a…`) and the proposal (`cdea8575…`) are byte-identical to the offer-age
   branch; the proposal also turns CCD013 off (below).
+- Bots (dry run by default, `--broadcast` to send):
+  - `bots/redeem-arb.mjs` buys MIA on ALEX in the freeze, deposits it into the pool that pays it
+    the most (the book's clearing rule, run locally), then clears and claims;
+  - `bots/claim-bot.mjs` clears after the close and pays every seller with STX to collect,
+    50 per `claim-many`; it finds sellers from the book's `deposit` events.
 
 ## Mainnet deployment
 

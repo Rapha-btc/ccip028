@@ -346,7 +346,14 @@
 
 ;; Collect the STX earned so far. Allowed at any time, paused or frozen.
 (define-public (claim)
-  (let ((owner tx-sender))
+  (claim-for tx-sender)
+)
+
+;; Pay `owner` the STX their position earned. Anyone may call it (a claim
+;; bot after each clear): the STX only ever goes to the owner, and the unsold
+;; MIA stays where it is.
+(define-public (claim-for (owner principal))
+  (begin
     (asserts! (is-some (map-get? positions owner)) ERR_NO_POSITION)
     (let ((held (try! (settle owner))))
       (write-position owner (get pool held) (get mia held))
@@ -356,11 +363,18 @@
           owner: owner,
           claimed-ustx: (get ustx held),
           left: (get mia held),
+          caller: tx-sender,
         },
       })
       (ok (get ustx held))
     )
   )
+)
+
+;; claim-for up to 50 owners; owners without a position are skipped. Returns
+;; the STX paid in total.
+(define-public (claim-many (owners (list 50 principal)))
+  (ok (fold claim-step owners u0))
 )
 
 ;; --- clearing (the DAO side) -----------------------------------------------
@@ -574,6 +588,16 @@
 )
 
 ;; PRIVATE FUNCTIONS
+
+(define-private (claim-step
+    (owner principal)
+    (total uint)
+  )
+  (match (claim-for owner)
+    paid (+ total paid)
+    failed total
+  )
+)
 
 (define-private (max-of
     (a uint)

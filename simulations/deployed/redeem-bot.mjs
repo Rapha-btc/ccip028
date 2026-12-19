@@ -13,7 +13,7 @@
 import { Cl, cvToString, deserializeCV, serializeCV } from '@stacks/transactions';
 import { callContract, submitSimulationSteps } from 'stxer';
 import { harness, BOOK, VAULT, MIA, SELLER, STX_HOLDER, STX_SEND, STX_SEND_ID } from './_deployed.mjs';
-import { plan, fmt, DEFAULTS, runWhileBookHasStx } from '../../bots/redeem-arb.mjs';
+import { plan, fmt, DEFAULTS, runWhileBookHasStx } from './_redeem-arb-v1.mjs';
 
 const h = harness(process.env.SIM_RESULTS_DIR || 'simulations/results/deployed-redeem-bot');
 // a real STX holder that ALEX does not blocklist (STX_HOLDER is blocklisted there)

@@ -83,17 +83,38 @@ export function harness(outDir) {
     return getSimulationTip(h.sid);
   };
   h.tip = function tip() { return getSimulationTip(h.sid); };
-  // offer age: advance the fork until every listed owner's offer can fill
-  // (a day after placement, and no earlier than fills-from)
-  h.age = async function age(label, owners) {
-    let due = 0n;
-    for (const who of owners) {
-      const at = String(await h.read(`${label}: ${who.slice(0, 8)} fillable at`, BOOK, `(get-fillable-at '${who})`)).match(/^\(some u(\d+)\)$/);
-      if (!at) throw new Error(`${label}: ${who} has no offer`);
-      if (BigInt(at[1]) > due) due = BigInt(at[1]);
-    }
-    const n = Number(due - BigInt((await h.tip()).burn_height));
+  // pool book: advance the fork to `before` Bitcoin blocks ahead of the
+  // epoch's close (0: the close itself, 144: the start of the freeze)
+  h.toClose = async function toClose(label, before = 0n) {
+    const closes = h.uint(await h.read(`${label}: epoch closes at`, BOOK, '(get closes-at (get-info))'));
+    const n = Number(closes - BigInt(before) - BigInt((await h.tip()).burn_height));
     if (n > 0) await h.advance(`${label}: advance ${n} Bitcoin blocks`, n);
+    return closes;
+  };
+  // a bots/_chain.mjs reader over the fork: read-only calls are evaluated
+  // as `sender`, the burn height is the fork tip's
+  h.reader = function reader(sender = CALLER) {
+    const evalCv = async (code) => {
+      const res = await submitSimulationSteps(h.sid, { steps: [{ Eval: [sender, '', BOOK, code] }] });
+      const r = res.steps[0]?.Result ?? res.steps[0];
+      if (r?.Eval && 'Ok' in r.Eval) return deserializeCV(r.Eval.Ok);
+      throw new Error(`Eval ${code}: ${JSON.stringify(r).slice(0, 300)}`);
+    };
+    return {
+      ro: (id, fn, args) => evalCv(`(contract-call? '${id} ${fn}${args.map((a) => ` ${clarity(a)}`).join('')})`),
+      async stx(who) { return h.uint(cvToString(await evalCv(`(stx-get-balance '${who})`))); },
+      async burnHeight() { return BigInt((await h.tip()).burn_height); },
+    };
+  };
+  // send a bot's calls as `sender`, with the bot's own post-conditions
+  h.send = async function send(label, sender, calls) {
+    for (const c of calls) {
+      const r = await callContract(h.sid, { sender, contract: c.contract, functionName: c.fn, functionArgs: c.args,
+        postConditionMode: c.mode, postConditions: c.pcs, fee: 0 });
+      report.receipts.push({ label: `${label}: ${c.label}`, sender, ...r });
+      check(`${label}: ${c.label}`, r.vmError || (r.pcAborted ? 'post-condition-aborted' : r.result), h.ok);
+    }
+    return true;
   };
   h.bal = async function bal(label, who) { return h.uint(await h.read(label, SBTC, `(get-balance '${who})`)); };
   h.stx = async function stx(label, who) { return h.uint(await h.read(label, BOOK, `(stx-get-balance '${who})`)); };
@@ -147,6 +168,21 @@ export function harness(outDir) {
   };
   h.fail = function fail(error) { report.status = 'failed'; report.error = error.stack || String(error); save(); console.error(error); process.exitCode = 1; };
   return h;
+}
+
+// Clarity source for a Clarity value (the argument types the bots use)
+export function clarity(cv) {
+  switch (cv.type) {
+    case 'uint': return `u${cv.value}`;
+    case 'int': return `${cv.value}`;
+    case 'address': case 'contract': return `'${cv.value}`;
+    case 'true': return 'true';
+    case 'false': return 'false';
+    case 'none': return 'none';
+    case 'some': return `(some ${clarity(cv.value)})`;
+    case 'list': return `(list ${cv.value.map(clarity).join(' ')})`;
+    default: throw new Error(`clarity: ${cv.type}`);
+  }
 }
 
 // fixture: lets a real holder make a plain STX transfer (tx-sender pays) from a contract-call step

@@ -48,10 +48,10 @@ The pool book removes the scarcity instead of adding timing rules.
   | `move` to a cheaper pool (higher index) | yes | yes |
   | `move` to a more expensive pool | yes | no (`u15031`) |
   | `withdraw` | yes | no (`u15031`), except while paused |
-  | `claim` | yes | yes |
+  | `claim`, `claim-for`, `claim-many` | yes | yes |
 
   What is in the pools when the freeze starts is committed to the auction.
-- **Pause** (DAO): blocks `deposit`, `move` and `clear`. `withdraw` and `claim` stay open, even in
+- **Pause** (DAO): blocks `deposit`, `move` and `clear`. `withdraw` and the claims stay open, even in
   the freeze. An unpause moves the close to at least `UNPAUSE_NOTICE = 288` blocks away (a day
   open plus the freeze).
 
@@ -117,6 +117,8 @@ Bounds (uint128):
 | `withdraw (amount)` | seller | not in the freeze unless paused |
 | `move (pool)` | seller | whole unsold position; in the freeze only to a cheaper pool |
 | `claim` | seller | pays earned STX |
+| `claim-for (owner)` | anyone | pays `owner` its earned STX; the STX only goes to the owner (a claim bot after each clear) |
+| `claim-many (owners)` | anyone | `claim-for` up to 50 owners; owners without a position are skipped; returns the total paid |
 | `clear` | anyone | after the close |
 | `update-par`, `set-min-deposit`, `set-paused`, `dao-recall-stx` | DAO | the recall sends `budget` only, never sellers' unclaimed STX, to the rewards treasury |
 | `get-position`, `get-pool`, `get-pools`, `pool-price`, `preview-clear`, `get-budget`, `is-frozen`, `get-info` | read-only | `preview-clear` shows what `clear` would do now |
@@ -145,7 +147,8 @@ Errors:
 
 ## Costs
 
-- Sellers are paid once a week (the epoch), and claim.
+- Sellers are paid once a week (the epoch), and claim, or a claim bot claims for them
+  (`bots/claim-bot.mjs` calls `claim-many` after each clear).
 - Prices snap to 1% steps.
 - Remainders after two or more scale changes (fills that leave under about 1e-9 of a pool) round
   to zero. Dust left in a new generation is owned by nobody and gets burned when the pool next
@@ -167,13 +170,21 @@ Errors:
   - burns match the token;
   - state well-formed.
 - `npm run check` and the root `clarinet check` pass.
+- stxer mainnet forks (CCIP-028 executed by 3 real approvers; see
+  [the sims README](simulations/README-ccip028-simulations.md)):
+  - activation, a vault cycle on the live Jing stack, and the first weekly clear: 64/64;
+  - a week with five sellers in five pools: uniform price, a pro-rata marginal pool, the freeze,
+    a recall that leaves the sellers' STX, one `claim-many` for everyone: 89/89;
+  - `bots/redeem-arb.mjs` and `bots/claim-bot.mjs` with their own plans and post-conditions: 37/37.
+    With 3,000 STX in the book and a rival in pool 5, the arbitrage bot deposits into pool 6,
+    one step cheaper, and takes the whole budget: undercutting by one pool paid it more than
+    joining the rival nearer par;
+  - book and proposal negatives: 51/51.
 
 ## Not done yet
 
-- **Not yet ported** (they still use `place-offer` and `cross-book`):
-  - the stxer mainnet-fork sims of the book, the activation and the redeem bot;
-  - `bots/redeem-arb.mjs`;
-  - the deployed-contract sims (they cover the deployed v1 and stay as they are).
+- The deployed-contract sims (`simulations/deployed/`) cover the deployed v1 book and stay as
+  they are; their bot is a frozen v1 copy (`simulations/deployed/_redeem-arb-v1.mjs`).
 - Gas: `clear` reads and writes up to 50 pools twice. Measure it on a mainnet fork at 50 non-empty
   pools.
 - An independent review of the product/sum code, which is the riskiest part.
