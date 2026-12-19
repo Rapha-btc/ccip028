@@ -8,9 +8,13 @@ import { Cl, Pc, PostConditionMode, cvToJSON, cvToHex, hexToCV, makeContractCall
   getAddressFromPrivateKey, fetchNonce } from '@stacks/transactions';
 
 export const MIA = 'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2';
-export const DEPLOYER = process.env.DEPLOYER || 'SP287ZSWRHF9NJEM0RE4SC5E9X6MVQCA8DTTQCC1P';
-export const BOOK = process.env.BOOK || `${DEPLOYER}.ccd015-redemption-book-mia-stx`;
-export const VAULT = process.env.VAULT || `${DEPLOYER}.ccd016-swap-vault-mia-v2`;
+// the CCIP-028 deployer (DEPLOYER), or the book and vault themselves (BOOK, VAULT)
+export const DEPLOYER = process.env.DEPLOYER;
+export const BOOK = process.env.BOOK || (DEPLOYER && `${DEPLOYER}.ccd015-redemption-book-mia-stx`);
+export const VAULT = process.env.VAULT || (DEPLOYER && `${DEPLOYER}.ccd016-swap-vault-mia-v2`);
+export function requireContracts() {
+  if (!BOOK || !VAULT) throw new Error('set DEPLOYER (or BOOK and VAULT) to the CCIP-028 deployment');
+}
 export const PAR_SCALE = 100000000n, POOL_COUNT = 50, STEP_BPS = 100n, BPS = 10000n;
 export const MAX_PER_TRANSACTION = 10000000n * 1000000n; // 10M MIA per deposit
 

@@ -2,7 +2,7 @@
 // Mainnet-fork negative paths of the ccd015 book and the ccip028 proposal that
 // the earlier sims never took (see TRACE-COVERAGE-ccd015-redemption-book-mia-stx.md
 // and TRACE-COVERAGE-ccip028-activate-mia-fair-redemption.md). Every refused
-// step expects an EXACT error code and checks that no balance, escrow, offer
+// step expects an EXACT error code and checks that no balance, escrow, position
 // or DAO state moved.
 //
 // Exact repository bytes (sha256 pinned), deployed from the real deployer.
@@ -89,7 +89,7 @@ async function call(label, sender, contract, fn, args = [], expected = ok) {
 const uint = (v) => { const m = String(v).match(/u(\d+)/); if (!m) throw new Error(`Not uint: ${v}`); return BigInt(m[1]); };
 const P = Cl.principal, u = Cl.uint;
 const miaOf = (who) => `(unwrap-panic (contract-call? '${MIA} get-balance '${who}))`;
-// every balance, escrow, offer and DAO flag a refused call must leave untouched
+// every balance, escrow, position and DAO flag a refused call must leave untouched
 const snapshot = () => read('', BOOK, `{ f1: ${miaOf(F1)}, f2: ${miaOf(F2)}, escrow: ${miaOf(BOOK)}, book-stx: (stx-get-balance '${BOOK}),
   pools: (get-pools), p1: (get-position '${F1}), p2: (get-position '${F2}), info: (get-info),
   vault-ext: (contract-call? '${BASE} is-extension '${VAULT}), sbtc-allowed: (contract-call? '${TREASURY} is-allowed '${SBTC}),

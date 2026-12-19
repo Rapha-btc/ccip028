@@ -12,9 +12,9 @@ The governance discussion is [citycoins/governance#53](https://github.com/cityco
 
 | Deploy order | Source | SHA-256 | Purpose |
 | --- | --- | --- | --- |
-| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `67c533a15bc8035133c94f7fe3cc74ec8f0bd1ef61d8578b3f6b0736e8f52f2e` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction, and burns it |
+| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction, and burns it |
 | 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601` | Converts treasury sBTC through Jing and forwards STX only to the book |
-| 3. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `cdea8575f124d698aef995133af9a265305fa63192bf0d1a3460454e25c61308` | Activates the book and vault through the existing DAO |
+| 3. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0` | Activates the book and vault through the existing DAO |
 
 All three deploy as **Clarity 7**. Epoch 4.1 activates at Bitcoin block 979,500 and from then on
 mainnet rejects a deploy that pins a Clarity version: every new contract gets the epoch default,
@@ -30,12 +30,12 @@ at `SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH`, and the live Jing
 has to be deployed first. The hashes are pinned in `tests/source-hashes.json`; the tests and
 simulations refuse other bytes.
 
-## Book v3: price pools (prototype)
+## The book: price pools (prototype)
 
-The first deployment (`SP287ZSWRHF9NJEM0RE4SC5E9X6MVQCA8DTTQCC1P`, book `06d81b88…`) let one
-transaction place an offer, evict the worst one in a full book and be paid. **The v1 proposal
-must not be executed.** This branch replaces the 50-slot book with price pools and a weekly
-uniform-price auction (book `67c533a1…`); see [SPEC-ccd015-pool-book.md](SPEC-ccd015-pool-book.md).
+The book sells MIA in price pools through a weekly uniform-price auction; see
+[SPEC-ccd015-pool-book.md](SPEC-ccd015-pool-book.md). **The proposal of the earlier deployment
+(`SP287ZSWRHF9NJEM0RE4SC5E9X6MVQCA8DTTQCC1P`) must not be executed:** it activates a different
+book.
 
 - 50 pools priced relative to par (100% down to 51%), any number of sellers per pool: nobody can
   be evicted or crowded out.
@@ -47,8 +47,7 @@ uniform-price auction (book `67c533a1…`); see [SPEC-ccd015-pool-book.md](SPEC-
   `claim-many`: the STX only goes to the owner).
 - `dao-recall-stx` sends the unspent budget, never sellers' unclaimed STX, to the rewards
   treasury. The book never sends STX to the mining treasury.
-- The vault (`c300ab4a…`) and the proposal (`cdea8575…`) are byte-identical to the offer-age
-  branch; the proposal also turns CCD013 off (below).
+- The proposal also turns CCD013 off (below).
 - Bots (dry run by default, `--broadcast` to send):
   - `bots/redeem-arb.mjs` buys MIA on ALEX in the freeze, deposits it into the pool that pays it
     the most (the book's clearing rule, run locally), then clears and claims;
@@ -88,12 +87,12 @@ Execute's sunset, then the deployed bytes and state). Run it before and after ev
    The deployed hash must equal the pin; a wallet that changes whitespace breaks it.
 
 3. **Verify** with `node deploy/check.mjs <DEPLOYER>` (stage deployed): the three hashes match,
-   Clarity 7, the vault points at this deployer's book and the live market/router, par 0, book
-   paused, Pyth fee 0, vault not yet an extension. Publish the deployer and the three txids.
+   Clarity 7, the vault points at this deployer's book and the live market/router, par 0, no
+   epoch yet, Pyth fee 0, vault not yet an extension. Publish the deployer and the three txids.
 
 4. **Approvers signal** (next section). After the third signal, `node deploy/check.mjs
    <DEPLOYER>` (stage activated) checks the execution, the vault's extension status, the
-   treasury's sBTC allowance, par, the book's minimum offer and every vault setting.
+   treasury's sBTC allowance, par, the book's minimum deposit and epoch, and every vault setting.
 
 ## What the proposal does atomically
 
@@ -115,9 +114,8 @@ Execute's sunset, then the deployed bytes and state). Run it before and after ev
   changes, the DAO execution record and the final approver signal.
 
 Neither the book nor the proposal receives permanent DAO extension privileges.
-The old CCD013 ratio and treasury principal, the mining treasury, existing offers and
-governance approvers are not modified. Existing offers must be cancelled and reposted by their owners
-if they want to use the new book.
+The old CCD013 ratio and treasury principal, the mining treasury and the governance approvers
+are not modified.
 
 | Setting | Activation value |
 | --- | --- |
@@ -130,7 +128,7 @@ if they want to use the new book.
 | Router cooldown | 1 Bitcoin burn block |
 | DAO-only no-Pyth emergency slippage | 1,000 bps (10%) |
 | Pyth fee budget | **0 micro-STX**, matching the zero-fee launch assumption |
-| Minimum offer | 10,000 MIA (`u10000000000`) |
+| Minimum deposit | 10,000 MIA (`u10000000000`) |
 | Par | Snapshot of mining treasury + PoX-5 staking backing, divided by combined MIA v1/v2 supply |
 
 ## Approver handoff
@@ -173,7 +171,8 @@ vault's extension status, treasury sBTC allowance, book par and vault configurat
 | Window elapsed and order remains | CCD016 `jing-reclaim(some update)` | Returns remaining book sBTC to the vault |
 | Window elapsed and vault holds sBTC | CCD016 `router-swap(update)` | Sells a bounded chunk at the oracle-derived floor; repeat as needed with cooldown |
 | Vault holds STX | CCD016 `fuel-fair-book` | Transfers STX to CCD015 |
-| Book has STX and offers that can fill | CCD015 `cross-book` | Pays sellers, cheapest first, among offers at least a day old (and past `fills-from`), and burns the acquired MIA |
+| The epoch has closed (weekly) | CCD015 `clear` | Buys from the pools cheapest first at one price, burns the MIA and opens the next epoch |
+| A clear paid sellers | CCD015 `claim-many` (or each seller's `claim`) | Pays each seller its STX |
 
 Fetch a current signed Pyth Lazer update for price-bearing calls. A price or
 liquidity failure is a reason to retry later, not to lower guards automatically.
@@ -191,7 +190,7 @@ Requires Python 3 and Node.js. Eleven Vitest cases ([tests/activation](tests/act
 cover direct/proxy authorization, a 3-of-5 signal sequence, duplicate signals,
 activation with/without rewards, replay protection, reinitialization refusal,
 sunset enforcement, atomic rollback/retry, retained admin gates, the funding ->
-maker placement -> window expiry -> router swap -> STX book -> MIA burn flow, and
+maker placement -> window expiry -> router swap -> STX book -> weekly clear -> MIA burn flow, and
 the DAO recalls (bounty mw4761).
 
 base-dao, ccd001-direct-execute and ccd002-treasury-mia-rewards-v3 are loaded from
@@ -205,10 +204,10 @@ Source hashes are emitted into `tests/.build/activation/source-hashes.json`.
 
 ## Mainnet-fork activation rehearsal
 
-[stxer run: 8e9aa4f7122f5cb1d3fc894b5105cfdf](https://stxer.xyz/simulations/mainnet/8e9aa4f7122f5cb1d3fc894b5105cfdf) — **50/50 checks passed**
-(2026-12-10, `node simulations/stxer-ccip028-activation.mjs`, stxer 0.13).
-Parent Stacks block **9686828**, hash
-`0x5905090f590e04c357893f44bf8285d1db098f54524d298056aab4582943c52c`; the result artifact
+[stxer run: 827027b8c6ebb775bcfb4f6908afd0ac](https://stxer.xyz/simulations/mainnet/827027b8c6ebb775bcfb4f6908afd0ac) — **64/64 checks passed**
+(2026-12-19, `node simulations/stxer-ccip028-activation.mjs`, stxer 0.13).
+Parent Stacks block **9758892**, hash
+`0x98651958ea7f5e0c08fbc225c214a382faf6149de73409bfa695c66d5c06522b`; the result artifact
 ([result.json](simulations/results/ccip028-activation/result.json)) records the full block metadata,
 source hashes, signed Pyth updates and transaction receipts.
 
@@ -228,28 +227,29 @@ privileged state was injected through Eval. Eval steps only read state.
 | Rewards-v3 allows sBTC | Yes |
 | Vault is a DAO extension | Yes |
 | Book unpaused | Yes |
-| Minimum offer | 10,000 MIA |
+| Minimum deposit | 10,000 MIA |
 | Leeway / Pyth fee budget | 1,000 bps / 0 micro-STX |
 | Placement and settlement | 100,000 sats rested on the live Jing market |
 | Window expiry | 289 synthetic Bitcoin blocks, with the configured 288-block window unchanged |
-| Reclaim and router swap | 100,000 sats reclaimed and sold through router v6-1 for 232.769243 STX |
-| Book funding | All 232.769243 STX forwarded to the book |
-| Crossing and burn | Seller paid 100 STX; real MIA supply reduced by exactly 100,000 MIA |
-| Remaining balances | 132.769243 STX in the book; the vault is empty (0 sats, 0 STX) |
+| Reclaim and router swap | 100,000 sats reclaimed; router v6-1 sold 72,473 inside the floor for 172.194863 STX (27,527 stay in the vault for a later call) |
+| Book funding | All 172.194863 STX forwarded to the book |
+| First epoch | Closes 1,008 Bitcoin blocks after activation; `clear` before that is refused (`u15032`); withdrawals are refused in the freeze (`u15031`) |
+| Clear and burn | Pool 49 (51% of par) cleared: 100,000 MIA burned from the real supply for 104.166 STX |
+| Claim | A stranger's `claim-for` paid the seller exactly 104.166 STX |
 
 The rewards treasury was empty at the pinned block, so an existing sBTC holder
-transferred 100,000 sats into it **on the fork**. An existing MIA holder offered
-100,000 MIA for 100 STX. These are scenario inputs, not observed pending rewards
+transferred 100,000 sats into it **on the fork**. An existing MIA holder deposited
+100,000 MIA into pool 49. These are scenario inputs, not observed pending rewards
 or a production redemption price. Both token balances and the MIA burn use the
 real mainnet contracts. The placement required the market keeper's separate
 `settle-token-x-deposit` call before the deposit rested.
 
 The simulation uses unsigned impersonated senders; it is not evidence of actual
-approver consent and moves no mainnet assets. The 289 synthetic burn blocks use
+approver consent and moves no mainnet assets. The synthetic burn blocks use
 one-second intervals so real signed Pyth updates remain usable. This exercises
-the full block-height expiry but does not model two days of price changes or
-liquidity changes. The onchain DIA state and signed Pyth updates were used without
-an oracle override.
+the full block-height expiry and the week-long epoch but does not model price or
+liquidity changes over that time. The onchain DIA state and signed Pyth updates were
+used without an oracle override.
 
 Re-run from the repository root with Node.js and `stxer` 0.13 (its deploys carry no Clarity
 version, so a fork in Epoch 4.0 deploys Clarity 6 and a fork from block 979,500 on Clarity 7):
@@ -258,8 +258,8 @@ version, so a fork in Epoch 4.0 deploys Clarity 6 and a fork from block 979,500 
 node simulations/stxer-ccip028-activation.mjs
 ```
 
-`DEPLOYER=<address>` deploys from that address instead of `SPV9K21…` (a rehearsal from a fresh
-address passed 49/49: stxer `dbf158c457096933f2a0fd22a6977a7d`). Optional `SIM_BLOCK_HEIGHT` pins a chosen recent parent; the default is the latest
+`DEPLOYER=<address>` deploys from that address instead of `SPV9K21…`. Optional
+`SIM_BLOCK_HEIGHT` pins a chosen recent parent; the default is the latest
 API height minus 600 Stacks blocks. Fresh signed Pyth updates and live liquidity
 can change the amounts on a new run. `SIM_RESULTS_DIR` selects a separate output
 directory; the default artifact is

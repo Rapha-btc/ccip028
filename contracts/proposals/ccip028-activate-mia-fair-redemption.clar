@@ -50,7 +50,7 @@
     (try! (contract-call? .ccd016-swap-vault-mia-v2 set-pyth-fee-budget u0))
 
     ;; 10,000 MIA, in the token's six-decimal units: about 44% of holder
-    ;; wallets can place an offer (100,000 MIA would admit 24%). Par is
+    ;; wallets can deposit (100,000 MIA would admit 24%). Par is
     ;; computed from the actual backing/supply by CCD015, never supplied by
     ;; the executor.
     (try! (contract-call? .ccd015-redemption-book-mia-stx set-min-deposit u10000000000))
@@ -62,7 +62,7 @@
       vault: .ccd016-swap-vault-mia-v2,
       approved-by: sender,
     })
-    ;; Funding, swaps and book crossing are separate permissionless calls.
+    ;; Funding, swaps and the book's weekly clear are separate permissionless calls.
     ;; No reward balance or fresh oracle update is required for activation.
     (ok true)
   )

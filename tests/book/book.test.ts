@@ -343,7 +343,7 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   assert.equal(functionHits, functionTotal, 'every instrumented book function has a hit');
 });
 
-test('the attacks on the slot books do not apply: no slots to take, no exit at the close', async function () {
+test('no capacity to fill and no exit at the close: 51 sellers in one pool, the freeze, the clear', async function () {
   const w = await world();
   const { sim, admin, alice, call, seller, sellerId, read } = w;
   ok(sim.callPublicFn('mock-base-dao', 'set-extension', [Cl.principal(admin), Cl.bool(true)], admin));
@@ -351,8 +351,8 @@ test('the attacks on the slot books do not apply: no slots to take, no exit at t
   ok(call('update-par', [], admin));
   const par = read('get-par-scaled').value as bigint;
 
-  // 51 contract sellers at the cheapest pool: in a 50-slot book this froze
-  // every honest seller out. Here an honest seller still joins at any price.
+  // 51 contract sellers at the cheapest pool: an honest seller still joins
+  // at any price.
   for (let i = 0; i <= 50; i++) ok(seller(i, 'deposit', [u(49), u(10)]));
   ok(call('deposit', [u(0), u(1000)], alice));
 

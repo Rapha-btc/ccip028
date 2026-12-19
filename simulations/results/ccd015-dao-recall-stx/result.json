@@ -3,8 +3,8 @@
   "checks": [
     {
       "label": "pinned contracts/extensions/ccd015-redemption-book-mia-stx.clar (tests/source-hashes.json)",
-      "actual": "67c533a15bc8035133c94f7fe3cc74ec8f0bd1ef61d8578b3f6b0736e8f52f2e",
-      "expected": "67c533a15bc8035133c94f7fe3cc74ec8f0bd1ef61d8578b3f6b0736e8f52f2e",
+      "actual": "fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad",
+      "expected": "fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad",
       "pass": true
     },
     {
@@ -21,8 +21,8 @@
     },
     {
       "label": "pinned contracts/proposals/ccip028-activate-mia-fair-redemption.clar (tests/source-hashes.json)",
-      "actual": "cdea8575f124d698aef995133af9a265305fa63192bf0d1a3460454e25c61308",
-      "expected": "cdea8575f124d698aef995133af9a265305fa63192bf0d1a3460454e25c61308",
+      "actual": "df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0",
+      "expected": "df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0",
       "pass": true
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "label": "CCIP-028: executed",
-      "actual": "(some u265711)",
+      "actual": "(some u265714)",
       "expected": "function recorded(v) { return v.startsWith('(some u'); }",
       "pass": true
     },
@@ -171,7 +171,7 @@
     },
     {
       "label": "recall-stx proposal: executed",
-      "actual": "(some u265711)",
+      "actual": "(some u265714)",
       "expected": "function recorded(v) { return v.startsWith('(some u'); }",
       "pass": true
     },
@@ -225,9 +225,9 @@
   ],
   "sourceHashes": {
     "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.swap-router-sbtc-stx-jing-v6-1 (live)": "9a047f84ecede795beca93453b65474963ee25bb76d05b6d2ce69b13b8ebdb5c",
-    "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "67c533a15bc8035133c94f7fe3cc74ec8f0bd1ef61d8578b3f6b0736e8f52f2e",
+    "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad",
     "contracts/extensions/ccd016-swap-vault-mia-v2.clar": "c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601",
-    "contracts/proposals/ccip028-activate-mia-fair-redemption.clar": "cdea8575f124d698aef995133af9a265305fa63192bf0d1a3460454e25c61308"
+    "contracts/proposals/ccip028-activate-mia-fair-redemption.clar": "df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0"
   },
   "receipts": [
     {
@@ -252,7 +252,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 7,
+        "costs": 59,
         "tx_index": 0,
         "vm_error": null
       }
@@ -279,7 +279,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 8,
+        "costs": 51,
         "tx_index": 0,
         "vm_error": null
       }
@@ -304,8 +304,8 @@
           "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd016-swap-vault-mia-v2\",\"raw_value\":\"0x0c000000020c6e6f74696669636174696f6e0d000000187365742d6e6f2d707974682d736c6970706167652d627073077061796c6f61640c000000010576616c756501000000000000000000000000000003e8\",\"topic\":\"print\"},\"event_index\":5,\"txid\":\"0xb731074dfe53abb0a74fcec2ccc0f4f765537d80dfc85f206b5baf0ea0887a40\",\"type\":\"contract_event\"}",
           "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd016-swap-vault-mia-v2\",\"raw_value\":\"0x0c000000020c6e6f74696669636174696f6e0d000000137365742d707974682d6665652d627564676574077061796c6f61640c000000010576616c75650100000000000000000000000000000000\",\"topic\":\"print\"},\"event_index\":6,\"txid\":\"0xb731074dfe53abb0a74fcec2ccc0f4f765537d80dfc85f206b5baf0ea0887a40\",\"type\":\"contract_event\"}",
           "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx\",\"raw_value\":\"0x0c000000020c6e6f74696669636174696f6e0d0000000f7365742d6d696e2d6465706f736974077061796c6f61640c000000010b6d696e2d6465706f73697401000000000000000000000002540be400\",\"topic\":\"print\"},\"event_index\":7,\"txid\":\"0xb731074dfe53abb0a74fcec2ccc0f4f765537d80dfc85f206b5baf0ea0887a40\",\"type\":\"contract_event\"}",
-          "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx\",\"raw_value\":\"0x0c000000020c6e6f74696669636174696f6e0d0000000a7570646174652d706172077061796c6f61640c0000000509636c6f7365732d617401000000000000000000000000000efb1d0565706f636801000000000000000000000000000000010a7061722d7363616c65640100000000000000000000000000031dd906737570706c790100000000000000000011d064c0d3c1ed0d74726561737572792d757374780100000000000000000000095088cb6d2a\",\"topic\":\"print\"},\"event_index\":8,\"txid\":\"0xb731074dfe53abb0a74fcec2ccc0f4f765537d80dfc85f206b5baf0ea0887a40\",\"type\":\"contract_event\"}",
-          "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx\",\"raw_value\":\"0x0c000000020c6e6f74696669636174696f6e0d0000000a7365742d706175736564077061796c6f61640c0000000209636c6f7365732d617401000000000000000000000000000efb1d0670617573656404\",\"topic\":\"print\"},\"event_index\":9,\"txid\":\"0xb731074dfe53abb0a74fcec2ccc0f4f765537d80dfc85f206b5baf0ea0887a40\",\"type\":\"contract_event\"}",
+          "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx\",\"raw_value\":\"0x0c000000020c6e6f74696669636174696f6e0d0000000a7570646174652d706172077061796c6f61640c0000000509636c6f7365732d617401000000000000000000000000000efb220565706f636801000000000000000000000000000000010a7061722d7363616c65640100000000000000000000000000031dd906737570706c790100000000000000000011d064c0d3c1ed0d74726561737572792d757374780100000000000000000000095088cb6d2a\",\"topic\":\"print\"},\"event_index\":8,\"txid\":\"0xb731074dfe53abb0a74fcec2ccc0f4f765537d80dfc85f206b5baf0ea0887a40\",\"type\":\"contract_event\"}",
+          "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccd015-redemption-book-mia-stx\",\"raw_value\":\"0x0c000000020c6e6f74696669636174696f6e0d0000000a7365742d706175736564077061796c6f61640c0000000209636c6f7365732d617401000000000000000000000000000efb220670617573656404\",\"topic\":\"print\"},\"event_index\":9,\"txid\":\"0xb731074dfe53abb0a74fcec2ccc0f4f765537d80dfc85f206b5baf0ea0887a40\",\"type\":\"contract_event\"}",
           "{\"committed\":true,\"contract_event\":{\"contract_identifier\":\"SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.ccip028-activate-mia-fair-redemption\",\"raw_value\":\"0x0c000000040b617070726f7665642d627905162a4f16f685d484205fef120535826c7dda67554604626f6f6b06163699883a5bd5324eb8975e56bec8a9f843409b4e1e6363643031352d726564656d7074696f6e2d626f6f6b2d6d69612d737478056576656e740d00000011636369703032382d616374697661746564057661756c7406163699883a5bd5324eb8975e56bec8a9f843409b4e186363643031362d737761702d7661756c742d6d69612d7632\",\"topic\":\"print\"},\"event_index\":10,\"txid\":\"0xb731074dfe53abb0a74fcec2ccc0f4f765537d80dfc85f206b5baf0ea0887a40\",\"type\":\"contract_event\"}"
         ],
         "post_condition_aborted": false,
@@ -314,11 +314,11 @@
         "execution_cost": {
           "write_length": 652,
           "write_count": 21,
-          "read_length": 520474,
+          "read_length": 520377,
           "read_count": 115,
-          "runtime": 603844
+          "runtime": 603747
         },
-        "costs": 38,
+        "costs": 166,
         "tx_index": 0,
         "vm_error": null
       }
@@ -328,7 +328,7 @@
       "steps": [
         {
           "Eval": {
-            "Ok": "0a0100000000000000000000000000040def"
+            "Ok": "0a0100000000000000000000000000040df2"
           }
         }
       ]
@@ -387,7 +387,7 @@
           "read_count": 4,
           "runtime": 5221
         },
-        "costs": 4,
+        "costs": 30,
         "tx_index": 0,
         "vm_error": null
       }
@@ -420,11 +420,11 @@
         "execution_cost": {
           "write_length": 0,
           "write_count": 0,
-          "read_length": 31067,
+          "read_length": 31042,
           "read_count": 9,
-          "runtime": 36990
+          "runtime": 36965
         },
-        "costs": 9,
+        "costs": 58,
         "tx_index": 0,
         "vm_error": null
       }
@@ -447,11 +447,11 @@
         "execution_cost": {
           "write_length": 0,
           "write_count": 0,
-          "read_length": 31067,
+          "read_length": 31042,
           "read_count": 9,
-          "runtime": 36990
+          "runtime": 36965
         },
-        "costs": 7,
+        "costs": 52,
         "tx_index": 0,
         "vm_error": null
       }
@@ -474,11 +474,11 @@
         "execution_cost": {
           "write_length": 0,
           "write_count": 0,
-          "read_length": 31067,
+          "read_length": 31042,
           "read_count": 9,
-          "runtime": 36990
+          "runtime": 36965
         },
-        "costs": 8,
+        "costs": 57,
         "tx_index": 0,
         "vm_error": null
       }
@@ -501,11 +501,11 @@
         "execution_cost": {
           "write_length": 0,
           "write_count": 0,
-          "read_length": 31067,
+          "read_length": 31042,
           "read_count": 9,
-          "runtime": 36990
+          "runtime": 36965
         },
-        "costs": 7,
+        "costs": 52,
         "tx_index": 0,
         "vm_error": null
       }
@@ -562,7 +562,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 8,
+        "costs": 41,
         "tx_index": 0,
         "vm_error": null
       }
@@ -589,7 +589,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 7,
+        "costs": 58,
         "tx_index": 0,
         "vm_error": null
       }
@@ -616,11 +616,11 @@
         "execution_cost": {
           "write_length": 201,
           "write_count": 4,
-          "read_length": 34951,
+          "read_length": 34926,
           "read_count": 26,
-          "runtime": 82028
+          "runtime": 82003
         },
-        "costs": 16,
+        "costs": 87,
         "tx_index": 0,
         "vm_error": null
       }
@@ -630,7 +630,7 @@
       "steps": [
         {
           "Eval": {
-            "Ok": "0a0100000000000000000000000000040def"
+            "Ok": "0a0100000000000000000000000000040df2"
           }
         }
       ]
@@ -687,7 +687,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 7,
+        "costs": 60,
         "tx_index": 0,
         "vm_error": null
       }
@@ -714,7 +714,7 @@
           "read_count": 11,
           "runtime": 21957
         },
-        "costs": 7,
+        "costs": 47,
         "tx_index": 0,
         "vm_error": null
       }
@@ -737,11 +737,11 @@
         "execution_cost": {
           "write_length": 63,
           "write_count": 1,
-          "read_length": 34962,
+          "read_length": 34937,
           "read_count": 23,
-          "runtime": 74678
+          "runtime": 74653
         },
-        "costs": 13,
+        "costs": 83,
         "tx_index": 0,
         "vm_error": null
       }
@@ -758,10 +758,10 @@
     }
   ],
   "updates": [],
-  "parentHeight": 9759295,
-  "simulationId": "0f185fc2fefdf5e3a5757860658604f8",
-  "url": "https://stxer.xyz/simulations/mainnet/0f185fc2fefdf5e3a5757860658604f8",
+  "parentHeight": 9759449,
+  "simulationId": "b3a95827e8f339da9ccd67e9de6f66ef",
+  "url": "https://stxer.xyz/simulations/mainnet/b3a95827e8f339da9ccd67e9de6f66ef",
   "urls": [
-    "https://stxer.xyz/simulations/mainnet/0f185fc2fefdf5e3a5757860658604f8"
+    "https://stxer.xyz/simulations/mainnet/b3a95827e8f339da9ccd67e9de6f66ef"
   ]
 }

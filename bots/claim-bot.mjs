@@ -20,7 +20,7 @@
 // per transaction (30000), MIN_CLAIM_USTX, NO_CLEAR, POLL_SECS,
 // DEPLOYER / BOOK / VAULT, STACKS_API_URL.
 import { Cl, getAddressFromPrivateKey, hexToCV, cvToJSON } from '@stacks/transactions';
-import { BOOK, VAULT, j, u, fmt, sleep, hiroReader, readBook, readPosition, noOutflow, send } from './_chain.mjs';
+import { BOOK, VAULT, j, u, fmt, sleep, hiroReader, requireContracts, readBook, readPosition, noOutflow, send } from './_chain.mjs';
 
 export const DEFAULTS = {
   book: BOOK,
@@ -90,6 +90,7 @@ export async function runRounds({ reader, caller, sellers, cfg = DEFAULTS, execu
 }
 
 async function main(argv) {
+  requireContracts();
   const key = process.env.STACKS_PRIVATE_KEY;
   const caller = key ? getAddressFromPrivateKey(key, 'mainnet') : process.env.BOT_ADDRESS || DEFAULTS.book.split('.')[0];
   const reader = hiroReader();

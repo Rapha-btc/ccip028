@@ -29,7 +29,7 @@
 // DEPLOYER / BOOK / VAULT, STACKS_API_URL.
 import { Cl, Pc, PostConditionMode, getAddressFromPrivateKey } from '@stacks/transactions';
 import { BOOK, VAULT, MIA, MAX_PER_TRANSACTION, PAR_SCALE, POOL_COUNT, j, u, min, fmt, sleep,
-  hiroReader, readBook, readPosition, clearLocal, noOutflow, send } from './_chain.mjs';
+  hiroReader, requireContracts, readBook, readPosition, clearLocal, noOutflow, send } from './_chain.mjs';
 
 export { fmt };
 export const ALEX = 'SP102V8P0F7JX67ARQ77WEA3D3CFB5XW39REDT0AM';
@@ -210,6 +210,7 @@ export async function runRounds({ reader, bot, cfg = DEFAULTS, execute, idle, lo
 }
 
 async function main(argv) {
+  requireContracts();
   const key = process.env.STACKS_PRIVATE_KEY;
   const bot = key ? getAddressFromPrivateKey(key, 'mainnet') : process.env.BOT_ADDRESS;
   if (!bot) throw new Error('set STACKS_PRIVATE_KEY (or BOT_ADDRESS for a dry run)');

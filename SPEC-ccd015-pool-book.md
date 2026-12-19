@@ -2,27 +2,22 @@
 
 Status: prototype on branch `feat/book-pools`. Source
 `contracts/extensions/ccd015-redemption-book-mia-stx.clar` (3.0.0), pinned in
-`tests/source-hashes.json`. The vault (`c300ab4a…`) and the CCIP-028 proposal (`cdea8575…`) are
-unchanged: the contract keeps its name and the DAO interface they call.
+`tests/source-hashes.json`, with the vault (`ccd016-swap-vault-mia-v2`) and the CCIP-028
+proposal that activates both.
 
 ## Why
 
-Every earlier book had 50 slots, and holding a slot cost nothing while the offer couldn't be
-bought:
-
-| Book | Free hold | Result |
-| --- | --- | --- |
-| v1 (`06d81b88…`) | evict and cross in one transaction | the evicted seller never gets to answer |
-| offer age (`a8863363…`) | restart the age (raise and lower the price) every day | 50 offers that never fill keep the book full and the STX idle (simnet PoC) |
-| batch auction (ngit PR, `ccd015-…-v2`) | hold slots all week, cancel just before the close (only evictions extend it) | honest sellers had no slot, and nothing clears |
-
-The pool book removes the scarcity instead of adding timing rules.
+A book with a fixed number of slots lets a seller hold a slot for free while its offer cannot be
+bought: honest sellers are crowded out and the STX sits idle. Timing rules on top of the slots
+(eviction windows, offer ages, closing times) only move the race. The pool book removes the
+scarcity instead: any number of sellers share a price pool, and one weekly auction sells them at
+one price.
 
 ## Goals
 
 1. Price decides who sells; timing does not.
 2. No seller can block another: no capacity limit, no eviction.
-3. An offer that can influence others' decisions is exposed to filling.
+3. A deposit that can influence others' decisions is exposed to filling.
 4. The DAO never pays above par; the mining treasury never changes; unspent STX goes back to the
    rewards treasury.
 5. Every loop is bounded, so the work per call does not grow with the number of sellers.
@@ -124,20 +119,19 @@ Bounds (uint128):
 | `get-position`, `get-pool`, `get-pools`, `pool-price`, `preview-clear`, `get-budget`, `is-frozen`, `get-info` | read-only | `preview-clear` shows what `clear` would do now |
 
 Errors:
-- Kept from v1: `u15000` unauthorized, `u15001` bad amount, `u15002` no position, `u15005` below
-  minimum, `u15007` paused, `u15010` no budget, `u15011` par not set, `u15012` par calculation.
-- New: `u15030` bad pool, `u15031` frozen, `u15032` epoch open, `u15033` other pool, `u15034`
-  same pool.
-- Gone: the v1 and offer-age book codes.
+- `u15000` unauthorized, `u15001` bad amount, `u15002` no position, `u15005` below minimum,
+  `u15007` paused, `u15010` no budget, `u15011` par not set, `u15012` par calculation.
+- `u15030` bad pool, `u15031` frozen, `u15032` epoch open, `u15033` other pool, `u15034` same
+  pool.
 
 ## Attack review
 
 | Attack | Pool book |
 | --- | --- |
-| Evict and cross in one transaction | No eviction, no immediate fill. |
-| Fill the book with offers that never fill (offer-age PoC) | No capacity: anyone can always deposit. |
-| Fill pools, cancel at the close (batch PR) | No withdrawal in the freeze. What is in the pools then is sold at the clearing price. |
-| Bait: a cheap offer that scares others off, raised at the end | Moving to a more expensive pool is frozen; one price makes undercutting pointless anyway. |
+| Take a seller's place and be filled at once | No eviction, no immediate fill. |
+| Fill the book with MIA that never sells | No capacity: anyone can always deposit. |
+| Fill pools, withdraw at the close | No withdrawal in the freeze. What is in the pools then is sold at the clearing price. |
+| Bait: a cheap deposit that scares others off, moved up at the end | Moving to a more expensive pool is frozen; one price makes undercutting pointless anyway. |
 | Last-block undercut | It only lowers the price below what the undercut sellers would accept; posting your minimum wins. |
 | Time `clear` or `fuel` | The result depends only on the pools and the budget; extra STX only goes deeper. |
 | Never call `clear` (withdrawals stay frozen) | Anyone, including the seller, can call it; it never fails after the close (except while paused, when withdrawals are open). |
@@ -183,8 +177,6 @@ Errors:
 
 ## Not done yet
 
-- The deployed-contract sims (`simulations/deployed/`) cover the deployed v1 book and stay as
-  they are; their bot is a frozen v1 copy (`simulations/deployed/_redeem-arb-v1.mjs`).
 - Gas: `clear` reads and writes up to 50 pools twice. Measure it on a mainnet fork at 50 non-empty
   pools.
 - An independent review of the product/sum code, which is the riskiest part.

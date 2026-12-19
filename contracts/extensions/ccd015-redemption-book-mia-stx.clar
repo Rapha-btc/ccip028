@@ -2,8 +2,8 @@
 ;; Version: 3.0.0 (pool book, prototype)
 ;; Summary: STX from the ccd016 vault buys MIA at or below par once per epoch,
 ;; in one batch at one uniform price; the MIA bought is burned. Sellers join
-;; price pools instead of a 50-slot book, so nobody can be evicted or
-;; crowded out. Spec: SPEC-ccd015-pool-book.md.
+;; price pools with no capacity limit, so nobody can be evicted or crowded
+;; out. Spec: SPEC-ccd015-pool-book.md.
 ;;
 ;; Pools: POOL_COUNT price steps relative to par. Pool t asks
 ;;   par * (BPS - t * STEP_BPS) / BPS
@@ -28,7 +28,7 @@
 ;; both scaled. A full fill starts a new generation; P is rescaled by
 ;; SCALE_FACTOR when it gets small.
 ;;
-;; Par and the burn are unchanged from v1:
+;; Par (T = treasury STX, S = combined MIA supply) and the burn:
 ;;   par_before = T / S, par_after = T / (S - burned)
 
 ;; TRAITS
@@ -40,7 +40,7 @@
 
 ;; CONSTANTS
 
-;; error codes (v1 codes kept where the meaning is the same)
+;; error codes
 (define-constant ERR_UNAUTHORIZED (err u15000))
 (define-constant ERR_INVALID_AMOUNT (err u15001))
 (define-constant ERR_NO_POSITION (err u15002))
@@ -60,7 +60,7 @@
 ;; per-deposit ceiling: keeps every product in the pool accounting far inside uint128
 (define-constant MAX_PER_TRANSACTION (* u10000000 MICRO_CITYCOINS)) ;; 10M MIA
 
-;; Offers, burns and transfers are MIA v2 only; v1 counts only in par's supply
+;; Deposits, burns and transfers are MIA v2 only; v1 counts only in par's supply
 ;; (combined v1 + v2, as ratified for ccd013).
 (define-constant MIA_TOKEN_V2 'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2)
 

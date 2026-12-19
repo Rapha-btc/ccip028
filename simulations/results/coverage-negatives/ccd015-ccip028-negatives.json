@@ -4,8 +4,8 @@
   "checks": [
     {
       "label": "ccd015-redemption-book-mia-stx source unchanged (sha256 pinned)",
-      "actual": "67c533a15bc8035133c94f7fe3cc74ec8f0bd1ef61d8578b3f6b0736e8f52f2e",
-      "expected": "67c533a15bc8035133c94f7fe3cc74ec8f0bd1ef61d8578b3f6b0736e8f52f2e",
+      "actual": "fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad",
+      "expected": "fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad",
       "pass": true
     },
     {
@@ -16,8 +16,8 @@
     },
     {
       "label": "ccip028-activate-mia-fair-redemption source unchanged (sha256 pinned)",
-      "actual": "cdea8575f124d698aef995133af9a265305fa63192bf0d1a3460454e25c61308",
-      "expected": "cdea8575f124d698aef995133af9a265305fa63192bf0d1a3460454e25c61308",
+      "actual": "df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0",
+      "expected": "df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0",
       "pass": true
     },
     {
@@ -154,8 +154,8 @@
     },
     {
       "label": "L16 nothing moved",
-      "actual": "(tuple (book-stx u0) (escrow u0) (executed none) (f1 u0) (f2 u0) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 none) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
-      "expected": "(tuple (book-stx u0) (escrow u0) (executed none) (f1 u0) (f2 u0) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 none) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "actual": "(tuple (book-stx u0) (escrow u0) (executed none) (f1 u0) (f2 u0) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 none) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "expected": "(tuple (book-stx u0) (escrow u0) (executed none) (f1 u0) (f2 u0) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 none) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
       "pass": true
     },
     {
@@ -196,8 +196,8 @@
     },
     {
       "label": "transfer nothing moved",
-      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
-      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
       "pass": true
     },
     {
@@ -208,8 +208,8 @@
     },
     {
       "label": "min nothing moved",
-      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
-      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
       "pass": true
     },
     {
@@ -244,8 +244,8 @@
     },
     {
       "label": "min-total nothing moved",
-      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
-      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u10) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
       "pass": true
     },
     {
@@ -268,8 +268,8 @@
     },
     {
       "label": "recall nothing moved",
-      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
-      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
       "pass": true
     },
     {
@@ -280,8 +280,8 @@
     },
     {
       "label": "recall nothing moved",
-      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
-      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
       "pass": true
     },
     {
@@ -292,8 +292,8 @@
     },
     {
       "label": "recall nothing moved",
-      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
-      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981789) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "actual": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
+      "expected": "(tuple (book-stx u0) (escrow u100000000000) (executed none) (f1 u0) (f2 u100000000000) (info (tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981794) (epoch u1) (frozen false) (min-deposit u200000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))) (p1 (some (tuple (mia u100000000000) (pool u12) (ustx u0)))) (p2 none) (pools (list u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u100000000000 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0 u0)) (sbtc-allowed true) (vault-ext false))",
       "pass": true
     },
     {
@@ -362,9 +362,9 @@
     }
   ],
   "sourceHashes": {
-    "ccd015-redemption-book-mia-stx": "67c533a15bc8035133c94f7fe3cc74ec8f0bd1ef61d8578b3f6b0736e8f52f2e",
+    "ccd015-redemption-book-mia-stx": "fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad",
     "ccd016-swap-vault-mia-v2": "c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601",
-    "ccip028-activate-mia-fair-redemption": "cdea8575f124d698aef995133af9a265305fa63192bf0d1a3460454e25c61308"
+    "ccip028-activate-mia-fair-redemption": "df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0"
   },
   "notReachable": [
     {
@@ -379,8 +379,8 @@
   ],
   "passed": 51,
   "total": 51,
-  "simulationId": "6a780af09d65245c34e32ff22547f83b",
-  "url": "https://stxer.xyz/simulations/mainnet/6a780af09d65245c34e32ff22547f83b",
-  "forkHeight": 9759334,
+  "simulationId": "88c742740acd69d16d73e28d1f8455f7",
+  "url": "https://stxer.xyz/simulations/mainnet/88c742740acd69d16d73e28d1f8455f7",
+  "forkHeight": 9759495,
   "treasuryAccounts": "(tuple (mining (tuple (locked u0) (unlock-height u0) (unlocked u0))) (staking (tuple (locked u10241497066794) (unlock-height u1163750) (unlocked u0))))"
 }
