@@ -2,7 +2,9 @@
 
 > **Branch `feat/book-pools`:** the book is the pool-book prototype
 > ([spec](../SPEC-ccd015-pool-book.md)). The book sims run deposits, the weekly clear and claims;
-> `stxer-ccd015-pool-bots.mjs` runs both bots (`bots/redeem-arb.mjs`, `bots/claim-bot.mjs`).
+> `stxer-ccd015-pool-bots.mjs` runs both bots (`bots/redeem-arb.mjs`, `bots/claim-bot.mjs`);
+> `stxer-ccd015-pool-costs.mjs` measures the execution cost of `clear` and `claim-many` with all
+> 50 pools non-empty.
 
 Every run forks the Stacks mainnet tip on [stxer](https://stxer.xyz), deploys the repository's
 book, vault and proposal (checked against [`tests/source-hashes.json`](../tests/source-hashes.json):
@@ -12,7 +14,7 @@ runs against the LIVE Jing stack it binds: `markets-sbtc-stx-jing-v6-5` and
 
 ```sh
 npm ci
-npm run sim                                   # all 21 runs, 2 at a time; logs in simulations/.logs/
+npm run sim                                   # all 22 runs, 2 at a time; logs in simulations/.logs/
 node simulations/run.mjs zest sweep           # only the scripts whose name matches
 ```
 
@@ -27,7 +29,7 @@ executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (
 
 ## Results (2026-12-19, current sources)
 
-**1,403/1,416 checks** in 21 runs; 19 runs pass. The Zest leg and the vault fixes fail on live mainnet liquidity (below), not on the sources.
+**1,639/1,652 checks** in 22 runs; 20 runs pass. The Zest leg and the vault fixes fail on live mainnet liquidity (below), not on the sources.
 
 | Flow | Checks | Mainnet fork | Report |
 | --- | --- | --- | --- |
@@ -36,6 +38,7 @@ executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (
 | Book par check: 2,042.49 STX per 1M MIA from independent reads; pool prices at par | 26/26 | [stxer](https://stxer.xyz/simulations/mainnet/c3624026f56bda7a414b2f5a8ba68253) | [stx-par-check.json](results/ccd015/stx-par-check.json) |
 | **Book: one week, five sellers in five pools**: exact refusals, the freeze, a late deposit, one uniform price (pool 20) matching the bots' local clearing rule, a pro-rata marginal pool, the burn, a recall that leaves sellers' STX, one `claim-many` for everyone, a withdrawal in epoch 2 | 89/89 | [stxer](https://stxer.xyz/simulations/mainnet/b37d65e249c7c97f1caf8c914c1a47df) | [result.json](results/ccd015-pool-book/result.json) |
 | **Bots**: `redeem-arb` waits for the freeze, buys MIA on ALEX and deposits one pool under a rival (pool 6 vs 5), taking the whole 3,000 STX; `claim-bot` clears and pays with `claim-many`; the arbitrage gain equals the plan | 37/37 | [stxer](https://stxer.xyz/simulations/mainnet/4a6926ce8fdb8878776901d9d4901a62) | [result.json](results/ccd015-pool-bots/result.json) |
+| **Book costs at the worst case**: 50 fresh sellers with real MIA, one in every pool. A clear that fills all 50 pools costs 376 reads and 107 writes (runtime 658k), 1.25% of the tenure's read limit and its largest share; `claim-many` for 50 sellers 1.52%; an empty clear 0.40%; a deposit 0.06%. Matches simnet (`tests/book/costs.test.ts`) within 2 reads | 236/236 | [stxer](https://stxer.xyz/simulations/mainnet/a9f1a843a64c7b5cb512f20bc5e76270) | [result.json](results/ccd015-pool-costs/result.json) |
 | Book and proposal negative paths (exact error codes, nothing moves) | 51/51 | [stxer](https://stxer.xyz/simulations/mainnet/88c742740acd69d16d73e28d1f8455f7) | [ccd015-ccip028-negatives.json](results/coverage-negatives/ccd015-ccip028-negatives.json) |
 | Book: DAO recall of its STX to the rewards treasury (mining treasury unchanged) | 36/36 | [stxer](https://stxer.xyz/simulations/mainnet/b3a95827e8f339da9ccd67e9de6f66ef) | [result.json](results/ccd015-dao-recall-stx/result.json) |
 | Vault: when funding restarts the window (bounty mw4761 H2), 4 forks | 108/108 | [A](https://stxer.xyz/simulations/mainnet/60cb3d341804b1485553cb845b2670f0), [B](https://stxer.xyz/simulations/mainnet/184b6cb163fb51196d49ebd931557773), [C](https://stxer.xyz/simulations/mainnet/8abbff19fb195f54afaefb34949b24b8), [D](https://stxer.xyz/simulations/mainnet/790f92587c389c9529099c2b36e79f8e) | [result.json](results/ccd016-window-restart/result.json) |

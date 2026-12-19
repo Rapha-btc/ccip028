@@ -1,8 +1,8 @@
 # Trace coverage: ccd016-swap-vault-mia-v2
 
-From `simulations/trace-coverage.mjs` on 2026-12-19, source at contracts/extensions/ccd016-swap-vault-mia-v2.clar at be68f7d: 24 simulations, 786 transactions (40 without a trace), every evaluated expression read from the stxer debug traces.
+From `simulations/trace-coverage.mjs` on 2026-12-19, source at contracts/extensions/ccd016-swap-vault-mia-v2.clar at be68f7d: 25 simulations, 998 transactions (41 without a trace), every evaluated expression read from the stxer debug traces.
 
-The 24 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from the tracked `results/`). A sim counts only where it deployed the exact pinned bytes. The forks start after Bitcoin block 979,500 (Epoch 4.1), so the sources ran as Clarity 7. The regenerate command writes the tool output only, without this paragraph:
+The 25 simulations are the stxer forks of the 22 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from the tracked `results/`). A sim counts only where it deployed the exact pinned bytes. The forks start after Bitcoin block 979,500 (Epoch 4.1), so the sources ran as Clarity 7. The regenerate command writes the tool output only, without this paragraph:
 
 ```sh
 IDS=$(git ls-files simulations/results | xargs grep -hoE 'mainnet/[0-9a-f]{32}' | sed 's#.*/##' | sort -u | paste -sd,)
@@ -95,6 +95,7 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd016-swap-va
 | `88c74274` | 28 | 983 | 983 |
 | `8abbff19` | 10 | 983 | 983 |
 | `a57b51ee` | 150 | 983 | 987 |
+| `a9f1a843` | 212 | 987 | 987 |
 | `b2acaccb` | 31 | 987 | 995 |
 | `b37d65e2` | 46 | 995 | 995 |
 | `b3a95827` | 20 | 995 | 995 |
@@ -110,10 +111,10 @@ source contracts/extensions/ccd016-swap-vault-mia-v2.clar at be68f7d, sha256 `c3
 
 | item | count |
 |---|---|
-| transactions | 786 |
-| no trace returned by stxer | 40 |
+| transactions | 998 |
+| no trace returned by stxer | 41 |
 | trace decode errors | 0 |
-| calls to a counted market instance | 175 |
+| calls to a counted market instance | 176 |
 | ... of which without a trace | 0 |
 | ... of which decode errors | 0 |
 
@@ -135,6 +136,7 @@ source contracts/extensions/ccd016-swap-vault-mia-v2.clar at be68f7d, sha256 `c3
 | `88c74274` | ccd016-swap-vault-mia-v2 |
 | `8abbff19` | ccd016-swap-vault-mia-v2 |
 | `a57b51ee` | ccd016-swap-vault-mia-v2 |
+| `a9f1a843` | ccd016-swap-vault-mia-v2 |
 | `b2acaccb` | ccd016-swap-vault-mia-v2 |
 | `b37d65e2` | ccd016-swap-vault-mia-v2 |
 | `b3a95827` | ccd016-swap-vault-mia-v2 |
@@ -147,11 +149,11 @@ source contracts/extensions/ccd016-swap-vault-mia-v2.clar at be68f7d, sha256 `c3
 | excluded deployment (name@hash) | sims |
 |---|---|
 | ccd015-redemption-book-mia-stx@b913115cd32e | 1 |
-| ccd015-redemption-book-mia-stx@fd682c8853c9 | 23 |
+| ccd015-redemption-book-mia-stx@fd682c8853c9 | 24 |
 | ccd016-swap-vault-mia-v2@5fea62878567 | 1 |
 | ccip-ccd016-dia-band-restore@b64ffa43801f | 1 |
 | ccip027-ccd016-dia-band-off@0c6f63f09035 | 1 |
-| ccip028-activate-mia-fair-redemption@df4e3bf741a6 | 13 |
+| ccip028-activate-mia-fair-redemption@df4e3bf741a6 | 14 |
 | sim-ccd015-update-par@1c5bb282b8ff | 1 |
 | sim-dao-proxy@160bef279362 | 1 |
 | sim-dao-proxy@1cc88a8bee4f | 1 |
@@ -177,7 +179,7 @@ source contracts/extensions/ccd016-swap-vault-mia-v2.clar at be68f7d, sha256 `c3
 | sim-neg-v-slippage-0@528a4e94970d | 1 |
 | sim-neg-v-spread-51@cec8a8bebf8c | 1 |
 | sim-neg-v-trim-500@68a6675e9d8f | 1 |
-| sim-stx-send@ee7fd5652ae8 | 4 |
+| sim-stx-send@ee7fd5652ae8 | 5 |
 | test-pool-recall-stx@70d483226f01 | 1 |
 | test-recall-fixed@b139bb0e9554 | 1 |
 | test-recall-plain@a4316bf7d4a0 | 1 |

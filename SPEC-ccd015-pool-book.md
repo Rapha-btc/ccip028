@@ -151,7 +151,7 @@ Errors:
 
 ## Verification on the branch
 
-- `npm test`: 82/82. The book suite has 100% lines, branches and functions (coverage gate):
+- `npm test`: 83/83. The book suite has 100% lines, branches and functions (coverage gate):
   epochs, freeze, pause, uniform clearing (full, partial, cap below `cum`, nothing), claims,
   recall, the rescale and dust path over about 18 epochs, a tiny par, and par guards.
 - A regression test runs 51 sellers in the cheapest pool: a newcomer still joins, nobody can
@@ -173,11 +173,39 @@ Errors:
     With 3,000 STX in the book and a rival in pool 5, the arbitrage bot deposits into pool 6,
     one step cheaper, and takes the whole budget: undercutting by one pool paid it more than
     joining the rival nearer par;
-  - book and proposal negatives: 51/51.
+  - book and proposal negatives: 51/51;
+  - the costs below, with 50 fresh sellers holding real MIA, one in every pool: 236/236.
+
+## Costs
+
+`clear` reads every pool once to find the clearing pool, then reads and writes each pool it fills
+(the pool, its sum for the current generation and scale). About 5 reads and 2 writes per filled
+pool, so the worst case is all 50 pools filled. The number of sellers does not matter, and the
+partial-fill, rescale and dust branches cost the same as a sell-out.
+
+Measured on a mainnet fork with real MIA
+([stxer](https://stxer.xyz/simulations/mainnet/a9f1a843a64c7b5cb512f20bc5e76270),
+`simulations/stxer-ccd015-pool-costs.mjs`), against the epoch 4.x tenure limits (runtime
+5,000,000,000; 30,000 reads; 200 MB read; 15,000 writes; 15 MB written):
+
+| Call | Reads | Writes | Read bytes | Write bytes | Runtime | Largest share |
+| --- | --- | --- | --- | --- | --- | --- |
+| `clear`, all 50 pools sell out | 376 | 107 | 59,594 | 9,991 | 658,441 | 1.25% (reads) |
+| `clear`, 49 pools sell out, pool 0 partly | 376 | 107 | 59,576 | 9,991 | 660,072 | 1.25% (reads) |
+| `clear`, all pools empty | 120 | 5 | 34,702 | 90 | 183,597 | 0.40% (reads) |
+| `claim-many`, 50 sellers | 455 | 150 | 58,599 | 2,283 | 1,032,475 | 1.52% (reads) |
+| `deposit`, new position | 17 | 4 | 38,966 | 266 | 50,688 | 0.06% (reads) |
+| `claim-for`, one seller (activation fork) | 12 | 3 | 28,854 | 43 | 46,849 | 0.04% (reads) |
+
+- Reads are the binding dimension; runtime stays near 0.01%. Against the older 15,000-read limit
+  that the simulator still reports, a full clear is 2.5%.
+- Default miners stop adding contract calls to a block at 25% of the remaining tenure budget, so
+  a full clear and a full `claim-many` fit in any block that has room for a contract call.
+- `tests/book/costs.test.ts` repeats the worst cases in simnet on every `npm test`: 378 reads and
+  108 writes for the full clear (the mock MIA token differs from the real one by 2 reads and
+  1 write), and fails above 2% of any limit.
 
 ## Not done yet
 
-- Gas: `clear` reads and writes up to 50 pools twice. Measure it on a mainnet fork at 50 non-empty
-  pools.
 - An independent review of the product/sum code, which is the riskiest part.
 - Decide `EPOCH_LENGTH`, `FREEZE_LENGTH` and the step size (1%, 50 pools down to 51% of par).

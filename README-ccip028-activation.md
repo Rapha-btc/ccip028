@@ -45,6 +45,9 @@ book.
 - The last day before the close is a freeze: deposits and moves to a cheaper pool only, no
   withdrawals. Sellers claim their STX at any time, or anyone claims for them (`claim-for`,
   `claim-many`: the STX only goes to the owner).
+- Cost: a clear that fills all 50 pools uses 1.25% of a tenure's read limit, its largest share,
+  and `claim-many` for 50 sellers 1.52% (mainnet fork; see the spec's Costs section). The cost
+  grows with the pools filled, not with the number of sellers.
 - `dao-recall-stx` sends the unspent budget, never sellers' unclaimed STX, to the rewards
   treasury. The book never sends STX to the mining treasury.
 - The proposal also turns CCD013 off (below).

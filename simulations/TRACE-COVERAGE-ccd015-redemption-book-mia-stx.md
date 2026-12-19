@@ -1,8 +1,8 @@
 # Trace coverage: ccd015-redemption-book-mia-stx
 
-From `simulations/trace-coverage.mjs` on 2026-12-19, source at contracts/extensions/ccd015-redemption-book-mia-stx.clar at 9e33dce: 24 simulations, 786 transactions (40 without a trace), every evaluated expression read from the stxer debug traces.
+From `simulations/trace-coverage.mjs` on 2026-12-19, source at contracts/extensions/ccd015-redemption-book-mia-stx.clar at d038b62: 25 simulations, 998 transactions (41 without a trace), every evaluated expression read from the stxer debug traces.
 
-The 24 simulations are the stxer forks of the 21 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from the tracked `results/`). A sim counts only where it deployed the exact pinned bytes. The forks start after Bitcoin block 979,500 (Epoch 4.1), so the sources ran as Clarity 7. The regenerate command writes the tool output only, without this paragraph:
+The 25 simulations are the stxer forks of the 22 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from the tracked `results/`). A sim counts only where it deployed the exact pinned bytes. The forks start after Bitcoin block 979,500 (Epoch 4.1), so the sources ran as Clarity 7. The regenerate command writes the tool output only, without this paragraph:
 
 ```sh
 IDS=$(git ls-files simulations/results | xargs grep -hoE 'mainnet/[0-9a-f]{32}' | sed 's#.*/##' | sort -u | paste -sd,)
@@ -12,12 +12,12 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redempt
 
 | metric | value |
 |---|---|
-| expressions executed / total | 466 / 635 (73.4%) |
-| code lines touched / total | 330 / 441 (74.8%) |
-| function body lines touched / total (top-level definitions excluded) | 330 / 385 (85.7%) |
-| branch nodes (if / match / asserts! / try! / unwrap! family; guard arms = pass and fail) | 67: 30 full, 33 partial, 4 never reached |
+| expressions executed / total | 467 / 635 (73.5%) |
+| code lines touched / total | 336 / 441 (76.2%) |
+| function body lines touched / total (top-level definitions excluded) | 336 / 385 (87.3%) |
+| branch nodes (if / match / asserts! / try! / unwrap! family; guard arms = pass and fail) | 67: 31 full, 32 partial, 4 never reached |
 
-## Branches with one arm never taken (33)
+## Branches with one arm never taken (32)
 
 | line | function | kind | state |
 |---|---|---|---|
@@ -42,7 +42,6 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redempt
 | 358 | claim-for | try! | one arm (pass only, fail never) |
 | 387 | clear | asserts! | one arm (pass only, fail never) |
 | 388 | clear | asserts! | one arm (pass only, fail never) |
-| 392 | clear | match | one arm (then only) |
 | 414 | clear | try! | one arm (pass only, fail never) |
 | 415 | clear | try! | one arm (pass only, fail never) |
 | 448 | pool-price | if | one arm (then only) |
@@ -72,7 +71,6 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redempt
 | apply-fill | 891, 892, 893, 894, 895, 896, 897, 901, 902, 903, 904, 905 |
 | get-info | 574, 575, 576, 577, 578, 580, 581, 582, 583, 584, 585, 586 |
 | preview-clear | 514, 515, 516, 518, 519, 520, 521, 522, 523, 524 |
-| clear | 400, 401, 402, 403, 404, 405 |
 | get-position | 502, 503, 504, 505, 506, 508 |
 | compounded | 684, 685, 686 |
 | get-pool | 490, 491 |
@@ -95,7 +93,6 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redempt
 | get-par-ustx | 3 |
 | get-par-ustx-per-1m-mia | 3 |
 | callback | 1 |
-| clear | 1 |
 | get-pools | 1 |
 
 ## Per simulation (cumulative executed expressions of ccd015-redemption-book-mia-stx)
@@ -118,25 +115,26 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redempt
 | `88c74274` | 28 | 637 | 789 |
 | `8abbff19` | 10 | 789 | 789 |
 | `a57b51ee` | 150 | 789 | 789 |
-| `b2acaccb` | 31 | 789 | 789 |
-| `b37d65e2` | 46 | 789 | 859 |
-| `b3a95827` | 20 | 859 | 860 |
-| `bfa8d4d6` | 29 | 860 | 860 |
-| `c3624026` | 6 | 860 | 860 |
-| `de822348` | 49 | 860 | 860 |
-| `ec62dc49` | 21 | 860 | 860 |
-| `f72b599e` | 74 | 860 | 860 |
+| `a9f1a843` | 212 | 789 | 831 |
+| `b2acaccb` | 31 | 831 | 831 |
+| `b37d65e2` | 46 | 831 | 865 |
+| `b3a95827` | 20 | 865 | 866 |
+| `bfa8d4d6` | 29 | 866 | 866 |
+| `c3624026` | 6 | 866 | 866 |
+| `de822348` | 49 | 866 | 866 |
+| `ec62dc49` | 21 | 866 | 866 |
+| `f72b599e` | 74 | 866 | 866 |
 
 ## Provenance and trace diagnostics
 
-source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 9e33dce, sha256 `fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad`. Only deployments with that exact code are counted.
+source contracts/extensions/ccd015-redemption-book-mia-stx.clar at d038b62, sha256 `fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad`. Only deployments with that exact code are counted.
 
 | item | count |
 |---|---|
-| transactions | 786 |
-| no trace returned by stxer | 40 |
+| transactions | 998 |
+| no trace returned by stxer | 41 |
 | trace decode errors | 0 |
-| calls to a counted market instance | 73 |
+| calls to a counted market instance | 178 |
 | ... of which without a trace | 0 |
 | ... of which decode errors | 0 |
 
@@ -158,6 +156,7 @@ source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 9e33dce, sha2
 | `88c74274` | ccd015-redemption-book-mia-stx |
 | `8abbff19` | ccd015-redemption-book-mia-stx |
 | `a57b51ee` | ccd015-redemption-book-mia-stx |
+| `a9f1a843` | ccd015-redemption-book-mia-stx |
 | `b2acaccb` | ccd015-redemption-book-mia-stx |
 | `b37d65e2` | ccd015-redemption-book-mia-stx |
 | `b3a95827` | ccd015-redemption-book-mia-stx |
@@ -171,10 +170,10 @@ source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 9e33dce, sha2
 |---|---|
 | ccd015-redemption-book-mia-stx@b913115cd32e | 1 |
 | ccd016-swap-vault-mia-v2@5fea62878567 | 1 |
-| ccd016-swap-vault-mia-v2@c300ab4a5839 | 22 |
+| ccd016-swap-vault-mia-v2@c300ab4a5839 | 23 |
 | ccip-ccd016-dia-band-restore@b64ffa43801f | 1 |
 | ccip027-ccd016-dia-band-off@0c6f63f09035 | 1 |
-| ccip028-activate-mia-fair-redemption@df4e3bf741a6 | 13 |
+| ccip028-activate-mia-fair-redemption@df4e3bf741a6 | 14 |
 | sim-ccd015-update-par@1c5bb282b8ff | 1 |
 | sim-dao-proxy@160bef279362 | 1 |
 | sim-dao-proxy@1cc88a8bee4f | 1 |
@@ -200,7 +199,7 @@ source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 9e33dce, sha2
 | sim-neg-v-slippage-0@528a4e94970d | 1 |
 | sim-neg-v-spread-51@cec8a8bebf8c | 1 |
 | sim-neg-v-trim-500@68a6675e9d8f | 1 |
-| sim-stx-send@ee7fd5652ae8 | 4 |
+| sim-stx-send@ee7fd5652ae8 | 5 |
 | test-pool-recall-stx@70d483226f01 | 1 |
 | test-recall-fixed@b139bb0e9554 | 1 |
 | test-recall-plain@a4316bf7d4a0 | 1 |

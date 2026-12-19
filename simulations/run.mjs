@@ -14,6 +14,7 @@ const RUNS = [
   ['stxer-ccd015-stx-par-check.mjs'],
   ['stxer-ccd015-pool-book.mjs'],
   ['stxer-ccd015-pool-bots.mjs'],
+  ['stxer-ccd015-pool-costs.mjs'],
   ['stxer-ccd015-ccip028-negatives.mjs'],
   ['stxer-ccd015-dao-recall-stx.mjs'],
   ['stxer-ccd016-window-restart.mjs'],

@@ -38,6 +38,7 @@ run count (defaults 20261105, 1000).
 | --- | --- | --- |
 | activation | [`activation/activation.test.ts`](activation/activation.test.ts) (12) | CCIP-028 through the real base-dao / ccd001-direct-execute / rewards treasury (mainnet requirements): who may execute, 3-of-5 signals, sunset, replay, atomic rollback, funding → swap → book → burn, DAO recalls, a non-extension contract relaying the vault's DAO-only calls (refused for any signer) |
 | book | [`book/book.test.ts`](book/book.test.ts) (2) | every book line, branch and function (coverage gate): epochs, freeze, pause, uniform-price clearing (full, partial, nothing), claims, recall, P rescale and dust, tiny par; regression: 51 sellers cannot crowd out a newcomer or leave in the freeze |
+| | [`book/costs.test.ts`](book/costs.test.ts) (1) | execution cost at the worst case, all 50 pools non-empty: a clear that fills every pool (378 reads, 108 writes), the partial and rescale clear, an empty clear and `claim-many` for 50 sellers, each under 2% of every epoch 4.x tenure limit (cost tracking always on) |
 | vault | [`vault/harness.test.ts`](vault/harness.test.ts) (27) | when funding restarts the window (bounty mw4761 H2, incl. the 72-sat dust line), rejecting updates with an elevated taker rebate, Zest split legs (v6-1 route), split fallback venue |
 | | [`vault/runtime.test.mjs`](vault/runtime.test.mjs) (1) | one long walk through every vault entry point and guard |
 | vault unit | [`vault/unit/dust-allowance-sweep.test.ts`](vault/unit/dust-allowance-sweep.test.ts) (19) | dust line (3/36/71/72 sats, 73 rejected), router allowance `amount + 2 × min-x` (exact boundary, one sat over rolls back), splits that sell nothing (`u16050`, cooldown kept), `sweep` |
@@ -56,7 +57,7 @@ tests/
   harness/            the shared local world: build.py + fixtures/ (Jing v6 market,
                       router, oracles, sBTC/MIA ledgers, DAO, treasury, book sellers)
   activation/         build.py (harness + DAO from mainnet) and the activation test
-  book/               book test (harness project)
+  book/               book tests (harness project): behavior and coverage gate, costs
   vault/              vault tests on the harness; unit/ = vault against minimal mocks
   fuzz/               run.sh; book/ and vault/ Rendezvous harnesses
   coverage.py         merges the LCOV reports
