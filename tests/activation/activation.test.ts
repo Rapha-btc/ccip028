@@ -160,11 +160,10 @@ test('permissionless funding, maker placement, expired-window swap, book funding
   ok(w.call('mock-mia', 'mint', [Cl.uint(mia), Cl.principal(w.stranger)]));
   const activatedAt = BigInt(w.sim.burnBlockHeight);
   w.activate();
-  // the first cross waits two days after activation's update-par
-  const launch = activatedAt + 288n;
-  expect(w.read(BOOK, 'get-fills-from')).toEqual(Cl.uint(launch));
-  ok(w.call(BOOK, 'place-offer', [Cl.uint(mia), Cl.uint(100000000)]));
-  expect(w.read(BOOK, 'get-fillable-at', [Cl.principal(w.stranger)])).toEqual(Cl.some(Cl.uint(launch)));
+  // activation's update-par opens epoch 1: a week to deposit before the first clear
+  const closesAt = activatedAt + 1008n;
+  expect(w.read(BOOK, 'get-info').value['closes-at']).toEqual(Cl.uint(closesAt));
+  ok(w.call(BOOK, 'deposit', [Cl.uint(49), Cl.uint(mia)]));
   ok(w.call('mock-ft', 'mint', [Cl.uint(100000), Cl.principal(TREASURY)]));
   ok(w.sim.transferSTX(1000000000n, `${w.deployer}.mock-router`, w.deployer));
   ok(w.call(VAULT, 'fund-from-treasury'));
@@ -178,12 +177,16 @@ test('permissionless funding, maker placement, expired-window swap, book funding
   expect(proceeds).toBeGreaterThanOrEqual(100000000n);
   ok(w.call(VAULT, 'fuel-fair-book'));
   expect(w.stx(`${w.deployer}.${BOOK}`)).toBe(proceeds);
-  // the vault's 289-block window already runs past the launch
-  expect(BigInt(w.sim.burnBlockHeight)).toBeGreaterThanOrEqual(launch);
+  expect(result(w.call(BOOK, 'clear'))).toBe('(err u15032)');
+  w.sim.mineEmptyBurnBlocks(Number(closesAt) - w.sim.burnBlockHeight);
+  const cleared = ok(w.call(BOOK, 'clear')).value;
+  const acquired = cleared.acquired.value, spent = cleared.spent.value;
+  expect(acquired).toBeGreaterThan(0n);
+  expect(spent).toBeLessThanOrEqual(proceeds);
   const before = w.stx(w.stranger);
-  ok(w.call(BOOK, 'cross-book'));
-  expect(w.stx(w.stranger) - before).toBe(100000000n);
-  expect(w.read('mock-mia', 'get-burned')).toEqual(Cl.uint(mia));
+  ok(w.call(BOOK, 'claim'));
+  expect(w.stx(w.stranger) - before).toBe(spent);
+  expect(w.read('mock-mia', 'get-burned')).toEqual(Cl.uint(acquired));
   expect(w.ft(`${w.deployer}.${VAULT}`)).toBe(0n);
   expect(w.stx(`${w.deployer}.${VAULT}`)).toBe(0n);
 });

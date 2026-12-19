@@ -49,14 +49,15 @@ BOOK_EXTENSION = ''';; Test-only extension that forwards admin calls through con
 )
 '''
 
-BOOK_SELLER = '''(define-public (place (amount uint) (ask uint))
+BOOK_SELLER = '''(define-public (deposit (pool uint) (amount uint))
   (as-contract? ((with-ft .mock-mia "miamicoin" amount))
-    (try! (contract-call? .ccd015-redemption-book-mia-stx place-offer amount ask))))
-(define-public (cancel)
-  (as-contract? () (try! (contract-call? .ccd015-redemption-book-mia-stx cancel-offer))))
-(define-public (change (add (optional uint)) (ask uint))
-  (as-contract? ((with-ft .mock-mia "miamicoin" (default-to u0 add)))
-    (try! (contract-call? .ccd015-redemption-book-mia-stx change-offer add ask))))
+    (try! (contract-call? .ccd015-redemption-book-mia-stx deposit pool amount))))
+(define-public (withdraw (amount uint))
+  (as-contract? () (try! (contract-call? .ccd015-redemption-book-mia-stx withdraw amount))))
+(define-public (move (pool uint))
+  (as-contract? () (try! (contract-call? .ccd015-redemption-book-mia-stx move pool))))
+(define-public (claim)
+  (as-contract? () (try! (contract-call? .ccd015-redemption-book-mia-stx claim))))
 '''
 
 

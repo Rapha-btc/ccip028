@@ -1,5 +1,9 @@
 # CCIP-028 mainnet-fork simulations (stxer)
 
+> **Branch `feat/book-pools`:** the book is now the pool-book prototype
+> ([spec](../SPEC-ccd015-pool-book.md)). The book, activation and redeem-bot sims below still use
+> `place-offer` / `cross-book` and are not ported yet; their results are from the offer-age book.
+
 Every run forks the Stacks mainnet tip on [stxer](https://stxer.xyz), deploys the repository's
 book, vault and proposal (checked against [`tests/source-hashes.json`](../tests/source-hashes.json):
 book `a8863363…`, vault `c300ab4a…`, proposal `cdea8575…`) and moves no real funds. The vault

@@ -30,36 +30,24 @@ at `SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH`, and the live Jing
 has to be deployed first. The hashes are pinned in `tests/source-hashes.json`; the tests and
 simulations refuse other bytes.
 
-## Book v2: offer age
+## Book v3: price pools (prototype)
 
 The first deployment (`SP287ZSWRHF9NJEM0RE4SC5E9X6MVQCA8DTTQCC1P`, book `06d81b88…`) let one
-transaction place an offer and cross it. In a full book that offer could evict the worst one
-and be paid in the same transaction, so the evicted seller never had a chance to bid lower.
-Book v2 (`a8863363…`) fills an offer only a day (`OFFER_AGE`, 144 Bitcoin blocks) after it
-was placed, so every seller has time to answer a lower price or an eviction, and the price
-alone decides who is paid. **The v1 proposal must not be executed.** v2, the vault and the
-proposal deploy from a new address under the same names. The vault (`c300ab4a…`) is
-byte-identical; the vault's relative `.ccd015-redemption-book-mia-stx` binds the new
-deployer's book. The proposal (`cdea8575…`) also turns CCD013 off (below).
+transaction place an offer, evict the worst one in a full book and be paid. **The v1 proposal
+must not be executed.** This branch replaces the 50-slot book with price pools and a weekly
+uniform-price auction (book `ff6a6ab5…`); see [SPEC-ccd015-pool-book.md](SPEC-ccd015-pool-book.md).
 
-- `cross-book` still spends the book's whole STX balance, cheapest first and at or below par,
-  but skips offers that cannot fill yet; the STX they would have taken waits for a later cross.
-- **Evictions.** An evicted seller keeps their offer's age if they place again within a day
-  with no more MIA and no higher price per MIA, so an eviction never costs them their turn,
-  even when coming back evicts someone else in turn. An offer that evicted another cannot be
-  cancelled or raised in price until it can fill (`u15013`).
-- `change-offer` restarts the age only when it adds MIA or raises the price per MIA; a lower or
-  equal price keeps it.
-- **First cross.** No offer fills before `fills-from`, which the first `update-par` sets two days
-  ahead: every offer placed in the first day after activation becomes fillable at the same
-  height and competes on price alone. Each unpause sets `fills-from` a day ahead, since nobody
-  can place an offer while the book is paused.
-- New read-only functions are `get-fillable-at` (per owner) and `get-fills-from`; `get-info`
-  adds `fills-from` and `offer-age`, and the `place-offer` and `change-offer` events add
-  `fillable-at`. The v1 ABI and error codes are otherwise unchanged; new is `u15013` (an
-  evictor's cancel or price raise before it can fill).
-- `dao-recall-stx` sends the whole balance to the rewards treasury. The book never sends STX to
-  the mining treasury: par's backing only changes through the DAO's own treasury decisions.
+- 50 pools priced relative to par (100% down to 51%), any number of sellers per pool: nobody can
+  be evicted or crowded out.
+- `clear` (anyone) runs once per epoch (1,008 Bitcoin blocks), cheapest pool first; every filled
+  seller is paid the clearing pool's price; the clearing pool fills pro-rata. The first epoch
+  opens with activation's `update-par`, a full week before the first clear.
+- The last day before the close is a freeze: deposits and moves to a cheaper pool only, no
+  withdrawals. Sellers claim their STX at any time.
+- `dao-recall-stx` sends the unspent budget, never sellers' unclaimed STX, to the rewards
+  treasury. The book never sends STX to the mining treasury.
+- The vault (`c300ab4a…`) and the proposal (`cdea8575…`) are byte-identical to the offer-age
+  branch; the proposal also turns CCD013 off (below).
 
 ## Mainnet deployment
 

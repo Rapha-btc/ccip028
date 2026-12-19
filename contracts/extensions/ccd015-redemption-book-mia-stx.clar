@@ -1,42 +1,34 @@
 ;; Title: CCD015 - MiamiCoin Redemption Book, STX-denominated (MIA)
-;; Version: 2.0.0
-;; Summary: STX from the ccd016 vault buys MIA sell offers at or below par,
-;; cheapest first; the MIA bought is burned. An offer fills only once it is a
-;; day old, so every seller has time to answer a lower price or an eviction.
+;; Version: 3.0.0 (pool book, prototype)
+;; Summary: STX from the ccd016 vault buys MIA at or below par once per epoch,
+;; in one batch at one uniform price; the MIA bought is burned. Sellers join
+;; price pools instead of a 50-slot book, so nobody can be evicted or
+;; crowded out. Spec: SPEC-ccd015-pool-book.md.
 ;;
-;; Forked from SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.mia-fair-faktory-v2
-;; (sorted offer book, insertion sort, frontier partial fill), with three
-;; changes:
-;;   1. The contract is the only buyer: cross-book (anyone, no arguments)
-;;      spends only the STX it holds, pushed in by the vault.
-;;   2. MIA is burned, not delivered: no settler leg, no surplus accounting.
-;;   3. Par is the DAO's formula-locked snapshot (update-par): a proposal
-;;      decides when par moves, never what to. Asks are in uSTX, so the par
-;;      check is a direct comparison, with no oracle.
+;; Pools: POOL_COUNT price steps relative to par. Pool t asks
+;;   par * (BPS - t * STEP_BPS) / BPS
+;; (pool 0 = par, pool 49 = 51% of par). Any number of sellers share a pool;
+;; their MIA is filled pro-rata by size.
 ;;
-;; v2 (offer age): an offer fills only from OFFER_AGE burn blocks (about a
-;; day) after it was placed. In v1 one transaction could place an offer that
-;; evicted the worst one in a full book and cross it at once, so the evicted
-;; seller never had a chance to bid lower. Now:
-;;   - cross-book skips offers younger than OFFER_AGE (and offers above par),
-;;     still cheapest first; the STX they would have taken waits for the next
-;;     cross.
-;;   - an evicted seller keeps their offer's age if they place again within
-;;     OFFER_AGE (no more MIA, no higher price per MIA). The evictor cannot
-;;     fill before that window closes, so an eviction never costs a seller
-;;     their turn, even when re-entering evicts someone else in turn.
-;;   - an offer that evicted another cannot be cancelled or raised in price
-;;     until it can fill: evicting honest offers is not free.
-;;   - change-offer restarts the age only when it adds MIA or raises the price
-;;     per MIA; a lower or equal price keeps it.
-;;   - no offer fills before `fills-from`: LAUNCH_DELAY after the first
-;;     update-par, so every offer placed in the first day competes on price
-;;     alone at the first cross; and OFFER_AGE after each unpause, since no
-;;     one can place an offer while the book is paused.
+;; Epoch (burn blocks): the first update-par opens epoch 1, closing
+;; EPOCH_LENGTH later. In the last FREEZE_LENGTH blocks before the close (and
+;; after it, until `clear`), MIA can still be deposited and moved to a cheaper
+;; pool, but not withdrawn or moved to a more expensive pool: what is in the
+;; pools when the freeze starts is committed to the auction.
 ;;
-;; Offers must be at or below par at placement and at cross time. A fill
-;; burns MIA worth par * amount of claim on the treasury T but pays only the
-;; ask from converted yield, so T stays and supply S shrinks:
+;; Clearing (anyone, once per epoch, after the close): the budget is the
+;; book's STX minus what sellers have not claimed yet. Pools fill cheapest
+;; first; the clearing pool is the most expensive one reached, and it may fill
+;; partly (pro-rata). Every filled seller is paid the clearing pool's price, so
+;; asking your real minimum is the best strategy and the timing of a deposit
+;; does not matter. Proceeds are credited to the pools; sellers claim them.
+;;
+;; Accounting per pool (the Liquity stability-pool product/sum scheme): P
+;; tracks the fraction of a deposit still unsold, S the STX earned per unit,
+;; both scaled. A full fill starts a new generation; P is rescaled by
+;; SCALE_FACTOR when it gets small.
+;;
+;; Par and the burn are unchanged from v1:
 ;;   par_before = T / S, par_after = T / (S - burned)
 
 ;; TRAITS
@@ -48,26 +40,24 @@
 
 ;; CONSTANTS
 
-;; error codes
+;; error codes (v1 codes kept where the meaning is the same)
 (define-constant ERR_UNAUTHORIZED (err u15000))
-(define-constant ERR_INVALID_OFFER (err u15001))
-(define-constant ERR_OFFER_NOT_FOUND (err u15002))
-(define-constant ERR_BOOK_FULL (err u15003))
-(define-constant ERR_HAS_OFFER (err u15004))
+(define-constant ERR_INVALID_AMOUNT (err u15001))
+(define-constant ERR_NO_POSITION (err u15002))
 (define-constant ERR_BELOW_MIN_DEPOSIT (err u15005))
-(define-constant ERR_NO_FILL (err u15006))
 (define-constant ERR_PAUSED (err u15007))
-(define-constant ERR_ABOVE_PAR (err u15008))
 (define-constant ERR_NO_BUDGET (err u15010))
 (define-constant ERR_PAR_NOT_SET (err u15011))
 (define-constant ERR_PAR_CALCULATION (err u15012))
-(define-constant ERR_EVICTOR_LOCKED (err u15013))
+(define-constant ERR_INVALID_POOL (err u15030))
+(define-constant ERR_FROZEN (err u15031))
+(define-constant ERR_WINDOW_OPEN (err u15032))
+(define-constant ERR_OTHER_POOL (err u15033))
+(define-constant ERR_SAME_POOL (err u15034))
 
 (define-constant MICRO_CITYCOINS (pow u10 u6)) ;; MIA v2 carries 6 decimals
 (define-constant ONE_MILLION_MIA (* u1000000 MICRO_CITYCOINS))
-(define-constant MAX_OFFERS u50)
-(define-constant MAX_ASK u1000000000000000)
-;; per-offer ceiling (change-offer too): no seller soaks the budget every round
+;; per-deposit ceiling: keeps every product in the pool accounting far inside uint128
 (define-constant MAX_PER_TRANSACTION (* u10000000 MICRO_CITYCOINS)) ;; 10M MIA
 
 ;; Offers, burns and transfers are MIA v2 only; v1 counts only in par's supply
@@ -85,14 +75,24 @@
 
 ;; --- par -------------------------------------------------------------------
 ;; update-par (DAO) commits the formula: STX backing over combined v1 + v2
-;; supply, scaled by PAR_SCALE. u0 until then: no offers, no crossing.
+;; supply, scaled by PAR_SCALE. u0 until then: no deposits, no clearing.
 (define-constant PAR_SCALE (pow u10 u8))
 
-;; --- offer age (burn blocks) -----------------------------------------------
-(define-constant OFFER_AGE u144) ;; about a day
-;; the first cross waits two days after the first update-par: offers placed
-;; in the first day all become fillable together and compete on price alone
-(define-constant LAUNCH_DELAY (* u2 OFFER_AGE))
+;; --- pools -----------------------------------------------------------------
+(define-constant POOL_COUNT u50)
+(define-constant STEP_BPS u100) ;; 1% of par per pool
+(define-constant BPS u10000)
+;; clearing order: cheapest pool (highest index) first
+(define-constant POOLS_CHEAPEST_FIRST (list u49 u48 u47 u46 u45 u44 u43 u42 u41 u40 u39 u38 u37 u36 u35 u34 u33 u32 u31 u30 u29 u28 u27 u26 u25 u24 u23 u22 u21 u20 u19 u18 u17 u16 u15 u14 u13 u12 u11 u10 u9 u8 u7 u6 u5 u4 u3 u2 u1 u0))
+;; P starts at PRECISION; below SCALE_FACTOR it is multiplied by SCALE_FACTOR
+(define-constant PRECISION u1000000000000000000) ;; 1e18
+(define-constant SCALE_FACTOR u1000000000) ;; 1e9
+
+;; --- epochs (burn blocks) --------------------------------------------------
+(define-constant EPOCH_LENGTH u1008) ;; about a week
+(define-constant FREEZE_LENGTH u144) ;; about a day
+;; after an unpause the close is at least this far away (a day open, a day frozen)
+(define-constant UNPAUSE_NOTICE u288)
 
 ;; DATA VARS
 
@@ -101,29 +101,42 @@
 
 (define-data-var par-scaled uint u0)
 
-(define-data-var offer-book (list 50 {
-  owner: principal,
-  amount: uint,
-  ustx: uint,
-}) (list))
-(define-data-var target-owner principal 'SP000000000000000000002Q6VF78)
+;; u0 until the first update-par
+(define-data-var epoch uint u0)
+(define-data-var closes-at uint u0)
+
+;; STX credited to pools by `clear` and not yet claimed: sellers' money, never
+;; part of the budget and never recalled
+(define-data-var owed-ustx uint u0)
 
 (define-data-var total-burned-mia uint u0)
 (define-data-var total-spent-ustx uint u0)
 
-;; no offer fills before this burn height (set by the first update-par and by
-;; every unpause)
-(define-data-var fills-from uint u0)
-;; the burn height an offer's age counts from
-(define-map offer-placed-at principal uint)
-;; offers that entered a full book by evicting the worst one
-(define-map evictor principal bool)
-;; the last offer evicted from each owner, for a re-entry that keeps its age
-(define-map evicted principal {
-  placed-at: uint,
+;; DATA MAPS
+
+;; per pool: unsold MIA, product P, generation, scale
+(define-map pools uint {
+  mia: uint,
+  p: uint,
+  gen: uint,
+  scale: uint,
+})
+
+;; per pool, generation and scale: the running sum S of STX earned per unit
+(define-map sums {
+  pool: uint,
+  gen: uint,
+  scale: uint,
+} uint)
+
+;; one position per owner, with the pool snapshot taken when it last changed
+(define-map positions principal {
+  pool: uint,
   amount: uint,
-  ustx: uint,
-  until: uint,
+  p: uint,
+  s: uint,
+  gen: uint,
+  scale: uint,
 })
 
 ;; PUBLIC FUNCTIONS
@@ -153,35 +166,36 @@
   (begin
     (try! (is-dao-or-extension))
     (var-set paused pause)
-    ;; nobody can place an offer while paused: after an unpause, everyone
-    ;; gets a full OFFER_AGE before anything fills
-    (and (not pause)
-      (var-set fills-from (max-of (var-get fills-from) (+ burn-block-height OFFER_AGE)))
-    )
+    ;; nobody can deposit while paused: after an unpause the close is at
+    ;; least a day open plus the freeze away
+    (and (not pause) (> (var-get epoch) u0)
+      (var-set closes-at
+        (max-of (var-get closes-at) (+ burn-block-height UNPAUSE_NOTICE))
+      ))
     (ok (print {
       notification: "set-paused",
       payload: {
         paused: pause,
-        fills-from: (var-get fills-from),
+        closes-at: (var-get closes-at),
       },
     }))
   )
 )
 
-;; DAO exit for the unspent STX budget (bounty mw4761 H5): all of it back to
-;; the rewards treasury it was converted from. The mining treasury (par's
+;; DAO exit for the unspent STX budget: back to the rewards treasury it was
+;; converted from. Sellers' unclaimed proceeds stay. The mining treasury (par's
 ;; backing) never changes.
 (define-public (dao-recall-stx)
-  (let ((balance (stx-get-balance current-contract)))
+  (let ((amount (get-budget)))
     (try! (is-dao-or-extension))
-    (asserts! (> balance u0) ERR_NO_BUDGET)
-    (try! (as-contract? ((with-stx balance))
-      (try! (stx-transfer? balance current-contract REWARDS_TREASURY))
+    (asserts! (> amount u0) ERR_NO_BUDGET)
+    (try! (as-contract? ((with-stx amount))
+      (try! (stx-transfer? amount current-contract REWARDS_TREASURY))
     ))
     (ok (print {
       notification: "dao-recall-stx",
       payload: {
-        amount: balance,
+        amount: amount,
         to: REWARDS_TREASURY,
       },
     }))
@@ -191,7 +205,7 @@
 (define-public (set-min-deposit (amount uint))
   (begin
     (try! (is-dao-or-extension))
-    (asserts! (> amount u0) ERR_INVALID_OFFER)
+    (asserts! (> amount u0) ERR_INVALID_AMOUNT)
     (var-set min-deposit amount)
     (ok (print {
       notification: "set-min-deposit",
@@ -201,14 +215,17 @@
 )
 
 ;; Commit the formula's current output as par (initialization and refresh).
+;; Pools are priced relative to par, so a new par reprices every pool.
 (define-public (update-par)
   (let ((snapshot (unwrap! (calculate-par) ERR_PAR_CALCULATION)))
     (try! (is-dao-or-extension))
     (asserts! (> snapshot u0) ERR_PAR_CALCULATION)
-    ;; the first par opens the book: the first cross waits LAUNCH_DELAY
-    (and (is-eq (var-get par-scaled) u0)
-      (var-set fills-from (max-of (var-get fills-from) (+ burn-block-height LAUNCH_DELAY)))
-    )
+    ;; the first par opens epoch 1: a full epoch to deposit before the first clear
+    (and (is-eq (var-get epoch) u0)
+      (begin
+        (var-set epoch u1)
+        (var-set closes-at (+ burn-block-height EPOCH_LENGTH))
+      ))
     (var-set par-scaled snapshot)
     (ok (print {
       notification: "update-par",
@@ -216,207 +233,195 @@
         par-scaled: snapshot,
         treasury-ustx: (get-treasury-balance),
         supply: (get-mia-total-supply),
+        epoch: (var-get epoch),
+        closes-at: (var-get closes-at),
       },
     }))
   )
 )
 
-;; --- offer book (sellers) --------------------------------------------------
+;; --- sellers ---------------------------------------------------------------
 
-(define-public (place-offer
+;; Add MIA to pool `pool`. Allowed in the freeze too: more MIA only helps the
+;; buyer. A seller's position stays in one pool; use `move` to change it.
+(define-public (deposit
+    (pool uint)
     (amount uint)
-    (ask-ustx uint)
   )
-  (let (
-      (owner tx-sender)
-      (nrec {
-        owner: owner,
-        amount: amount,
-        ustx: ask-ustx,
-      })
-      (book (var-get offer-book))
-    )
+  (let ((owner tx-sender))
     (asserts! (not (var-get paused)) ERR_PAUSED)
-    (asserts! (>= amount (var-get min-deposit)) ERR_BELOW_MIN_DEPOSIT)
-    (asserts! (<= amount MAX_PER_TRANSACTION) ERR_INVALID_OFFER)
-    (asserts! (and (> ask-ustx u0) (<= ask-ustx MAX_ASK)) ERR_INVALID_OFFER)
     (asserts! (> (var-get par-scaled) u0) ERR_PAR_NOT_SET)
-    (asserts! (at-or-below-par? amount ask-ustx) ERR_ABOVE_PAR)
-    (var-set target-owner owner)
-    (asserts! (is-eq (len (filter is-target-owner book)) u0) ERR_HAS_OFFER)
-    (try! (contract-call? MIA_TOKEN_V2 transfer amount owner current-contract none))
-    ;; a re-entry after an eviction keeps the evicted offer's age (see header)
-    (map-set offer-placed-at owner (carried-placed-at owner amount ask-ustx))
-    (map-delete evicted owner)
+    (asserts! (< pool POOL_COUNT) ERR_INVALID_POOL)
+    (asserts! (and (> amount u0) (<= amount MAX_PER_TRANSACTION)) ERR_INVALID_AMOUNT)
     (let (
-        (base (if (is-eq (len book) MAX_OFFERS)
-          (let ((worst (unwrap-panic (element-at? book (- (len book) u1)))))
-            ;; a full book only accepts a strictly better price, evicting the worst
-            (asserts!
-              (< (* ask-ustx (get amount worst)) (* (get ustx worst) amount))
-              ERR_BOOK_FULL
-            )
-            (try! (refund-rec worst))
-            ;; the evicted seller may come back with its age for OFFER_AGE,
-            ;; no shorter than this offer's wait to fill
-            (map-set evicted (get owner worst) {
-              placed-at: (default-to u0 (map-get? offer-placed-at (get owner worst))),
-              amount: (get amount worst),
-              ustx: (get ustx worst),
-              until: (+ burn-block-height OFFER_AGE),
-            })
-            (map-set evictor owner true)
-            (var-set target-owner (get owner worst))
-            (filter not-target-owner book)
-          )
-          (begin
-            (map-delete evictor owner)
-            book
-          )
-        ))
-        (res (fold insert-step base {
-          nrec: nrec,
-          out: (list),
-          placed: false,
-        }))
+        (held (try! (settle owner)))
+        (total (+ (get mia held) amount))
       )
-      (var-set offer-book
-        (if (get placed res)
-          (get out res)
-          (push-rec (get out res) nrec)
-        ))
-    )
-    (print {
-      notification: "place-offer",
-      payload: (merge nrec { fillable-at: (fillable-at owner) }),
-    })
-    (ok true)
-  )
-)
-
-(define-public (change-offer
-    (add-amount (optional uint))
-    (new-ask-ustx uint)
-  )
-  (let (
-      (owner tx-sender)
-      (adding (default-to u0 add-amount))
-      (book (var-get offer-book))
-    )
-    (asserts! (not (var-get paused)) ERR_PAUSED)
-    (asserts! (and (> new-ask-ustx u0) (<= new-ask-ustx MAX_ASK))
-      ERR_INVALID_OFFER
-    )
-    (var-set target-owner owner)
-    (let (
-        (mine (filter is-target-owner book))
-        (cur (unwrap! (element-at? mine u0) ERR_OFFER_NOT_FOUND))
-        (namount (+ (get amount cur) adding))
-        (nrec {
-          owner: owner,
-          amount: namount,
-          ustx: new-ask-ustx,
-        })
-        (rest (filter not-target-owner book))
-        ;; a higher price per MIA than the current offer
-        (raises (> (* new-ask-ustx (get amount cur)) (* (get ustx cur) namount)))
+      (asserts! (or (is-eq (get mia held) u0) (is-eq (get pool held) pool))
+        ERR_OTHER_POOL
       )
-      ;; a partial fill can leave an offer under min-deposit: it may still
-      ;; reprice; the minimum applies only when MIA is added (bounty mw4761 H4)
-      (asserts! (or (is-eq adding u0) (>= namount (var-get min-deposit)))
-        ERR_BELOW_MIN_DEPOSIT
-      )
-      (asserts! (<= namount MAX_PER_TRANSACTION) ERR_INVALID_OFFER)
-      (asserts! (at-or-below-par? namount new-ask-ustx) ERR_ABOVE_PAR)
-      (asserts! (not (and raises (is-evictor-locked owner))) ERR_EVICTOR_LOCKED)
-      ;; more MIA or a higher price is a new offer: its age restarts
-      (and (or (> adding u0) raises)
-        (map-set offer-placed-at owner burn-block-height)
-      )
-      (and
-        (> adding u0)
-        (try! (contract-call? MIA_TOKEN_V2 transfer adding owner current-contract none))
-      )
-      (let ((res (fold insert-step rest {
-          nrec: nrec,
-          out: (list),
-          placed: false,
-        })))
-        (var-set offer-book
-          (if (get placed res)
-            (get out res)
-            (push-rec (get out res) nrec)
-          ))
-      )
+      (asserts! (>= total (var-get min-deposit)) ERR_BELOW_MIN_DEPOSIT)
+      (try! (contract-call? MIA_TOKEN_V2 transfer amount owner current-contract none))
+      (add-pool-mia pool amount)
+      (write-position owner pool total)
       (print {
-        notification: "change-offer",
-        payload: (merge nrec { fillable-at: (fillable-at owner) }),
+        notification: "deposit",
+        payload: {
+          owner: owner,
+          pool: pool,
+          amount: amount,
+          total: total,
+          claimed-ustx: (get ustx held),
+        },
       })
-      (ok true)
+      (ok total)
     )
   )
 )
 
-(define-public (cancel-offer)
-  (let ((book (var-get offer-book)))
-    (var-set target-owner tx-sender)
-    (let ((mine (filter is-target-owner book)))
-      (asserts! (> (len mine) u0) ERR_OFFER_NOT_FOUND)
-      (asserts! (not (is-evictor-locked tx-sender)) ERR_EVICTOR_LOCKED)
-      (try! (refund-rec (unwrap-panic (element-at? mine u0))))
-      (var-set offer-book (filter not-target-owner book))
-    )
-    (print {
-      notification: "cancel-offer",
-      payload: { owner: tx-sender },
-    })
-    (ok true)
-  )
-)
-
-;; --- crossing (the DAO side) ----------------------------------------------
-
-;; Spend the contract's own STX on the book, cheapest first, skipping offers
-;; above par and offers that cannot fill yet, and burn the MIA bought. Anyone may call; the payer is this
-;; contract and nothing goes to the caller, so a seller may call it too.
-(define-public (cross-book)
-  (let ((budget (stx-get-balance current-contract)))
-    (asserts! (not (var-get paused)) ERR_PAUSED)
-    (asserts! (> budget u0) ERR_NO_BUDGET)
-    (asserts! (> (var-get par-scaled) u0) ERR_PAR_NOT_SET)
+;; Take unsold MIA out. Not in the freeze (what is in the pools then is
+;; committed), except while the book is paused.
+(define-public (withdraw (amount uint))
+  (let ((owner tx-sender))
+    (asserts! (> amount u0) ERR_INVALID_AMOUNT)
+    (asserts! (is-some (map-get? positions owner)) ERR_NO_POSITION)
+    (asserts! (or (var-get paused) (not (is-frozen))) ERR_FROZEN)
     (let (
-        ;; the allowance caps STX out at `budget`, even if the fill math is wrong
-        (res (try! (as-contract? ((with-stx budget))
-          (fold settle-step (var-get offer-book) {
-            remaining: budget,
-            spent: u0,
+        (held (try! (settle owner)))
+        (pool (get pool held))
+      )
+      (asserts! (<= amount (get mia held)) ERR_INVALID_AMOUNT)
+      (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" amount))
+        (try! (contract-call? MIA_TOKEN_V2 transfer amount current-contract owner none))
+      ))
+      (sub-pool-mia pool amount)
+      (write-position owner pool (- (get mia held) amount))
+      (print {
+        notification: "withdraw",
+        payload: {
+          owner: owner,
+          pool: pool,
+          amount: amount,
+          left: (- (get mia held) amount),
+          claimed-ustx: (get ustx held),
+        },
+      })
+      (ok (- (get mia held) amount))
+    )
+  )
+)
+
+;; Move the whole unsold position to another pool. In the freeze only to a
+;; cheaper pool (a higher index).
+(define-public (move (pool uint))
+  (let ((owner tx-sender))
+    (asserts! (not (var-get paused)) ERR_PAUSED)
+    (asserts! (< pool POOL_COUNT) ERR_INVALID_POOL)
+    (asserts! (is-some (map-get? positions owner)) ERR_NO_POSITION)
+    (let (
+        (held (try! (settle owner)))
+        (from (get pool held))
+        (mia (get mia held))
+      )
+      (asserts! (> mia u0) ERR_NO_POSITION)
+      (asserts! (not (is-eq pool from)) ERR_SAME_POOL)
+      (asserts! (or (not (is-frozen)) (> pool from)) ERR_FROZEN)
+      (sub-pool-mia from mia)
+      (add-pool-mia pool mia)
+      (write-position owner pool mia)
+      (print {
+        notification: "move",
+        payload: {
+          owner: owner,
+          from: from,
+          pool: pool,
+          amount: mia,
+          claimed-ustx: (get ustx held),
+        },
+      })
+      (ok mia)
+    )
+  )
+)
+
+;; Collect the STX earned so far. Allowed at any time, paused or frozen.
+(define-public (claim)
+  (let ((owner tx-sender))
+    (asserts! (is-some (map-get? positions owner)) ERR_NO_POSITION)
+    (let ((held (try! (settle owner))))
+      (write-position owner (get pool held) (get mia held))
+      (print {
+        notification: "claim",
+        payload: {
+          owner: owner,
+          claimed-ustx: (get ustx held),
+          left: (get mia held),
+        },
+      })
+      (ok (get ustx held))
+    )
+  )
+)
+
+;; --- clearing (the DAO side) -----------------------------------------------
+
+;; Run the epoch's auction and open the next epoch. Anyone may call it once
+;; the epoch has closed; the result depends only on the pools and the budget.
+;; It succeeds with nothing to buy too, so the freeze always ends.
+(define-public (clear)
+  (let ((budget (get-budget)))
+    (asserts! (not (var-get paused)) ERR_PAUSED)
+    (asserts! (> (var-get epoch) u0) ERR_PAR_NOT_SET)
+    (asserts! (>= burn-block-height (var-get closes-at)) ERR_WINDOW_OPEN)
+    (let (
+        (found (find-level budget))
+        (res (match (get level found)
+          level (fold fill-step POOLS_CHEAPEST_FIRST {
+            level: level,
+            fill: (get fill found),
+            price: (pool-price level),
             acquired: u0,
-            kept: (list),
+            spent: u0,
           })
-        )))
+          {
+            level: u0,
+            fill: u0,
+            price: u0,
+            acquired: u0,
+            spent: u0,
+          }
+        ))
         (acquired (get acquired res))
         (spent (get spent res))
+        (closed (var-get epoch))
       )
-      (asserts! (> acquired u0) ERR_NO_FILL)
-      (var-set offer-book (get kept res))
       ;; permanently out of supply - this is the whole point
-      (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" acquired))
-        (try! (contract-call? MIA_TOKEN_V2 burn acquired current-contract))
-      ))
+      (and (> acquired u0)
+        (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" acquired))
+          (try! (contract-call? MIA_TOKEN_V2 burn acquired current-contract))
+        ))
+      )
+      (var-set owed-ustx (+ (var-get owed-ustx) spent))
       (var-set total-burned-mia (+ (var-get total-burned-mia) acquired))
       (var-set total-spent-ustx (+ (var-get total-spent-ustx) spent))
+      (var-set epoch (+ closed u1))
+      (var-set closes-at (+ burn-block-height EPOCH_LENGTH))
       (print {
-        notification: "cross-book",
+        notification: "clear",
         payload: {
-          spent: spent,
+          epoch: closed,
+          budget: budget,
+          clearing-pool: (get level found),
+          price-scaled: (get price res),
           acquired: acquired,
-          remaining-ustx: (get remaining res),
-          offer-count: (len (var-get offer-book)),
+          spent: spent,
+          next-closes-at: (var-get closes-at),
         },
       })
       (ok {
-        spent: spent,
         acquired: acquired,
+        spent: spent,
+        price-scaled: (get price res),
       })
     )
   )
@@ -424,12 +429,12 @@
 
 ;; READ ONLY FUNCTIONS
 
-;; ask <= amount * par-scaled / PAR_SCALE, cross-multiplied (no truncation)
-(define-read-only (at-or-below-par?
-    (amount uint)
-    (ask uint)
+;; Price of pool `pool` in uSTX per micro-MIA, scaled by PAR_SCALE (u0 for no pool).
+(define-read-only (pool-price (pool uint))
+  (if (< pool POOL_COUNT)
+    (/ (* (var-get par-scaled) (- BPS (* pool STEP_BPS))) BPS)
+    u0
   )
-  (<= (* ask PAR_SCALE) (* amount (var-get par-scaled)))
 )
 
 ;; Par value of `amount` micro-MIA, in uSTX.
@@ -446,40 +451,66 @@
   (var-get par-scaled)
 )
 
-(define-read-only (get-offer-book)
-  (var-get offer-book)
+;; The STX the next clear may spend: the book's balance minus unclaimed proceeds.
+(define-read-only (get-budget)
+  (let (
+      (balance (stx-get-balance current-contract))
+      (owed (var-get owed-ustx))
+    )
+    (if (> balance owed)
+      (- balance owed)
+      u0
+    )
+  )
 )
 
-;; Burn height from which `owner`'s offer can fill; none without an offer.
-(define-read-only (get-fillable-at (owner principal))
-  (match (get-offer owner)
-    offer (some (fillable-at owner))
+;; In the freeze: no withdrawals, moves only to a cheaper pool.
+(define-read-only (is-frozen)
+  (and
+    (> (var-get epoch) u0)
+    (>= (+ burn-block-height FREEZE_LENGTH) (var-get closes-at))
+  )
+)
+
+(define-read-only (get-pool (pool uint))
+  (let ((state (get-pool-state pool)))
+    (merge state { price-scaled: (pool-price pool) })
+  )
+)
+
+;; Unsold MIA per pool, cheapest pool (index 49) first.
+(define-read-only (get-pools)
+  (map get-pool-mia POOLS_CHEAPEST_FIRST)
+)
+
+;; A seller's unsold MIA and unclaimed STX; none without a position.
+(define-read-only (get-position (owner principal))
+  (match (map-get? positions owner)
+    pos (some {
+      pool: (get pool pos),
+      mia: (compounded pos),
+      ustx: (gain-of pos),
+    })
     none
   )
 )
 
-(define-read-only (get-fills-from)
-  (var-get fills-from)
-)
-
-(define-read-only (get-offer-count)
-  (len (var-get offer-book))
-)
-
-(define-read-only (get-offer (owner principal))
-  (get found
-    (fold find-owner-step (var-get offer-book) {
-      target: owner,
-      found: none,
-    })
+;; What `clear` would do with the current pools and budget.
+(define-read-only (preview-clear)
+  (let (
+      (budget (get-budget))
+      (found (find-level budget))
+    )
+    {
+      budget: budget,
+      clearing-pool: (get level found),
+      acquired: (get cum found),
+      price-scaled: (match (get level found)
+        level (pool-price level)
+        u0
+      ),
+    }
   )
-)
-
-(define-read-only (get-book-totals)
-  (fold sum-step (var-get offer-book) {
-    ustx: u0,
-    amount: u0,
-  })
 )
 
 ;; Live STX backing per micro-MIA, scaled by PAR_SCALE - the ratified formula.
@@ -529,13 +560,14 @@
   {
     paused: (var-get paused),
     min-deposit: (var-get min-deposit),
-    offer-count: (len (var-get offer-book)),
     par-scaled: (var-get par-scaled),
     calculated-par: (calculate-par),
-    ;; the crossing budget: STX already pushed in by the ccd016 vault
-    budget-ustx: (stx-get-balance current-contract),
-    fills-from: (var-get fills-from),
-    offer-age: OFFER_AGE,
+    ;; what the next clear may spend: STX pushed in by the ccd016 vault
+    budget-ustx: (get-budget),
+    owed-ustx: (var-get owed-ustx),
+    epoch: (var-get epoch),
+    closes-at: (var-get closes-at),
+    frozen: (is-frozen),
     total-burned-mia: (var-get total-burned-mia),
     total-spent-ustx: (var-get total-spent-ustx),
   }
@@ -553,221 +585,302 @@
   )
 )
 
-(define-private (fillable-at (owner principal))
-  (max-of (+ (default-to u0 (map-get? offer-placed-at owner)) OFFER_AGE)
-    (var-get fills-from)
-  )
-)
-
-(define-private (is-fillable (owner principal))
-  (>= burn-block-height (fillable-at owner))
-)
-
-;; An evictor cannot cancel or raise its price until its offer can fill.
-(define-private (is-evictor-locked (owner principal))
-  (and
-    (default-to false (map-get? evictor owner))
-    (not (is-fillable owner))
-  )
-)
-
-;; The age base for a new offer: the evicted offer's, if the owner was evicted
-;; and comes back within OFFER_AGE (or before fills-from, e.g. after an
-;; unpause), with no more MIA and no higher price per MIA; otherwise now.
-(define-private (carried-placed-at
-    (owner principal)
-    (amount uint)
-    (ask uint)
-  )
-  (match (map-get? evicted owner)
-    e (if (and
-        (< burn-block-height (max-of (get until e) (var-get fills-from)))
-        (<= amount (get amount e))
-        (<= (* ask (get amount e)) (* (get ustx e) amount))
-      )
-      (get placed-at e)
-      burn-block-height
-    )
-    burn-block-height
-  )
-)
-
-(define-private (push-rec
-    (lst (list 50 {
-      owner: principal,
-      amount: uint,
-      ustx: uint,
-    }))
-    (r {
-      owner: principal,
-      amount: uint,
-      ustx: uint,
-    })
-  )
-  (unwrap-panic (as-max-len? (append lst r) u50))
-)
-
-(define-private (is-target-owner (r {
-  owner: principal,
-  amount: uint,
-  ustx: uint,
-}))
-  (is-eq (get owner r) (var-get target-owner))
-)
-(define-private (not-target-owner (r {
-  owner: principal,
-  amount: uint,
-  ustx: uint,
-}))
-  (not (is-eq (get owner r) (var-get target-owner)))
-)
-
-(define-private (find-owner-step
-    (r {
-      owner: principal,
-      amount: uint,
-      ustx: uint,
-    })
-    (acc {
-      target: principal,
-      found: (optional {
-        owner: principal,
-        amount: uint,
-        ustx: uint,
-      }),
-    })
-  )
-  (if (is-eq (get owner r) (get target acc))
-    (merge acc { found: (some r) })
-    acc
-  )
-)
-
-(define-private (sum-step
-    (r {
-      owner: principal,
-      amount: uint,
-      ustx: uint,
-    })
-    (acc {
-      ustx: uint,
-      amount: uint,
-    })
-  )
-  {
-    ustx: (+ (get ustx acc) (get ustx r)),
-    amount: (+ (get amount acc) (get amount r)),
+(define-private (get-pool-state (pool uint))
+  (default-to {
+    mia: u0,
+    p: PRECISION,
+    gen: u0,
+    scale: u0,
   }
+    (map-get? pools pool)
+  )
 )
 
-(define-private (refund-rec (r {
-  owner: principal,
+(define-private (get-pool-mia (pool uint))
+  (get mia (get-pool-state pool))
+)
+
+(define-private (get-sum
+    (pool uint)
+    (gen uint)
+    (scale uint)
+  )
+  (default-to u0
+    (map-get? sums {
+      pool: pool,
+      gen: gen,
+      scale: scale,
+    })
+  )
+)
+
+(define-private (add-pool-mia
+    (pool uint)
+    (amount uint)
+  )
+  (let ((state (get-pool-state pool)))
+    (map-set pools pool (merge state { mia: (+ (get mia state) amount) }))
+  )
+)
+
+;; floors at zero: rounding keeps the positions' sum at or under the pool's MIA
+(define-private (sub-pool-mia
+    (pool uint)
+    (amount uint)
+  )
+  (let (
+      (state (get-pool-state pool))
+      (mia (get mia state))
+    )
+    (map-set pools pool
+      (merge state { mia: (if (> mia amount)
+        (- mia amount)
+        u0
+      ) }
+      ))
+  )
+)
+
+;; The unsold part of a position: amount * P / P0, across at most one scale
+;; change; zero once its generation ended (the pool sold out).
+(define-private (compounded (pos {
+  pool: uint,
   amount: uint,
-  ustx: uint,
+  p: uint,
+  s: uint,
+  gen: uint,
+  scale: uint,
 }))
-  (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" (get amount r)))
-    (try! (contract-call? MIA_TOKEN_V2 transfer (get amount r) current-contract
-      (get owner r) none
-    ))
-  )
-)
-
-;; Keeps the book sorted ascending by price (ustx/amount), compared by
-;; cross-multiplication so no division truncates the ordering.
-(define-private (insert-step
-    (entry {
-      owner: principal,
-      amount: uint,
-      ustx: uint,
-    })
-    (acc {
-      nrec: {
-        owner: principal,
-        amount: uint,
-        ustx: uint,
-      },
-      out: (list 50 {
-        owner: principal,
-        amount: uint,
-        ustx: uint,
-      }),
-      placed: bool,
-    })
-  )
-  (let (
-      (nrec (get nrec acc))
-      (nask (get ustx nrec))
-      (numia (get amount nrec))
-      (eask (get ustx entry))
-      (eumia (get amount entry))
-    )
-    (if (and (not (get placed acc)) (< (* nask eumia) (* eask numia)))
-      (merge acc {
-        out: (push-rec (push-rec (get out acc) nrec) entry),
-        placed: true,
-      })
-      (merge acc { out: (push-rec (get out acc) entry) })
+  (let ((state (get-pool-state (get pool pos))))
+    (if (not (is-eq (get gen pos) (get gen state)))
+      u0
+      (let ((diff (- (get scale state) (get scale pos))))
+        (if (is-eq diff u0)
+          (/ (* (get amount pos) (get p state)) (get p pos))
+          (if (is-eq diff u1)
+            (/ (/ (* (get amount pos) (get p state)) (get p pos)) SCALE_FACTOR)
+            u0
+          )
+        )
+      )
     )
   )
 )
 
-;; Inside cross-book's as-contract?. Re-checks par (an offer the current par
-;; no longer admits is kept, not filled). A frontier partial fill floors
-;; `taken`, so the seller never gets less than their ask and the remainder's
-;; price stays <= par and sorted; it ends the round (strict price priority).
-(define-private (settle-step
-    (entry {
-      owner: principal,
-      amount: uint,
-      ustx: uint,
-    })
-    (acc {
-      remaining: uint,
-      spent: uint,
-      acquired: uint,
-      kept: (list 50 {
-        owner: principal,
-        amount: uint,
-        ustx: uint,
-      }),
-    })
-  )
+;; STX earned since the snapshot: amount * (S - S0 + S_next / SCALE_FACTOR) / P0.
+(define-private (gain-of (pos {
+  pool: uint,
+  amount: uint,
+  p: uint,
+  s: uint,
+  gen: uint,
+  scale: uint,
+}))
   (let (
-      (remaining (get remaining acc))
-      (ask (get ustx entry))
-      (amount (get amount entry))
+      (pool (get pool pos))
+      (first-part (- (get-sum pool (get gen pos) (get scale pos)) (get s pos)))
+      (second-part (/ (get-sum pool (get gen pos) (+ (get scale pos) u1)) SCALE_FACTOR))
     )
-    ;; par is the hard ceiling: above it, the DAO does not buy; an offer too
-    ;; young to fill waits for a later cross
-    (if (or (not (at-or-below-par? amount ask)) (not (is-fillable (get owner entry))))
-      (merge acc { kept: (push-rec (get kept acc) entry) })
-      (if (>= remaining ask)
+    (/ (* (get amount pos) (+ first-part second-part)) (get p pos))
+  )
+)
+
+;; Pay out a position's STX and return its pool and unsold MIA. The caller
+;; rewrites the position (write-position), which takes a fresh snapshot.
+(define-private (settle (owner principal))
+  (match (map-get? positions owner)
+    pos (let (
+        (mia (compounded pos))
+        ;; S and the gain both round down, so every gain is within owed
+        (pay (gain-of pos))
+      )
+      (and (> pay u0)
         (begin
-          (unwrap-panic (stx-transfer? ask current-contract (get owner entry)))
+          (var-set owed-ustx (- (var-get owed-ustx) pay))
+          (try! (as-contract? ((with-stx pay))
+            (try! (stx-transfer? pay current-contract owner))
+          ))
+        ))
+      (ok {
+        pool: (get pool pos),
+        mia: mia,
+        ustx: pay,
+      })
+    )
+    (ok {
+      pool: u0,
+      mia: u0,
+      ustx: u0,
+    })
+  )
+)
+
+(define-private (write-position
+    (owner principal)
+    (pool uint)
+    (amount uint)
+  )
+  (if (is-eq amount u0)
+    (map-delete positions owner)
+    (let ((state (get-pool-state pool)))
+      (map-set positions owner {
+        pool: pool,
+        amount: amount,
+        p: (get p state),
+        s: (get-sum pool (get gen state) (get scale state)),
+        gen: (get gen state),
+        scale: (get scale state),
+      })
+    )
+  )
+)
+
+;; The clearing pool: walking from the cheapest pool, the most expensive pool
+;; whose price times all the MIA up to it fits the budget; the next pool may
+;; still fill partly if the budget left covers some of it at its own price.
+(define-private (find-level (budget uint))
+  (fold find-step POOLS_CHEAPEST_FIRST {
+    budget-scaled: (* budget PAR_SCALE),
+    cum: u0,
+    level: none,
+    fill: u0,
+    done: false,
+  })
+)
+
+(define-private (find-step
+    (pool uint)
+    (acc {
+      budget-scaled: uint,
+      cum: uint,
+      level: (optional uint),
+      fill: uint,
+      done: bool,
+    })
+  )
+  (let (
+      (q (get-pool-mia pool))
+      (price (pool-price pool))
+      (cum (get cum acc))
+    )
+    (if (or (get done acc) (is-eq q u0) (is-eq price u0))
+      acc
+      (if (<= (* (+ cum q) price) (get budget-scaled acc))
+        (merge acc {
+          cum: (+ cum q),
+          level: (some pool),
+          fill: q,
+        })
+        ;; the budget runs out in this pool: fill what it covers at this
+        ;; price, if anything (else the cheaper pools stay the clearing level)
+        (let ((cap (/ (get budget-scaled acc) price)))
+          (if (> cap cum)
+            (merge acc {
+              cum: cap,
+              level: (some pool),
+              fill: (- cap cum),
+              done: true,
+            })
+            (merge acc { done: true })
+          )
+        )
+      )
+    )
+  )
+)
+
+;; Pools cheaper than the clearing pool fill completely, the clearing pool by
+;; `fill`; all at the clearing price.
+(define-private (fill-step
+    (pool uint)
+    (acc {
+      level: uint,
+      fill: uint,
+      price: uint,
+      acquired: uint,
+      spent: uint,
+    })
+  )
+  (if (< pool (get level acc))
+    acc
+    (let (
+        (q (get-pool-mia pool))
+        (f (if (is-eq pool (get level acc))
+          (get fill acc)
+          q
+        ))
+        (ustx (/ (* f (get price acc)) PAR_SCALE))
+      )
+      (if (is-eq f u0)
+        acc
+        (begin
+          (apply-fill pool f ustx)
           (merge acc {
-            remaining: (- remaining ask),
-            spent: (+ (get spent acc) ask),
-            acquired: (+ (get acquired acc) amount),
+            acquired: (+ (get acquired acc) f),
+            spent: (+ (get spent acc) ustx),
           })
         )
-        ;; marginal offer fills partially and the remainder stays on the book
-        (let ((taken (/ (* amount remaining) ask)))
-          (if (> taken u0)
-            (begin
-              (unwrap-panic (stx-transfer? remaining current-contract (get owner entry)))
-              (merge acc {
-                remaining: u0,
-                spent: (+ (get spent acc) remaining),
-                acquired: (+ (get acquired acc) taken),
-                kept: (push-rec (get kept acc)
-                  (merge entry {
-                    amount: (- amount taken),
-                    ustx: (- ask remaining),
-                  })
-                ),
+      )
+    )
+  )
+)
+
+;; Sell `f` of the pool's MIA for `ustx`: credit S, shrink P (or start a new
+;; generation when the pool sells out).
+(define-private (apply-fill
+    (pool uint)
+    (f uint)
+    (ustx uint)
+  )
+  (let (
+      (state (get-pool-state pool))
+      (q (get mia state))
+      (p (get p state))
+      (gen (get gen state))
+      (scale (get scale state))
+    )
+    (map-set sums {
+      pool: pool,
+      gen: gen,
+      scale: scale,
+    }
+      (+ (get-sum pool gen scale) (/ (* ustx p) q))
+    )
+    (if (is-eq f q)
+      (map-set pools pool {
+        mia: u0,
+        p: PRECISION,
+        gen: (+ gen u1),
+        scale: u0,
+      })
+      (let (
+          (factor (/ (* (- q f) PRECISION) q))
+          (next (/ (* p factor) PRECISION))
+        )
+        (if (>= next SCALE_FACTOR)
+          (map-set pools pool {
+            mia: (- q f),
+            p: next,
+            gen: gen,
+            scale: scale,
+          })
+          (let ((rescaled (/ (* p factor SCALE_FACTOR) PRECISION)))
+            (if (> rescaled u0)
+              (map-set pools pool {
+                mia: (- q f),
+                p: rescaled,
+                gen: gen,
+                scale: (+ scale u1),
+              })
+              ;; too little left to track: it stays as unowned dust and the
+              ;; pool starts a new generation
+              (map-set pools pool {
+                mia: (- q f),
+                p: PRECISION,
+                gen: (+ gen u1),
+                scale: u0,
               })
             )
-            (merge acc { kept: (push-rec (get kept acc) entry) })
           )
         )
       )

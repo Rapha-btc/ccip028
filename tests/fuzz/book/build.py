@@ -1,8 +1,9 @@
 """Build tests/.build/fuzz-book: the book with invariants.clar appended.
 
 Rewrites (test only): dependency principals; the DAO gate accepts the deployer;
-min-deposit is 1000 micro-MIA so small fuzz values can place offers;
-OFFER_AGE is 0 so crossing stays reachable without burn blocks passing. The
+min-deposit is 1000 micro-MIA so small fuzz values can deposit; epochs
+last 0 blocks and the freeze never starts, so `clear` and withdrawals stay
+reachable without burn blocks passing (tests/book walks the real epoch). The
 mining treasury is an unfunded address no Rendezvous caller uses; the rewards
 treasury keeps its mainnet principal, which nothing else funds, so the STX
 dao-recall-stx sends there is exactly its balance.
@@ -28,10 +29,11 @@ def main():
         ("'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.ccd002-treasury-mia-mining-v3", f"'{MINING_TREASURY_SINK}"),
         ("'SPN4Y5QPGQA8882ZXW90ADC2DHYXMSTN8VAR8C3X.ccd014-pox5-staking-mia", "'STNHKEPYEPJ8ET55ZZ0M5A34J0R3N5FM2CMMMAZ6"),
         ('(define-data-var min-deposit uint (* u100000 MICRO_CITYCOINS))', '(define-data-var min-deposit uint u1000)'),
-        # Rendezvous may not advance burn blocks: with a day's age nothing
-        # would ever fill. tests/book walks the real age.
-        ('(define-constant OFFER_AGE u144)', '(define-constant OFFER_AGE u0)'),
+        # Rendezvous does not advance burn blocks: a week-long epoch would
+        # never close. tests/book walks the real epoch and freeze.
+        ('(define-constant EPOCH_LENGTH u1008)', '(define-constant EPOCH_LENGTH u0)'),
     ], BOOK)
+    source = replace_form(source, '(define-read-only (is-frozen)', '(define-read-only (is-frozen) false)')
     source = replace_form(source, '(define-public (is-dao-or-extension)',
                           f"(define-public (is-dao-or-extension) (ok (asserts! (is-eq tx-sender '{DEPLOYER}) ERR_UNAUTHORIZED)))")
     files = {BOOK: source + '\n' + (HERE / 'invariants.clar').read_text()}

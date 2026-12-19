@@ -1,0 +1,180 @@
+# Spec: ccd015 pool book (prototype)
+
+Status: prototype on branch `feat/book-pools`. Source
+`contracts/extensions/ccd015-redemption-book-mia-stx.clar` (3.0.0), pinned in
+`tests/source-hashes.json`. The vault (`c300ab4a…`) and the CCIP-028 proposal (`cdea8575…`) are
+unchanged: the contract keeps its name and the DAO interface they call.
+
+## Why
+
+Every earlier book had 50 slots, and holding a slot cost nothing while the offer couldn't be
+bought:
+
+| Book | Free hold | Result |
+| --- | --- | --- |
+| v1 (`06d81b88…`) | evict and cross in one transaction | the evicted seller never gets to answer |
+| offer age (`a8863363…`) | restart the age (raise and lower the price) every day | 50 offers that never fill keep the book full and the STX idle (simnet PoC) |
+| batch auction (ngit PR, `ccd015-…-v2`) | hold slots all week, cancel just before the close (only evictions extend it) | honest sellers had no slot, and nothing clears |
+
+The pool book removes the scarcity instead of adding timing rules.
+
+## Goals
+
+1. Price decides who sells; timing does not.
+2. No seller can block another: no capacity limit, no eviction.
+3. An offer that can influence others' decisions is exposed to filling.
+4. The DAO never pays above par; the mining treasury never changes; unspent STX goes back to the
+   rewards treasury.
+5. Every loop is bounded, so the work per call does not grow with the number of sellers.
+
+## Design
+
+### Pools
+
+- `POOL_COUNT = 50` pools. Pool `t` asks `par × (10000 − 100·t) / 10000`: pool 0 is par, pool 49
+  is 51% of par.
+- Prices are relative to par, so an `update-par` reprices every pool. No pool can be above par.
+- Any number of sellers share a pool. Each owner has one position, in one pool.
+
+### Epochs
+
+- The first `update-par` opens epoch 1, closing `EPOCH_LENGTH = 1008` burn blocks (about a week)
+  later. Sellers get a full week before the first clear.
+- **Freeze**: from `FREEZE_LENGTH = 144` blocks (about a day) before the close until `clear`:
+
+  | Action | Open | Freeze |
+  | --- | --- | --- |
+  | `deposit` | yes | yes (more MIA only helps the buyer) |
+  | `move` to a cheaper pool (higher index) | yes | yes |
+  | `move` to a more expensive pool | yes | no (`u15031`) |
+  | `withdraw` | yes | no (`u15031`), except while paused |
+  | `claim` | yes | yes |
+
+  What is in the pools when the freeze starts is committed to the auction.
+- **Pause** (DAO): blocks `deposit`, `move` and `clear`. `withdraw` and `claim` stay open, even in
+  the freeze. An unpause moves the close to at least `UNPAUSE_NOTICE = 288` blocks away (a day
+  open plus the freeze).
+
+### Clearing
+
+`clear`: anyone, once the epoch has closed (`u15032` before), not while paused.
+
+1. `budget = book STX balance − owed-ustx`. The STX fueled until the clear counts. No snapshot is
+   needed: with one price, the budget only decides how deep the auction goes, not who comes first.
+2. Walk the pools cheapest first (49 → 0), with `cum` = MIA taken so far:
+   - if `(cum + q_t) × p_t ≤ budget × PAR_SCALE`: the pool fills completely, and it becomes the
+     clearing pool;
+   - otherwise, if `budget × PAR_SCALE / p_t > cum`: the pool fills partly, up to that amount, it
+     becomes the clearing pool, and the walk stops;
+   - otherwise the walk stops; the clearing pool stays the previous one.
+   - Empty pools, and pools priced at 0 (only when par is tiny), are skipped.
+3. Every pool cheaper than the clearing pool fills completely, and the clearing pool by its share.
+   **Everyone is paid the clearing pool's price**: `floor(f_t × p_clear / PAR_SCALE)` per pool.
+   The total is at most the budget.
+4. The MIA bought is burned. The STX is credited to the pools (`owed-ustx += spent`); sellers
+   claim it.
+5. The next epoch closes `EPOCH_LENGTH` after the clear. A clear that buys nothing still succeeds,
+   so the freeze always ends. A seller who wants out after the close can call `clear` themselves.
+
+With one price, posting your real minimum is the best strategy. A last-block deposit at a lower
+price only lowers the price for sellers who would not have accepted it anyway. Splitting MIA
+across addresses gains nothing.
+
+### Pro-rata accounting per pool
+
+Liquity's stability-pool scheme (product P, sum S), per pool:
+
+- Pool state: `mia` (unsold), `P` (starts at `PRECISION = 1e18`), `gen`, `scale`.
+- `sums[pool, gen, scale]` = S, the STX earned per unit of deposit, scaled by P.
+- Position: `amount`, a snapshot `p0`, `s0`, `gen`, `scale`, taken at its last change.
+- **Fill** `f` of `q` for `ustx`:
+  - `S += ustx × P / q`.
+  - If `f = q`: `gen += 1`, `P = PRECISION`, `scale = 0`, `mia = 0`.
+  - Otherwise `factor = (q − f) × 1e18 / q`, `P' = P × factor / 1e18`. If `P' < SCALE_FACTOR
+    (1e9)`: `P' = P × factor × 1e9 / 1e18` and `scale += 1`. If that is still 0, the leftover is
+    untracked dust: a new generation starts and the dust stays in the pool, owned by nobody.
+- **Unsold MIA** of a position:
+  - 0 if its generation ended;
+  - `amount × P / p0` with no scale change;
+  - `/ 1e9` once more after one scale change;
+  - 0 after two or more.
+- **Earned STX**: `amount × (S[gen, scale] − s0 + S[gen, scale+1] / 1e9) / p0`.
+- Every action pays the earned STX first, then rewrites the position with a fresh snapshot.
+- Rounding: `factor`, S and the gains all round down. So positions never claim more MIA than the
+  pool holds, nor more STX than `owed-ustx`. The fuzz invariants check both.
+
+Bounds (uint128):
+- A deposit is at most 10M MIA (`MAX_PER_TRANSACTION`).
+- `amount × P ≤ 1e13 × 1e18`.
+- S per unit is at most `price × P0` (the unsold fraction telescopes).
+- `budget × PAR_SCALE ≤ 1.8e15 × 1e8`.
+
+### Interface
+
+| Function | Who | Notes |
+| --- | --- | --- |
+| `deposit (pool, amount)` | seller | `amount` from `min-deposit` (DAO setting) up to 10M MIA; same pool as an unsold position (`u15033`) |
+| `withdraw (amount)` | seller | not in the freeze unless paused |
+| `move (pool)` | seller | whole unsold position; in the freeze only to a cheaper pool |
+| `claim` | seller | pays earned STX |
+| `clear` | anyone | after the close |
+| `update-par`, `set-min-deposit`, `set-paused`, `dao-recall-stx` | DAO | the recall sends `budget` only, never sellers' unclaimed STX, to the rewards treasury |
+| `get-position`, `get-pool`, `get-pools`, `pool-price`, `preview-clear`, `get-budget`, `is-frozen`, `get-info` | read-only | `preview-clear` shows what `clear` would do now |
+
+Errors:
+- Kept from v1: `u15000` unauthorized, `u15001` bad amount, `u15002` no position, `u15005` below
+  minimum, `u15007` paused, `u15010` no budget, `u15011` par not set, `u15012` par calculation.
+- New: `u15030` bad pool, `u15031` frozen, `u15032` epoch open, `u15033` other pool, `u15034`
+  same pool.
+- Gone: the v1 and offer-age book codes.
+
+## Attack review
+
+| Attack | Pool book |
+| --- | --- |
+| Evict and cross in one transaction | No eviction, no immediate fill. |
+| Fill the book with offers that never fill (offer-age PoC) | No capacity: anyone can always deposit. |
+| Fill pools, cancel at the close (batch PR) | No withdrawal in the freeze. What is in the pools then is sold at the clearing price. |
+| Bait: a cheap offer that scares others off, raised at the end | Moving to a more expensive pool is frozen; one price makes undercutting pointless anyway. |
+| Last-block undercut | It only lowers the price below what the undercut sellers would accept; posting your minimum wins. |
+| Time `clear` or `fuel` | The result depends only on the pools and the budget; extra STX only goes deeper. |
+| Never call `clear` (withdrawals stay frozen) | Anyone, including the seller, can call it; it never fails after the close (except while paused, when withdrawals are open). |
+| Drain sellers' STX through the DAO recall | The recall takes `balance − owed` only. |
+| Rounding drain | Everything rounds down; fuzz invariants on MIA and STX coverage. |
+| Dust and spam | No capacity to spam; the 10M MIA ceiling bounds the arithmetic. |
+
+## Costs
+
+- Sellers are paid once a week (the epoch), and claim.
+- Prices snap to 1% steps.
+- Remainders after two or more scale changes (fills that leave under about 1e-9 of a pool) round
+  to zero. Dust left in a new generation is owned by nobody and gets burned when the pool next
+  sells out.
+- One position per owner: to sell at two prices, use two addresses.
+
+## Verification on the branch
+
+- `npm test`: 82/82. The book suite has 100% lines, branches and functions (coverage gate):
+  epochs, freeze, pause, uniform clearing (full, partial, cap below `cum`, nothing), claims,
+  recall, the rescale and dust path over about 18 epochs, a tiny par, and par guards.
+- A regression test runs 51 sellers in the cheapest pool: a newcomer still joins, nobody can
+  withdraw in the freeze, and everything clears.
+- `npm run fuzz:book`: 6 invariants, 3 seeds × 1000 runs, 0 runtime errors:
+  - MIA conserved;
+  - STX conserved;
+  - owed covered by the balance and by the positions;
+  - positions within the pools;
+  - burns match the token;
+  - state well-formed.
+- `npm run check` and the root `clarinet check` pass.
+
+## Not done yet
+
+- **Not yet ported** (they still use `place-offer` and `cross-book`):
+  - the stxer mainnet-fork sims of the book, the activation and the redeem bot;
+  - `bots/redeem-arb.mjs`;
+  - the deployed-contract sims (they cover the deployed v1 and stay as they are).
+- Gas: `clear` reads and writes up to 50 pools twice. Measure it on a mainnet fork at 50 non-empty
+  pools.
+- An independent review of the product/sum code, which is the riskiest part.
+- Decide `EPOCH_LENGTH`, `FREEZE_LENGTH` and the step size (1%, 50 pools down to 51% of par).

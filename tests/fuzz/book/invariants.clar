@@ -1,17 +1,15 @@
 ;; ============================================================================
-;; RENDEZVOUS INVARIANTS for ccd015-redemption-book-mia-stx (the STX book)
+;; RENDEZVOUS INVARIANTS for ccd015-redemption-book-mia-stx (the pool book)
 ;; ============================================================================
 ;; Append-only block; tests/fuzz/book/build.py binds MIA v2 / v1 to mocks, the par
-;; formula's STX accounts to simnet addresses (PoX-5 staking to a funded wallet,
-;; the mining treasury to an unfunded sink that only dao-recall-stx pays), the DAO gate to the
-;; deployer account, and the minimum deposit to 1000 micro-MIA (100k MIA is
-;; above every natural RV draws). Everything else is the production book:
-;; par snapshot, placement gates, sorted insertion, eviction on a full book,
-;; change / cancel, cross-book cheapest-first with the frontier partial fill
-;; and the burn.
+;; formula's STX accounts to simnet addresses, the DAO gate to the deployer
+;; account, the minimum deposit to 1000 micro-MIA, epochs to 0 blocks and the
+;; freeze to never, so every public function is reachable in any order.
+;; Everything else is the production book: pools, the product/sum accounting,
+;; uniform-price clearing, claims, recall and the burn.
 ;;
-;; The budget is the book's own STX balance: rv-fund puts STX in the way
-;; the ccd016 vault does, and counts it, so the STX side can be conserved.
+;; rv-fund puts STX in the way the ccd016 vault does, and counts it, so the
+;; STX side can be conserved.
 ;; ============================================================================
 
 (define-map context (string-ascii 100) { called: uint })
@@ -44,103 +42,90 @@
     (var-set rv-funded (+ (var-get rv-funded) amount))
     (ok true)))
 
-;; fuzz aid: one random set-min-deposit by the DAO account (a natural up to
-;; 2^31) would refuse every later offer for the rest of the sweep
+;; fuzz aid: one random set-min-deposit by the DAO account would refuse every
+;; later deposit for the rest of the sweep
 (define-public (rv-reset-min)
   (ok (var-set min-deposit u1000)))
 
-;; an offer sized at or over the minimum, so placement reaches the par and
-;; book gates instead of ERR_BELOW_MIN_DEPOSIT. The extra is taken below 2^64
-;; (far above any MIA supply), so this aid's own sum cannot overflow; a raw
-;; place-offer still gets the full uint range.
-(define-public (rv-place (amount uint) (ask uint))
-  (place-offer (+ (var-get min-deposit) (mod amount u18446744073709551616)) ask))
+;; a deposit into a real pool, at or over the minimum and under the ceiling,
+;; so it reaches the pool accounting instead of the argument guards
+(define-public (rv-deposit (pool uint) (amount uint))
+  (let ((low (if (< (var-get min-deposit) MAX_PER_TRANSACTION) (var-get min-deposit) MAX_PER_TRANSACTION)))
+    (deposit (mod pool POOL_COUNT)
+      (+ low (mod amount (+ u1 (- MAX_PER_TRANSACTION low)))))))
 
 ;; ---------------------------------------------------------------------------
 ;; readers
 ;; ---------------------------------------------------------------------------
 
-(define-private (rv-sorted-step
-    (r { owner: principal, amount: uint, ustx: uint })
-    (acc { prev: (optional { owner: principal, amount: uint, ustx: uint }), sorted: bool }))
-  (let ((still (match (get prev acc)
-      p (<= (* (get ustx p) (get amount r)) (* (get ustx r) (get amount p)))
-      true)))
-    { prev: (some r), sorted: (and (get sorted acc) still) }))
+(define-private (rv-pool-mia-step (pool uint) (acc uint))
+  (+ acc (get mia (get-pool-state pool))))
 
-(define-private (rv-entry-ok (r { owner: principal, amount: uint, ustx: uint }))
-  (and (> (get amount r) u0)
-       (<= (get amount r) MAX_PER_TRANSACTION)
-       (> (get ustx r) u0)
-       (<= (get ustx r) MAX_ASK)))
+(define-private (rv-pools-mia)
+  (fold rv-pool-mia-step POOLS_CHEAPEST_FIRST u0))
 
-(define-private (rv-has-offer (a principal))
-  (is-some (get-offer a)))
+(define-private (rv-position-step (who principal) (acc { mia: uint, ustx: uint, ok: bool }))
+  (match (map-get? positions who)
+    pos {
+      mia: (+ (get mia acc) (compounded pos)),
+      ustx: (+ (get ustx acc) (gain-of pos)),
+      ok: (and (get ok acc) (> (get amount pos) u0) (< (get pool pos) POOL_COUNT) (> (get p pos) u0)),
+    }
+    acc))
 
-;; ============================================================================
-;; 1: the book is sorted ascending by price (ustx / amount), compared by
-;; cross-multiplication. Insertion, eviction, change and the partial fill
-;; all rebuild the list; any of them out of order breaks price priority.
-;; ============================================================================
+(define-private (rv-positions)
+  (fold rv-position-step RV-ACCOUNTS { mia: u0, ustx: u0, ok: true }))
 
-(define-read-only (invariant-book-sorted)
-  (get sorted (fold rv-sorted-step (var-get offer-book) { prev: none, sorted: true })))
+(define-private (rv-pool-ok (pool uint) (acc bool))
+  (let ((state (get-pool-state pool)))
+    (and acc (> (get p state) u0) (<= (get p state) PRECISION))))
 
 ;; ============================================================================
-;; 2: MIA CONSERVATION. The book's MIA balance equals the sum of the
-;; amounts on the book: every placement moved its amount in, every cancel,
-;; eviction and refund moved it out, every fill burned it.
+;; 1: MIA CONSERVATION. The book's MIA balance equals the MIA its pools hold:
+;; deposits move MIA in, withdrawals move it out, a clear burns what it buys.
 ;; ============================================================================
 
 (define-read-only (invariant-mia-conserved)
   (is-eq (unwrap-panic (contract-call? .mock-mia get-balance current-contract))
-         (get amount (get-book-totals))))
+         (rv-pools-mia)))
 
 ;; ============================================================================
-;; 3: STX CONSERVATION. What came in through rv-fund minus what cross-book
-;; paid out is what the book holds. The as-contract? allowance caps a fill
-;; round at the budget; this checks the ledger against the counter.
+;; 2: STX CONSERVATION. Claims paid sellers total-spent minus owed; recalls
+;; went to the rewards treasury, which nothing else funds.
 ;; ============================================================================
 
 (define-read-only (invariant-stx-conserved)
-  ;; dao-recall-stx moves the whole book balance to the rewards treasury
   (is-eq (+ (stx-get-balance current-contract) (stx-get-balance REWARDS_TREASURY))
-         (- (var-get rv-funded) (var-get total-spent-ustx))))
+         (- (var-get rv-funded) (- (var-get total-spent-ustx) (var-get owed-ustx)))))
 
 ;; ============================================================================
-;; 4: what the book says it burned is what the token says was burned.
+;; 3: sellers' proceeds are always covered: the book holds at least what it
+;; owes, and every position's unclaimed STX fits in what it owes.
+;; ============================================================================
+
+(define-read-only (invariant-owed-covered)
+  (and (>= (stx-get-balance current-contract) (var-get owed-ustx))
+       (<= (get ustx (rv-positions)) (var-get owed-ustx))))
+
+;; ============================================================================
+;; 4: positions never claim more MIA than the pools hold (rounding goes down).
+;; ============================================================================
+
+(define-read-only (invariant-positions-within-pools)
+  (<= (get mia (rv-positions)) (rv-pools-mia)))
+
+;; ============================================================================
+;; 5: what the book says it burned is what the token says was burned.
 ;; ============================================================================
 
 (define-read-only (invariant-burned-matches-token)
   (is-eq (var-get total-burned-mia) (contract-call? .mock-mia get-burned)))
 
 ;; ============================================================================
-;; 5: one offer per owner; 6: bounded; 7: every entry positive and inside
-;; the per-offer caps (a partial fill leaves a positive remainder at a
-;; price no worse than the original).
+;; 6: every stored position is live (amount > 0, a real pool, P0 > 0) and
+;; every pool's P stays in (0, PRECISION].
 ;; ============================================================================
 
-(define-read-only (invariant-one-offer-per-owner)
-  (is-eq (len (var-get offer-book)) (len (filter rv-has-offer RV-ACCOUNTS))))
-
-(define-read-only (invariant-book-bounded)
-  (<= (len (var-get offer-book)) MAX_OFFERS))
-
-(define-read-only (invariant-entries-in-range)
-  (is-eq (len (filter rv-entry-ok (var-get offer-book))) (len (var-get offer-book))))
-
-;; ============================================================================
-;; 8: OFFER AGE. Every offer on the book has an age base no later than now,
-;; so get-fillable-at is defined for each and no offer's age counts from the
-;; future. (The fuzz build sets OFFER_AGE to 0 so crossing stays reachable
-;; when Rendezvous does not advance burn blocks; the tests/book suite walks
-;; the real 144-block age.)
-;; ============================================================================
-
-(define-private (rv-aged-ok (e {owner: principal, amount: uint, ustx: uint}))
-  (match (map-get? offer-placed-at (get owner e))
-    placed (<= placed burn-block-height)
-    false))
-
-(define-read-only (invariant-offers-have-age)
-  (is-eq (len (filter rv-aged-ok (var-get offer-book))) (len (var-get offer-book))))
+(define-read-only (invariant-state-well-formed)
+  (and (get ok (rv-positions))
+       (fold rv-pool-ok POOLS_CHEAPEST_FIRST true)))

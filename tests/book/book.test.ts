@@ -9,248 +9,294 @@ import { Cl, cvToString } from '@stacks/transactions';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const bookManifest = resolve(testDir, '../.build/harness/Clarinet.toml');
+const B = 'ccd015-redemption-book-mia-stx';
+const PS = 100_000_000n; // PAR_SCALE
+const PRECISION = 10n ** 18n;
+const u = Cl.uint;
 
-test('ccd015 redemption book against the source-pinned Clarinet manifest', async function () {
-  const sim = await initSimnet(bookManifest, true, { trackCoverage: true, trackCosts: process.env.TEST_COSTS === '1' });
+async function world(coverage = false) {
+  const sim = await initSimnet(bookManifest, true, { trackCoverage: coverage, trackCosts: process.env.TEST_COSTS === '1' });
   const accounts = sim.getAccounts();
-  const admin = accounts.get('deployer');
-  const alice = accounts.get('wallet_1');
-  const bob = accounts.get('wallet_2');
-  const carol = accounts.get('wallet_3');
-  const B = 'ccd015-redemption-book-mia-stx';
-  const u = Cl.uint;
-  const extension = Cl.contractPrincipal(admin, 'mock-book-extension');
-  const cp = name => Cl.contractPrincipal(admin, name);
-  const call = (fn, args = [], sender = alice) => sim.callPublicFn(B, fn, args, sender);
-  const gov = (fn, args = []) => sim.callPublicFn('mock-book-extension', fn, args, admin);
-  const maker = index => `mock-book-seller-${index}`;
-  const read = (fn, args = []) => sim.callReadOnlyFn(B, fn, args, admin).result;
-  const readContract = (contract, fn, args = []) => sim.callReadOnlyFn(contract, fn, args, admin).result;
-  const ok = result => {
-    assert.equal(result.result.type, 'ok', cvToString(result.result));
-    return result.result.value;
+  const admin = accounts.get('deployer')!;
+  const book = `${admin}.${B}`;
+  const w: any = {
+    sim, accounts, admin, book,
+    alice: accounts.get('wallet_1')!, bob: accounts.get('wallet_2')!, carol: accounts.get('wallet_3')!, dave: accounts.get('wallet_4')!,
+    call: (fn: string, args: any[] = [], sender = accounts.get('wallet_1')!) => sim.callPublicFn(B, fn, args, sender),
+    gov: (fn: string, args: any[] = []) => sim.callPublicFn('mock-book-extension', fn, args, admin),
+    seller: (i: number, fn: string, args: any[] = []) => sim.callPublicFn(`mock-book-seller-${i}`, fn, args, admin),
+    sellerId: (i: number) => `${admin}.mock-book-seller-${i}`,
+    read: (fn: string, args: any[] = []) => sim.callReadOnlyFn(B, fn, args, admin).result as any,
+    h: () => BigInt(sim.burnBlockHeight),
+    stx: (who: string) => sim.getAssetsMap().get('STX')?.get(who) ?? 0n,
+    mia: (who: string) => (sim.callReadOnlyFn('mock-mia', 'get-balance', [Cl.principal(who)], admin).result as any).value.value as bigint,
   };
-  const err = (result, code) => assert.equal(cvToString(result.result), `(err u${code})`);
-  const eq = (actual, expected) => assert.equal(actual, expected);
-  const parFor = amount => read('get-par-ustx', [u(amount)]).value;
+  w.info = () => w.read('get-info').value;
+  w.num = (key: string) => w.info()[key].value as bigint;
+  w.mineTo = (height: bigint) => { const n = Number(height - w.h()); if (n > 0) sim.mineEmptyBurnBlocks(n); };
+  w.position = (who: string) => {
+    const p = w.read('get-position', [Cl.principal(who)]);
+    return p.type === 'none' ? null : { pool: p.value.value.pool.value, mia: p.value.value.mia.value, ustx: p.value.value.ustx.value };
+  };
+  w.pool = (t: number) => {
+    const v = w.read('get-pool', [u(t)]).value;
+    return { mia: v.mia.value, p: v.p.value, gen: v.gen.value, scale: v.scale.value, price: v['price-scaled'].value };
+  };
+  // top the book's budget (balance minus owed) up to exactly `target`
+  w.fundTo = (target: bigint) => { const now = w.num('budget-ustx'); if (target > now) ok(sim.transferSTX(target - now, book, admin)); };
+  return w;
+}
 
-  // Arrange the production book's exact DAO-extension identity and initial par.
-  err(call('is-dao-or-extension', [], alice), 15000);
+function ok(receipt: any) {
+  assert.equal(receipt.result.type, 'ok', cvToString(receipt.result));
+  return receipt.result.value;
+}
+const err = (receipt: any, code: number) => assert.equal(cvToString(receipt.result), `(err u${code})`);
+const eq = (actual: any, expected: any) => assert.equal(actual, expected);
+// smallest budget whose clear buys exactly `amount` micro-MIA at `price` (price >= PAR_SCALE)
+const budgetFor = (amount: bigint, price: bigint) => (amount * price + PS - 1n) / PS;
+
+test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the coverage gate', async function () {
+  const w = await world(true);
+  const { sim, admin, alice, bob, carol, dave, call, gov, seller, sellerId, read, h } = w;
+
+  // ---- authority and the closed book before the first par ------------------
+  err(call('is-dao-or-extension'), 15000);
   ok(call('callback', [Cl.principal(alice), Cl.buffer(new Uint8Array())]));
   err(call('set-paused', [Cl.bool(true)]), 15000);
   err(call('set-min-deposit', [u(1)]), 15000);
-  err(call('update-par', [], alice), 15000);
-  ok(sim.callPublicFn('mock-base-dao', 'set-extension', [extension, Cl.bool(true)], admin));
+  err(call('update-par'), 15000);
+  err(call('dao-recall-stx'), 15000);
+  ok(sim.callPublicFn('mock-base-dao', 'set-extension', [Cl.contractPrincipal(admin, 'mock-book-extension'), Cl.bool(true)], admin));
   ok(gov('set-paused', [Cl.bool(false)]));
+  eq(w.num('closes-at'), 0n); // no epoch yet: an unpause sets no close
   err(gov('set-min-deposit', [u(0)]), 15001);
   ok(gov('set-min-deposit', [u(10)]));
-  err(call('place-offer', [u(100), u(1)]), 15011);
-  err(call('cross-book', [], alice), 15010);
-  ok(sim.transferSTX(1n, `${admin}.${B}`, admin));
-  err(call('cross-book', [], alice), 15011);
-  const h = () => BigInt(sim.burnBlockHeight);
-  // the unpause above already gives everyone a day before anything fills
-  assert.ok(read('get-fills-from').value > h());
-  const fillsFrom = () => read('get-fills-from').value;
-  const fillableAt = who => read('get-fillable-at', [Cl.principal(who)]);
-  const mineTo = height => { const n = Number(height - h()); if (n > 0) sim.mineEmptyBurnBlocks(n); };
-  // every offer on the book can fill: past fills-from and a day after the last placement
-  const ageAll = () => { mineTo(fillsFrom()); sim.mineEmptyBurnBlocks(144); };
+  err(call('deposit', [u(0), u(100)]), 15011);
+  err(call('clear'), 15011);
+  eq(read('is-frozen').type, 'false');
+  eq(read('preview-clear').value['clearing-pool'].type, 'none');
+  eq(read('get-par-ustx', [u(1)]).value, 0n);
+
+  // ---- the first par opens epoch 1 for a full week ---------------------------
   const h0 = h();
   ok(gov('update-par'));
+  eq(w.num('epoch'), 1n);
+  let closesAt = w.num('closes-at');
+  eq(closesAt, h0 + 1008n);
+  ok(gov('update-par')); // a refresh does not move the close
+  eq(w.num('closes-at'), closesAt);
+  const par = read('get-par-scaled').value as bigint;
+  eq(read('get-par-ustx-per-1m-mia').value, 10n ** 12n * par / PS);
+  const price = (t: number) => par * (10000n - BigInt(t) * 100n) / 10000n;
+  eq(w.pool(10).price, price(10));
+  assert.ok(price(49) >= PS, 'fixture par prices a micro-MIA at 1 uSTX or more');
 
-  // ---- offer age: the first cross waits two days after the first par -------
-  const launch = fillsFrom();
-  eq(launch, h0 + 288n);
-  eq(read('get-info').value['offer-age'].value, 144n);
-  eq(read('get-info').value['fills-from'].value, launch);
-  eq(fillableAt(alice).type, 'none');
-  const askAge = 1_000n;
-  assert.ok(parFor(1000) >= askAge, 'fixture par admits the offer-age ask');
-  const placed = ok(call('place-offer', [u(1000), u(askAge)], alice));
-  eq(placed.type, 'true');
-  // any offer placed in the first day fills at launch, so all compete on price
-  eq(fillableAt(alice).value.value, launch);
-  ok(sim.transferSTX(askAge - 1n, `${admin}.${B}`, admin));
-  err(call('cross-book', [], bob), 15006);
-  mineTo(launch - 1n);
-  err(call('cross-book', [], bob), 15006);
-  sim.mineEmptyBurnBlocks(1);
-  eq(ok(call('cross-book', [], bob)).value.spent.value, askAge);
-  eq(fillableAt(alice).type, 'none');
-  eq(sim.getAssetsMap().get('STX').get(`${admin}.${B}`) ?? 0n, 0n);
-
-  // Read-only API and offer validation paths.
-  assert.ok(cvToString(read('get-info')).includes('(paused false)'));
-  assert.ok(read('get-par-scaled').value > 0n);
-  assert.ok(read('get-par-ustx-per-1m-mia').value > 0n);
-  assert.ok(read('get-treasury-balance').value > 0n);
-  assert.ok(read('get-mia-total-supply').value > 0n);
-  assert.equal(read('calculate-par').type, 'some');
-  eq(read('get-offer-count').value, 0n);
-  eq(cvToString(read('get-offer-book')), '(list )');
-  assert.ok(cvToString(read('get-book-totals')).includes('(amount u0)'));
-  eq(cvToString(read('get-offer', [Cl.principal(alice)])), 'none');
-  assert.equal(read('at-or-below-par?', [u(1000), u(1)]).type, 'true');
-  assert.equal(read('at-or-below-par?', [u(1000), u(parFor(1000) + 1n)]).type, 'false');
-  eq(read('get-par-ustx', [u(0)]).value, 0n);
-  err(call('place-offer', [u(9), u(1)]), 15005);
-  err(call('place-offer', [u(10_000_000_000_001n), u(1)]), 15001);
-  err(call('place-offer', [u(100), u(0)]), 15001);
-  err(call('place-offer', [u(100), u(1_000_000_000_000_001n)]), 15001);
-  err(call('place-offer', [u(1000), u(parFor(1000) + 1n)]), 15008);
-
-  // Sorted insertion, duplicate protection, updates with and without deposits.
-  ok(call('place-offer', [u(1000), u(1)], alice));
-  const oldPar = parFor(1000);
-  ok(call('place-offer', [u(1000), u(oldPar * 3n / 4n)], bob));
-  ok(call('place-offer', [u(1000), u(oldPar / 4n)], carol));
-  eq(read('get-offer-count').value, 3n);
-  const bookText = cvToString(read('get-offer-book'));
-  assert.ok(bookText.indexOf(alice) < bookText.indexOf(carol));
-  assert.ok(bookText.indexOf(carol) < bookText.indexOf(bob));
-  assert.ok(cvToString(read('get-offer', [Cl.principal(bob)])).includes('(amount u1000)'));
-  assert.ok(cvToString(read('get-book-totals')).includes('(amount u3000)'));
-  err(call('place-offer', [u(1000), u(1)], alice), 15004);
-  err(call('change-offer', [Cl.none(), u(1)], admin), 15002);
-  err(call('cancel-offer', [], admin), 15002);
-  ok(call('change-offer', [Cl.none(), u(oldPar / 2n)], alice));
-  ok(call('change-offer', [Cl.some(u(50)), u(oldPar / 3n)], bob));
-  ok(gov('set-min-deposit', [u(2000)]));
-  ok(call('change-offer', [Cl.none(), u(1)], alice));
-  err(call('change-offer', [Cl.some(u(1)), u(1)], alice), 15005);
-  ok(gov('set-min-deposit', [u(10)]));
-  err(call('change-offer', [Cl.none(), u(0)], bob), 15001);
-  err(call('change-offer', [Cl.none(), u(1_000_000_000_000_001n)], bob), 15001);
-  err(call('change-offer', [Cl.some(u(10_000_000_000_000n)), u(1)], bob), 15001);
-  err(call('change-offer', [Cl.none(), u(parFor(1000) + 1n)], alice), 15008);
+  // ---- deposits ---------------------------------------------------------------
+  err(call('deposit', [u(50), u(100)]), 15030);
+  err(call('deposit', [u(1), u(0)]), 15001);
+  err(call('deposit', [u(1), u(10_000_000_000_001)]), 15001); // over 10M MIA in one deposit
+  eq(read('pool-price', [u(50)]).value, 0n);
+  err(call('deposit', [u(1), u(5)]), 15005);
   ok(gov('set-paused', [Cl.bool(true)]));
-  err(call('place-offer', [u(100), u(1)]), 15007);
-  err(call('change-offer', [Cl.none(), u(1)]), 15007);
-  err(call('cross-book', [], alice), 15007);
-  const unpausedAt = h();
+  err(call('deposit', [u(10), u(100)]), 15007);
+  err(call('move', [u(10)]), 15007);
+  err(call('clear'), 15007);
   ok(gov('set-paused', [Cl.bool(false)]));
-  // nobody could place while paused: everyone gets a day before anything fills
-  eq(fillsFrom(), unpausedAt + 144n);
-  ok(call('cancel-offer', [], alice));
+  eq(w.num('closes-at'), closesAt); // the close was already more than two days away
+  eq(cvToString(ok(call('deposit', [u(10), u(2100)], alice))), 'u2100');
+  ok(seller(0, 'deposit', [u(10), u(2000)]));
+  ok(call('deposit', [u(30), u(1000)], bob));
+  ok(call('deposit', [u(49), u(1000)], carol));
+  eq(w.mia(w.book), 6100n);
+  err(call('deposit', [u(11), u(100)], alice), 15033);
+  // withdrawals while the epoch is open
+  err(call('withdraw', [u(0)], alice), 15001);
+  err(call('withdraw', [u(1)], dave), 15002);
+  err(call('withdraw', [u(99999)], alice), 15001);
+  eq(cvToString(ok(call('withdraw', [u(100)], alice))), 'u2000');
+  // moves while open go anywhere
+  err(call('move', [u(50)], alice), 15030);
+  err(call('move', [u(10)], dave), 15002);
+  err(call('move', [u(10)], alice), 15034);
+  ok(call('move', [u(20)], bob));
+  ok(call('move', [u(30)], bob));
+  err(call('claim', [], dave), 15002);
+  eq(cvToString(ok(call('claim', [], alice))), 'u0');
+  err(call('clear'), 15032);
+  eq(w.pool(10).mia, 4000n);
+  const pools = read('get-pools').value;
+  eq(pools.length, 50);
+  eq(pools[49 - 10].value, 4000n); // cheapest pool first
+  eq(pools[0].value, 1000n);
 
-  // Refreshing par leaves stale high offers untouched; crossing skips them.
-  ok(gov('update-par'));
-  const currentPar = parFor(1000);
-  ok(call('change-offer', [Cl.none(), u(currentPar / 2n)], carol));
-  const carolAsk = currentPar / 2n;
-  ok(sim.transferSTX(carolAsk + 1n, `${admin}.${B}`, admin));
-  const beforeBurn = readContract('mock-mia', 'get-total-supply');
-  // carol's lower price kept her age; bob's added MIA restarted his
-  err(call('cross-book', [], bob), 15006);
-  ageAll();
-  const crossed = ok(call('cross-book', [], bob));
-  assert.ok(cvToString(crossed).includes('acquired'));
-  assert.ok(readContract('mock-mia', 'get-total-supply').value.value < beforeBurn.value.value);
-  assert.ok(cvToString(read('get-offer', [Cl.principal(bob)])).includes('(amount u1050)'));
+  // ---- the freeze: deposits and cheaper moves only ---------------------------
+  w.mineTo(closesAt - 144n);
+  eq(read('is-frozen').type, 'true');
+  eq(w.info().frozen.type, 'true');
+  err(call('withdraw', [u(1)], alice), 15031);
+  err(call('move', [u(9)], alice), 15031);
+  ok(seller(1, 'deposit', [u(20), u(1000)]));
+  ok(seller(1, 'move', [u(40)]));
+  err(seller(1, 'move', [u(39)]), 15031);
+  // paused, a seller may leave even in the freeze
+  ok(gov('set-paused', [Cl.bool(true)]));
+  eq(cvToString(ok(seller(1, 'withdraw', [u(1000)]))), 'u0');
+  eq(w.position(sellerId(1)), null);
+  eq(w.pool(40).mia, 0n);
+  // an unpause gives at least a day open plus the freeze before the close
+  ok(gov('set-paused', [Cl.bool(false)]));
+  closesAt = w.num('closes-at');
+  eq(closesAt, h() + 288n);
+  eq(read('is-frozen').type, 'false');
 
-  // A one-unit budget cannot buy one unit at the current ask; the partial fill
-  // path then pays from a smaller-than-ask budget and leaves the remainder.
-  ok(call('change-offer', [Cl.none(), u(parFor(1050))], bob));
-  ok(sim.transferSTX(1n, `${admin}.${B}`, admin));
-  err(call('cross-book', [], alice), 15006);
-  const partialBudget = parFor(1000) / 2n;
-  ok(sim.transferSTX(partialBudget, `${admin}.${B}`, admin));
-  ageAll();
-  ok(call('cross-book', [], alice));
-  assert.ok(cvToString(read('get-offer', [Cl.principal(bob)])).includes('(amount'));
-  assert.ok(read('get-book-totals').value.amount.value > 0n);
+  // ---- clearing: cheapest first, one price, the clearing pool pro-rata -------
+  // carol (49) and bob (30) fill completely; pool 10 (alice, seller 0) shares
+  // what is left; everyone is paid pool 10's price.
+  w.fundTo(4000n * price(10) / PS);
+  const preview = read('preview-clear').value;
+  eq(preview['clearing-pool'].value.value, 10n);
+  eq(preview.acquired.value, 4000n);
+  eq(preview['price-scaled'].value, price(10));
+  w.mineTo(closesAt);
+  const cleared = ok(call('clear', [], dave));
+  eq(cleared.value.acquired.value, 4000n);
+  eq(cleared.value.spent.value, 4000n * price(10) / PS);
+  eq(cleared.value['price-scaled'].value, price(10));
+  const paid = 1000n * price(10) / PS;
+  eq(read('get-info').value['total-burned-mia'].value, 4000n);
+  eq(cvToString(sim.callReadOnlyFn('mock-mia', 'get-burned', [], admin).result), 'u4000');
+  eq(w.num('owed-ustx'), 4n * paid);
+  eq(w.num('budget-ustx'), 0n);
+  eq(w.num('epoch'), 2n);
+  eq(w.num('closes-at'), h() + 1008n);
+  eq(w.mia(w.book), 2000n);
+  assert.deepEqual(w.position(carol), { pool: 49n, mia: 0n, ustx: paid });
+  assert.deepEqual(w.position(bob), { pool: 30n, mia: 0n, ustx: paid });
+  assert.deepEqual(w.position(alice), { pool: 10n, mia: 1000n, ustx: paid });
+  assert.deepEqual(w.position(sellerId(0)), { pool: 10n, mia: 1000n, ustx: paid });
+  eq(w.pool(49).gen, 1n); // sold out: a new generation
+  eq(w.pool(10).p, PRECISION / 2n);
+  err(call('clear'), 15032);
 
-  // Fill the fixed-capacity book, reject an equal-or-worse newcomer, then
-  // admit a strictly cheaper offer and refund the evicted owner's MIA.
-  const mia = who => readContract('mock-mia', 'get-balance', [Cl.principal(who)]).value.value;
-  const seller = (index, fn, args) => sim.callPublicFn(maker(index), fn, args, admin);
-  const sellerId = index => `${admin}.${maker(index)}`;
-  for (let index = 0; index < 49; index += 1) {
-    ok(seller(index, 'place', [u(1000), u(1)]));
-  }
-  eq(read('get-offer-count').value, 50n);
-  const bobOffer = read('get-offer', [Cl.principal(bob)]).value.value;
-  const bobAmount = bobOffer.amount.value;
-  const bobAsk = bobOffer.ustx.value;
-  const bobFillable = fillableAt(bob).value.value;
-  const bobMia = mia(bob);
-  let at = h();
-  ok(seller(49, 'place', [u(2000), u(1)]));
-  eq(read('get-offer', [Cl.principal(bob)]).type, 'none');
-  eq(mia(bob), bobMia + bobAmount);
-  err(seller(50, 'place', [u(1000), u(2)]), 15003);
-  eq(read('get-offer-count').value, 50n);
+  // claims
+  let before = w.stx(bob);
+  eq(cvToString(ok(call('claim', [], bob))), `u${paid}`);
+  eq(w.stx(bob) - before, paid);
+  eq(w.position(bob), null);
+  before = w.stx(alice);
+  ok(call('claim', [], alice));
+  eq(w.stx(alice) - before, paid);
+  assert.deepEqual(w.position(alice), { pool: 10n, mia: 1000n, ustx: 0n });
 
-  // ---- offer age: evictions ------------------------------------------------
-  // the evictor waits a full day and cannot leave or raise its price until then
-  const evictorFillable = at + 144n;
-  eq(fillableAt(sellerId(49)).value.value, evictorFillable);
-  err(seller(49, 'cancel', []), 15013);
-  err(seller(49, 'change', [Cl.none(), u(2)]), 15013);
-  ok(seller(49, 'change', [Cl.none(), u(1)]));
-  eq(fillableAt(sellerId(49)).value.value, evictorFillable);
-  // a seller that evicted nobody may leave at any time
-  ok(seller(0, 'cancel', []));
-  eq(read('get-offer-count').value, 49n);
-  // bob comes back within the day with no more MIA and no higher price: he
-  // keeps his offer's age and fills before the evictor
-  ok(call('place-offer', [u(bobAmount), u(bobAsk)], bob));
-  eq(fillableAt(bob).value.value, bobFillable);
-  assert.ok(bobFillable <= evictorFillable);
-  // a re-entry with more MIA starts a fresh day
-  ok(seller(0, 'place', [u(2000), u(1)]));
-  ok(seller(1, 'cancel', []));
-  at = h();
-  ok(call('place-offer', [u(bobAmount + 1n), u(bobAsk)], bob));
-  eq(fillableAt(bob).value.value, at + 144n);
-  // so does one at a higher price per MIA
-  ok(seller(1, 'place', [u(2000), u(1)]));
-  ok(seller(2, 'cancel', []));
-  at = h();
-  ok(call('place-offer', [u(bobAmount), u(bobAsk)], bob));
-  eq(fillableAt(bob).value.value, at + 144n);
-  // and one after the day has passed
-  ok(seller(2, 'place', [u(2000), u(1)]));
-  ok(seller(3, 'cancel', []));
-  sim.mineEmptyBurnBlocks(145);
-  at = h();
-  ok(call('place-offer', [u(bobAmount), u(bobAsk)], bob));
-  eq(fillableAt(bob).value.value, at + 144n);
-  // once it can fill, the evictor may leave
-  ok(seller(49, 'cancel', []));
-  eq(read('get-offer-count').value, 49n);
-
-  // Recall all unspent STX without touching sellers' MIA or offer records.
-  // This also covers the new public function in this suite's coverage gate.
-  err(call('dao-recall-stx', [], alice), 15000);
+  // the DAO recalls only the budget; unclaimed proceeds stay for the sellers
+  ok(sim.transferSTX(5000n, w.book, admin));
   ok(sim.callPublicFn('mock-base-dao', 'set-extension', [Cl.principal(admin), Cl.bool(true)], admin));
-  const recallBook = read('get-offer-book');
   const mining = 'ST3NBRSFKX28FQ2ZJ1MAKX58HKHSDGNV5N7R21XCP';
-  const miningBefore = sim.getAssetsMap().get('STX').get(mining) ?? 0n;
   const rewards = `${admin}.mock-treasury`;
-  const rewardsBefore = sim.getAssetsMap().get('STX').get(rewards) ?? 0n;
-  ok(sim.transferSTX(12345n, `${admin}.${B}`, admin));
-  const recallBalance = sim.getAssetsMap().get('STX').get(`${admin}.${B}`);
+  const miningBefore = w.stx(mining), rewardsBefore = w.stx(rewards);
   const recalled = ok(call('dao-recall-stx', [], admin));
-  eq(recalled.value.payload.value.amount.value, recallBalance);
+  eq(recalled.value.payload.value.amount.value, 5000n);
   eq(recalled.value.payload.value.to.value, rewards);
-  eq(sim.getAssetsMap().get('STX').get(rewards), rewardsBefore + recallBalance);
-  // the mining treasury (par's backing) never changes
-  eq(sim.getAssetsMap().get('STX').get(mining) ?? 0n, miningBefore);
-  eq(sim.getAssetsMap().get('STX').get(`${admin}.${B}`) ?? 0n, 0n);
-  assert.deepEqual(read('get-offer-book'), recallBook);
+  eq(w.stx(rewards), rewardsBefore + 5000n);
+  eq(w.stx(mining), miningBefore); // par's backing never changes
+  eq(w.stx(w.book), 2n * paid);
   err(call('dao-recall-stx', [], admin), 15010);
-  // The recall left the mining backing untouched, so the zero-backing case below still holds.
+  before = w.stx(sellerId(0));
+  ok(seller(0, 'claim'));
+  eq(w.stx(sellerId(0)) - before, paid);
 
-  // Exercise the empty-backing and zero-snapshot guards without changing the
-  // production formula or its dependencies.
-  const wallet8 = accounts.get('wallet_8');
-  const faucet = accounts.get('faucet');
-  ok(sim.transferSTX(99_999_999_999_999n, admin, wallet8));
-  ok(sim.transferSTX(99_999_999_999_999n, admin, faucet));
-  ok(sim.transferSTX(1n, admin, wallet8));
-  ok(sim.transferSTX(1n, admin, faucet));
+  // ---- epoch 2: the next pool does not fit, so the cheaper pool clears -------
+  // carol has an empty position in the sold-out generation: she may deposit
+  // anywhere, and her earlier proceeds are paid on the way
+  err(call('move', [u(48)], carol), 15002); // nothing unsold to move
+  before = w.stx(carol);
+  ok(call('deposit', [u(48), u(1000)], carol));
+  eq(w.stx(carol) - before, paid);
+  ok(call('deposit', [u(30), u(1000)], bob));
+  // 1000 at pool 48 fits; pool 30 at its price covers less than the 1000 already bought
+  const budget2 = 1000n * price(48) / PS + 1000n * price(30) / PS / 5n;
+  w.fundTo(budget2);
+  w.mineTo(w.num('closes-at'));
+  let r = ok(call('clear'));
+  eq(r.value.acquired.value, 1000n);
+  eq(r.value['price-scaled'].value, price(48));
+  eq(w.num('budget-ustx'), budget2 - 1000n * price(48) / PS);
+
+  // ---- epoch 3: the budget left covers part of pool 30 -----------------------
+  const left = w.num('budget-ustx');
+  w.mineTo(w.num('closes-at'));
+  r = ok(call('clear'));
+  eq(r.value.acquired.value, left * PS / price(30));
+  eq(r.value['price-scaled'].value, price(30));
+
+  // ---- epoch 4: a budget too small for one micro-MIA buys nothing -----------
+  w.fundTo(price(30) / PS - 1n);
+  w.mineTo(w.num('closes-at'));
+  r = ok(call('clear'));
+  eq(r.value.acquired.value, 0n);
+  eq(r.value['price-scaled'].value, 0n);
+  eq(w.num('epoch'), 5n);
+
+  // ---- deep partial fills: P rescales, then the leftover becomes dust --------
+  // pool 45 is empty and every cheaper pool is too; each epoch buys all but
+  // one micro-MIA of it, so P shrinks by about 1e8 per clear.
+  const P45 = price(45);
+  ok(seller(2, 'deposit', [u(45), u(10_000_000_000)]));
+  const fillAllButOne = () => {
+    const q = w.pool(45).mia;
+    w.fundTo(budgetFor(q - 1n, P45));
+    w.mineTo(w.num('closes-at'));
+    eq(ok(call('clear')).value.acquired.value, q - 1n);
+  };
+  fillAllButOne();
+  eq(w.pool(45).scale, 1n);
+  eq(w.position(sellerId(2))!.mia, 1n); // one scale change: still tracked
+  ok(seller(3, 'deposit', [u(45), u(10_000_000_000)]));
+  fillAllButOne();
+  eq(w.pool(45).scale, 2n);
+  eq(w.position(sellerId(2))!.mia, 0n); // two scale changes: rounds to nothing
+  assert.ok(w.position(sellerId(2))!.ustx > 0n);
+  let rounds = 0;
+  while (w.pool(45).gen === 0n) {
+    ok(seller(3, 'deposit', [u(45), u(10_000_000_000)]));
+    fillAllButOne();
+    rounds += 1;
+    assert.ok(rounds < 30, 'P reaches the dust case');
+  }
+  // the dust stays in the pool, owned by nobody; a new generation starts
+  assert.deepEqual([w.pool(45).mia, w.pool(45).p, w.pool(45).scale], [1n, PRECISION, 0n]);
+  eq(w.position(sellerId(3))!.mia, 0n);
+  for (const i of [2, 3]) {
+    const owed = w.position(sellerId(i))!.ustx;
+    before = w.stx(sellerId(i));
+    ok(seller(i, 'claim'));
+    eq(w.stx(sellerId(i)) - before, owed);
+    eq(w.position(sellerId(i)), null);
+  }
+  assert.ok(w.num('owed-ustx') >= 0n);
+
+  // ---- a par so small that most pools price at zero: they are skipped -------
+  ok(seller(4, 'deposit', [u(1), u(100)]));
+  ok(seller(4, 'withdraw', [u(100)]));
+  // mint MIA until par rounds to 1 (the mock mints a short sender's transfer)
+  const treasury = read('get-treasury-balance').value as bigint;
+  const supply = read('get-mia-total-supply').value as bigint;
+  const target = treasury * PS; // par-scaled = treasury * PS / supply = 1
+  ok(sim.callPublicFn('mock-mia', 'transfer', [u(target - supply - 1_000_000_000_000n), Cl.principal(dave), Cl.principal(carol), Cl.none()], dave));
+  ok(gov('update-par'));
+  eq(read('get-par-scaled').value, 1n);
+  eq(w.pool(1).price, 0n);
+  ok(seller(4, 'deposit', [u(1), u(100)]));
+  w.fundTo(1n);
+  w.mineTo(w.num('closes-at'));
+  ok(call('clear'));
+  eq(w.pool(1).mia, 100n); // a zero price never fills
+
+  // ---- par guards: no backing, then a snapshot that rounds to zero -----------
+  const wallet8 = w.accounts.get('wallet_8'), faucet = w.accounts.get('faucet');
+  ok(sim.transferSTX(w.stx(wallet8), admin, wallet8));
+  ok(sim.transferSTX(w.stx(faucet), admin, faucet));
   eq(read('get-treasury-balance').value, 0n);
   eq(read('calculate-par').type, 'none');
   err(gov('update-par'), 15012);
@@ -258,16 +304,15 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   eq(read('calculate-par').value.value, 0n);
   err(gov('update-par'), 15012);
 
+  // ---- coverage gate ----------------------------------------------------------
   const sourcePath = resolve(testDir, '../../contracts/extensions/ccd015-redemption-book-mia-stx.clar');
   const source = readFileSync(sourcePath, 'utf8');
   const sourceSha256 = createHash('sha256').update(source).digest('hex');
   const report = sim.collectReport(false, '');
-  const record = report.coverage.split('end_of_record').find(entry =>
-    entry.includes('/ccd015-redemption-book-mia-stx.clar'));
+  const record = report.coverage.split('end_of_record').find((entry: string) => entry.includes('/ccd015-redemption-book-mia-stx.clar'));
   assert.ok(record, 'book coverage record is present');
   const functions = new Map([...record.matchAll(/^FNDA:(\d+),(.+)$/gm)].map(match => [match[2], Number(match[1])]));
-  const publicNames = [...source.matchAll(/^\(define-(?:public|read-only)\s+\(([a-zA-Z0-9!?-]+)/gm)]
-    .map(match => match[1]);
+  const publicNames = [...source.matchAll(/^\(define-(?:public|read-only)\s+\(([a-zA-Z0-9!?-]+)/gm)].map(match => match[1]);
   const missedPublic = publicNames.filter(name => !functions.has(name) || functions.get(name) === 0);
   assert.deepEqual(missedPublic, [], 'every public and read-only function has a hit');
   const lcov = record.replace(/^SF:.*$/m, 'SF:contracts/extensions/ccd015-redemption-book-mia-stx.clar') + 'end_of_record\n';
@@ -278,75 +323,47 @@ test('ccd015 redemption book against the source-pinned Clarinet manifest', async
   const branchHits = Number(lcov.match(/^BRH:(\d+)$/m)?.[1] ?? 0);
   const functionTotal = Number(lcov.match(/^FNF:(\d+)$/m)?.[1] ?? 0);
   const functionHits = Number(lcov.match(/^FNH:(\d+)$/m)?.[1] ?? 0);
-  assert.equal(branchHits, branchTotal, 'every book branch has a hit');
-  assert.equal(functionHits, functionTotal, 'every instrumented book function has a hit');
+  const uncoveredBranches = [...lcov.matchAll(/^BRDA:(\d+),\d+,\d+,(?:0|-)$/gm)].map(match => Number(match[1]));
+  const uncoveredLines = [...lcov.matchAll(/^DA:(\d+),0$/gm)].map(match => Number(match[1]));
   const results = resolve(testDir, '../.build/reports');
   mkdirSync(results, { recursive: true });
   writeFileSync(resolve(results, 'book.lcov'), lcov);
   writeFileSync(resolve(results, 'book.json'), JSON.stringify({
     sourceSha256, status: 'passed',
     publicFunctions: publicNames.length, publicFunctionsHit: publicNames.length,
-    lineHits, lineTotal, branchHits, branchTotal, functionHits, functionTotal,
-    uncoveredBranches: [...lcov.matchAll(/^BRDA:(\d+),\d+,\d+,(?:0|-)$/gm)].map(match => Number(match[1])),
+    lineHits, lineTotal, branchHits, branchTotal, functionHits, functionTotal, uncoveredBranches, uncoveredLines,
   }, null, 2) + '\n');
+  assert.deepEqual(uncoveredLines, [], 'every book line has a hit');
+  assert.equal(branchHits, branchTotal, `every book branch has a hit (missed at lines ${uncoveredBranches})`);
+  assert.equal(functionHits, functionTotal, 'every instrumented book function has a hit');
 });
-test('mw4761 partly filled offers below 100k MIA can reprice but cannot add below the minimum', async function () {
-  // Arrange: default minimum is 100k whole MIA, with six token decimals.
-  const sim = await initSimnet(bookManifest, true, { trackCosts: process.env.TEST_COSTS === '1' });
-  const accounts = sim.getAccounts();
-  const dao = accounts.get('deployer')!;
-  const seller = accounts.get('wallet_1')!;
-  const book = 'ccd015-redemption-book-mia-stx';
-  const bookPrincipal = `${dao}.${book}`;
-  const minimum = 100_000n * 1_000_000n;
-  function call(fn: string, args: any[] = [], sender = seller) {
-    return sim.callPublicFn(book, fn, args, sender);
-  }
-  function read(fn: string, args: any[] = []) {
-    return sim.callReadOnlyFn(book, fn, args, seller).result as any;
-  }
-  function ok(receipt: any) {
-    assert.equal(receipt.result.type, 'ok', cvToString(receipt.result));
-    return receipt.result.value;
-  }
-  function mia(who: string) {
-    return (sim.callReadOnlyFn('mock-mia', 'get-balance', [Cl.principal(who)], seller).result as any).value.value;
-  }
-  function stx(who: string) { return sim.getAssetsMap().get('STX')?.get(who) ?? 0n; }
-  ok(sim.callPublicFn('mock-base-dao', 'set-extension', [Cl.principal(dao), Cl.bool(true)], dao));
-  ok(call('update-par', [], dao));
-  assert.deepEqual(read('get-info').value['min-deposit'], Cl.uint(minimum));
-  ok(call('place-offer', [Cl.uint(minimum), Cl.uint(1_000_000)]));
-  ok(sim.transferSTX(500_000n, bookPrincipal, dao));
-  // the first cross waits two days after the first par
-  sim.mineEmptyBurnBlocks(288);
-  ok(call('cross-book'));
-  const leftover = minimum / 2n;
-  const offer = read('get-offer', [Cl.principal(seller)]).value;
-  assert.deepEqual(offer.value.amount, Cl.uint(leftover));
-  assert.deepEqual(offer.value.ustx, Cl.uint(500_000));
-  const sellerMia = mia(seller), bookMia = mia(bookPrincipal), sellerStx = stx(seller);
 
-  // Act: reprice the actual remainder without adding a token or creating a slot.
-  ok(call('change-offer', [Cl.none(), Cl.uint(400_000)]));
+test('the attacks on the slot books do not apply: no slots to take, no exit at the close', async function () {
+  const w = await world();
+  const { sim, admin, alice, call, seller, sellerId, read } = w;
+  ok(sim.callPublicFn('mock-base-dao', 'set-extension', [Cl.principal(admin), Cl.bool(true)], admin));
+  ok(call('set-min-deposit', [u(10)], admin));
+  ok(call('update-par', [], admin));
+  const par = read('get-par-scaled').value as bigint;
 
-  // Assert: repricing works below the minimum and does not transfer funds.
-  const repriced = read('get-offer', [Cl.principal(seller)]).value;
-  assert.deepEqual(repriced.value.amount, Cl.uint(leftover));
-  assert.deepEqual(repriced.value.ustx, Cl.uint(400_000));
-  assert.deepEqual(read('get-offer-count'), Cl.uint(1));
-  assert.equal(mia(seller), sellerMia);
-  assert.equal(mia(bookPrincipal), bookMia);
-  assert.equal(stx(seller), sellerStx);
-  // Positive additions still obey the minimum, even when they raise an existing offer.
-  assert.equal(cvToString(call('change-offer', [Cl.some(Cl.uint(1_000_000)), Cl.uint(300_000)]).result), '(err u15005)');
-  assert.deepEqual(read('get-offer', [Cl.principal(seller)]).value, repriced);
-  assert.equal(mia(seller), sellerMia);
-  assert.equal(mia(bookPrincipal), bookMia);
-  ok(call('cancel-offer'));
-  assert.equal(mia(seller), sellerMia + leftover);
-  assert.equal(mia(bookPrincipal), bookMia - leftover);
-  assert.equal(stx(seller), sellerStx);
-  assert.deepEqual(read('get-offer', [Cl.principal(seller)]), Cl.none());
-  assert.deepEqual(read('get-offer-count'), Cl.uint(0));
+  // 51 contract sellers at the cheapest pool: in a 50-slot book this froze
+  // every honest seller out. Here an honest seller still joins at any price.
+  for (let i = 0; i <= 50; i++) ok(seller(i, 'deposit', [u(49), u(10)]));
+  ok(call('deposit', [u(0), u(1000)], alice));
+
+  // the freeze: whoever is in the pools then is committed. A seller that
+  // filled a pool to scare others off cannot leave just before the close.
+  w.mineTo(w.num('closes-at') - 144n);
+  for (let i = 0; i <= 50; i++) err(seller(i, 'withdraw', [u(10)]), 15031);
+  err(seller(0, 'move', [u(48)]), 15031);
+
+  // and what sits in the cheapest pool sells, at the clearing price
+  const p49 = par * 5100n / 10000n, p0 = par;
+  w.fundTo(510n * p49 / PS + 500n * p0 / PS);
+  w.mineTo(w.num('closes-at'));
+  const r = ok(call('clear'));
+  // pool 49 (510 micro-MIA) and pool 0 both reached: everyone is paid par
+  eq(r.value['price-scaled'].value, p0);
+  for (let i = 0; i <= 50; i++) eq(w.position(sellerId(i)).mia, 0n);
+  assert.ok(w.position(alice).mia < 1000n);
 });
