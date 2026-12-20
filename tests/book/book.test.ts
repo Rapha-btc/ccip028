@@ -421,3 +421,22 @@ test('rounding dust nobody owns does not set the price', async function () {
   eq(ok(call('clear')).value.acquired.value, 1000n);
   eq(w.pool(5).mia, 1n);
 });
+
+test('rounding crumbs of STX go back to the budget when the last seller leaves a pool', async function () {
+  const w = await world();
+  const { sim, admin, alice, bob, call } = w;
+  ok(sim.callPublicFn('mock-base-dao', 'set-extension', [Cl.principal(admin), Cl.bool(true)], admin));
+  ok(call('set-min-deposit', [u(10)], admin));
+  ok(call('update-par', [], admin));
+  ok(call('deposit', [u(5), u(1001)], alice));
+  ok(call('deposit', [u(5), u(1000)], bob));
+  w.fundTo(1000n * (w.pool(5).price as bigint) / PS);
+  w.mineTo(w.num('closes-at'));
+  ok(call('clear'));
+  ok(call('withdraw', [u(w.position(alice)!.mia)], alice));
+  assert.ok(w.num('owed-ustx') > w.position(bob)!.ustx, 'a crumb is left while bob is in');
+  const budget = w.num('budget-ustx'), crumb = w.num('owed-ustx') - w.position(bob)!.ustx;
+  ok(call('withdraw', [u(w.position(bob)!.mia)], bob));
+  eq(w.num('owed-ustx'), 0n);
+  eq(w.num('budget-ustx'), budget + crumb);
+});

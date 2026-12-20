@@ -131,6 +131,28 @@
   (and (get ok (rv-positions))
        (fold rv-pool-ok POOLS_CHEAPEST_FIRST true)))
 ;; ============================================================================
+;; 8: each pool's dues add up to what the book owes, its sellers are counted
+;; right, and a pool without sellers owes nothing (no stranded crumbs).
+;; ============================================================================
+
+(define-private (rv-dues-step (pool uint) (acc { owed: uint, sellers: uint, ok: bool }))
+  (let ((dues (get-pool-dues pool)))
+    {
+      owed: (+ (get owed acc) (get owed dues)),
+      sellers: (+ (get sellers acc) (get sellers dues)),
+      ok: (and (get ok acc) (or (> (get sellers dues) u0) (is-eq (get owed dues) u0))),
+    }))
+
+(define-private (rv-count-step (who principal) (acc uint))
+  (if (is-some (map-get? positions who)) (+ acc u1) acc))
+
+(define-read-only (invariant-no-stranded-stx)
+  (let ((dues (fold rv-dues-step POOLS_CHEAPEST_FIRST { owed: u0, sellers: u0, ok: true })))
+    (and (get ok dues)
+         (is-eq (get owed dues) (var-get owed-ustx))
+         (is-eq (get sellers dues) (fold rv-count-step RV-ACCOUNTS u0)))))
+
+;; ============================================================================
 ;; 7: the developers get at most 20M MIA, nothing burns before that cap is
 ;; full, and what was kept is either still held or was paid to them.
 ;; ============================================================================

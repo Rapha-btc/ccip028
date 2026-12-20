@@ -107,6 +107,10 @@ Liquity's stability-pool scheme (product P, sum S), per pool:
 - Rounding: `factor`, S and the gains all round down. So positions never claim more MIA than the
   pool holds, nor more STX than `owed-ustx`. The fuzz invariants check both.
 
+Rounding crumbs of STX: each pool counts its sellers and the STX it still owes them
+(`pool-dues`). Every seller is paid before leaving, so whatever a pool owes when its last seller
+leaves is rounding: it goes back to the budget (`owed-ustx` and `total-spent-ustx` go down by it).
+
 Bounds (uint128):
 - A deposit is at most 10M MIA (`MAX_PER_TRANSACTION`).
 - `amount × P ≤ 1e13 × 1e18`.
@@ -211,9 +215,10 @@ Measured on a mainnet fork with real MIA
   that the simulator still reports, a full clear is 2.5%.
 - Default miners stop adding contract calls to a block at 25% of the remaining tenure budget, so
   a full clear and a full `claim-many` fit in any block that has room for a contract call.
-- `tests/book/costs.test.ts` repeats the worst cases in simnet on every `npm test`: 378 reads and
-  108 writes for the full clear (the mock MIA token differs from the real one by 2 reads and
-  1 write), and fails above 2% of any limit.
+- These fork numbers predate `pool-dues`. With it, in simnet: 483 reads and 160 writes for the full
+  clear (1.6% of a tenure), 703 reads and 250 writes for `claim-many` with 50 sellers (2.3%).
+- `tests/book/costs.test.ts` repeats the worst cases in simnet on every `npm test`, and fails above
+  2% of any limit for a clear, 2.5% for `claim-many`.
 
 ## Not done yet
 

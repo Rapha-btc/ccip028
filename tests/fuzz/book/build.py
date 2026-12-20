@@ -34,8 +34,6 @@ def main():
         ('(define-constant EPOCH_LENGTH u1008)', '(define-constant EPOCH_LENGTH u0)'),
         # the developers are vested from the start, so pay-devs is reachable
         ('(define-constant DEV_VESTS_AT u1006600)', '(define-constant DEV_VESTS_AT u0)'),
-        # fuzz deposits start at 1000 micro-MIA: keep small pools clearable
-        ('(define-constant MIN_POOL_MIA MICRO_CITYCOINS)', '(define-constant MIN_POOL_MIA u2)'),
     ], BOOK)
     source = replace_form(source, '(define-read-only (is-frozen)', '(define-read-only (is-frozen) false)')
     source = replace_form(source, '(define-public (is-dao-or-extension)',

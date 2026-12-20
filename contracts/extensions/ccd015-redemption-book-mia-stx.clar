@@ -146,6 +146,13 @@
   scale: uint,
 } uint)
 
+;; per pool: how many sellers it has and the STX they have not claimed yet.
+;; The last one out leaves only rounding crumbs, which go back to the budget.
+(define-map pool-dues uint {
+  sellers: uint,
+  owed: uint,
+})
+
 ;; one position per owner, with the pool snapshot taken when it last changed
 (define-map positions principal {
   pool: uint,
@@ -790,6 +797,7 @@
       (and (> pay u0)
         (begin
           (var-set owed-ustx (- (var-get owed-ustx) pay))
+          (sub-pool-owed (get pool pos) pay)
           (try! (as-contract? ((with-stx pay))
             (try! (stx-transfer? pay current-contract owner))
           ))
@@ -813,17 +821,91 @@
     (pool uint)
     (amount uint)
   )
-  (if (is-eq amount u0)
-    (map-delete positions owner)
-    (let ((state (get-pool-state pool)))
-      (map-set positions owner {
-        pool: pool,
-        amount: amount,
-        p: (get p state),
-        s: (get-sum pool (get gen state) (get scale state)),
-        gen: (get gen state),
-        scale: (get scale state),
-      })
+  (let (
+      (from (get pool (map-get? positions owner)))
+      (to (if (is-eq amount u0)
+        none
+        (some pool)
+      ))
+    )
+    (and (not (is-eq from to))
+      (begin
+        (match from
+          old (leave-pool old)
+          true
+        )
+        (match to
+          new (join-pool new)
+          true
+        )
+      ))
+    (if (is-eq amount u0)
+      (map-delete positions owner)
+      (let ((state (get-pool-state pool)))
+        (map-set positions owner {
+          pool: pool,
+          amount: amount,
+          p: (get p state),
+          s: (get-sum pool (get gen state) (get scale state)),
+          gen: (get gen state),
+          scale: (get scale state),
+        })
+      )
+    )
+  )
+)
+
+(define-private (get-pool-dues (pool uint))
+  (default-to {
+    sellers: u0,
+    owed: u0,
+  }
+    (map-get? pool-dues pool)
+  )
+)
+
+(define-private (add-pool-owed
+    (pool uint)
+    (ustx uint)
+  )
+  (let ((dues (get-pool-dues pool)))
+    (map-set pool-dues pool (merge dues { owed: (+ (get owed dues) ustx) }))
+  )
+)
+
+(define-private (sub-pool-owed
+    (pool uint)
+    (ustx uint)
+  )
+  (let ((dues (get-pool-dues pool)))
+    (map-set pool-dues pool (merge dues { owed: (- (get owed dues) ustx) }))
+  )
+)
+
+(define-private (join-pool (pool uint))
+  (let ((dues (get-pool-dues pool)))
+    (map-set pool-dues pool (merge dues { sellers: (+ (get sellers dues) u1) }))
+  )
+)
+
+;; Every seller is paid before leaving, so what the pool still owes when the
+;; last one leaves is owed to nobody: it goes back to the budget.
+(define-private (leave-pool (pool uint))
+  (let (
+      (dues (get-pool-dues pool))
+      (sellers (- (get sellers dues) u1))
+      (crumbs (get owed dues))
+    )
+    (if (is-eq sellers u0)
+      (begin
+        (and (> crumbs u0)
+          (begin
+            (var-set owed-ustx (- (var-get owed-ustx) crumbs))
+            (var-set total-spent-ustx (- (var-get total-spent-ustx) crumbs))
+          ))
+        (map-delete pool-dues pool)
+      )
+      (map-set pool-dues pool (merge dues { sellers: sellers }))
     )
   )
 )
@@ -908,6 +990,7 @@
         acc
         (begin
           (apply-fill pool f ustx)
+          (add-pool-owed pool ustx)
           (merge acc {
             acquired: (+ (get acquired acc) f),
             spent: (+ (get spent acc) ustx),
