@@ -1,6 +1,6 @@
 # CCIP-028: Direct Execute activation
 
-This package connects MiamiCoin's sBTC rewards to an STX-denominated redemption book that burns the MIA it purchases.
+This package connects MiamiCoin's sBTC rewards to an STX-denominated redemption book that burns the MIA it purchases, except the first 20M MIA, which pay the two developers (below).
 Deploy the book, vault and activation proposal from the same address, then have the existing DAO approvers signal the proposal through Direct Execute.
 The proposal requires no tokenholder ballot and preserves Direct Execute's approval threshold and sunset.
 It initializes a formula-based par, enables treasury funding for the vault, and fixes the launch configuration with a zero Pyth fee budget.
@@ -12,7 +12,7 @@ The governance discussion is [citycoins/governance#53](https://github.com/cityco
 
 | Deploy order | Source | SHA-256 | Purpose |
 | --- | --- | --- | --- |
-| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `6d78f353563cf4da87f72a6670eba68a4e78a1a750bf90f6b9adb5a68e0626c4` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction, and burns it |
+| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `6d78f353563cf4da87f72a6670eba68a4e78a1a750bf90f6b9adb5a68e0626c4` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction; burns it, after the first 20M MIA held for the developers |
 | 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601` | Converts treasury sBTC through Jing and forwards STX only to the book |
 | 3. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0` | Activates the book and vault through the existing DAO |
 
@@ -50,6 +50,15 @@ book.
   grows with the pools filled, not with the number of sellers.
 - `dao-recall-stx` sends the unspent budget, never sellers' unclaimed STX, to the rewards
   treasury. The book never sends STX to the mining treasury.
+- **Developer pay.** The first 20M MIA the book buys are not burned: the book holds them for the
+  two developers, rapha.btc (`SP3PG1594FP1PS252REV00W2SB08VQ0PTZRJ872SG`) and friedger.btc
+  (`SP3ESHH5K4RDSN7Z0CE1X4S674FT85HZW7DAR1HT0`), half each. From Bitcoin block 1,006,600 (about
+  mid-June 2027) anyone can call `pay-devs` to pay out what is held. Everything bought after the
+  first 20M is burned. What sellers are paid does not change; the DAO's STX buys these MIA like any
+  others, at the clearing price: about 40,850 STX at today's par, or about 20,830 STX if all of it clears
+  at 51% of par. 20M MIA is 0.4% of the 5.01B supply. The addresses, the cap and the date are
+  constants: once the proposal executes, the DAO cannot cancel or redirect the pay. Since these MIA
+  stay in supply, par for the remaining holders is a little lower than with a full burn.
 - The proposal also turns CCD013 off (below).
 - Bots (dry run by default, `--broadcast` to send):
   - `bots/redeem-arb.mjs` buys MIA on ALEX in the freeze, deposits it into the pool that pays it
@@ -174,8 +183,9 @@ vault's extension status, treasury sBTC allowance, book par and vault configurat
 | Window elapsed and order remains | CCD016 `jing-reclaim(some update)` | Returns remaining book sBTC to the vault |
 | Window elapsed and vault holds sBTC | CCD016 `router-swap(update)` | Sells a bounded chunk at the oracle-derived floor; repeat as needed with cooldown |
 | Vault holds STX | CCD016 `fuel-fair-book` | Transfers STX to CCD015 |
-| The epoch has closed (weekly) | CCD015 `clear` | Buys from the pools cheapest first at one price, burns the MIA and opens the next epoch |
+| The epoch has closed (weekly) | CCD015 `clear` | Buys from the pools cheapest first at one price, burns the MIA (after the first 20M, held for the developers) and opens the next epoch |
 | A clear paid sellers | CCD015 `claim-many` (or each seller's `claim`) | Pays each seller its STX |
+| From Bitcoin block 1,006,600, the book holds developer MIA | CCD015 `pay-devs` | Pays the MIA held so far, half to each developer |
 
 Fetch a current signed Pyth Lazer update for price-bearing calls. A price or
 liquidity failure is a reason to retry later, not to lower guards automatically.
@@ -207,10 +217,10 @@ Source hashes are emitted into `tests/.build/activation/source-hashes.json`.
 
 ## Mainnet-fork activation rehearsal
 
-[stxer run: 827027b8c6ebb775bcfb4f6908afd0ac](https://stxer.xyz/simulations/mainnet/827027b8c6ebb775bcfb4f6908afd0ac) — **64/64 checks passed**
-(2026-12-19, `node simulations/stxer-ccip028-activation.mjs`, stxer 0.13).
-Parent Stacks block **9758892**, hash
-`0x98651958ea7f5e0c08fbc225c214a382faf6149de73409bfa695c66d5c06522b`; the result artifact
+[stxer run: 612ba36fdca40f75b3228f122cb6e363](https://stxer.xyz/simulations/mainnet/612ba36fdca40f75b3228f122cb6e363) — **67/67 checks passed**
+(2026-12-20, `node simulations/stxer-ccip028-activation.mjs`, stxer 0.13).
+Parent Stacks block **9769105**, hash
+`0xcf59c1a64dc558a4870d36ffc480ef95a187b38096a71f0fc10429fde7448f0c`; the result artifact
 ([result.json](simulations/results/ccip028-activation/result.json)) records the full block metadata,
 source hashes, signed Pyth updates and transaction receipts.
 
@@ -234,17 +244,17 @@ privileged state was injected through Eval. Eval steps only read state.
 | Leeway / Pyth fee budget | 1,000 bps / 0 micro-STX |
 | Placement and settlement | 100,000 sats rested on the live Jing market |
 | Window expiry | 289 synthetic Bitcoin blocks, with the configured 288-block window unchanged |
-| Reclaim and router swap | 100,000 sats reclaimed; router v6-1 sold 72,473 inside the floor for 172.194863 STX (27,527 stay in the vault for a later call) |
-| Book funding | All 172.194863 STX forwarded to the book |
+| Reclaim and router swap | 100,000 sats reclaimed; router v6-1 sold all 100,000 inside the floor for 238.062114 STX |
+| Book funding | All 238.062114 STX forwarded to the book |
 | First epoch | Closes 1,008 Bitcoin blocks after activation; `clear` before that is refused (`u15032`); withdrawals are refused in the freeze (`u15031`) |
-| Clear and burn | Pool 49 (51% of par) cleared: 100,000 MIA burned from the real supply for 104.166 STX |
+| Clear | Pool 49 (51% of par) cleared: 100,000 MIA bought for 104.166 STX. They are the book's first MIA, so they are held for the developers and none is burned |
 | Claim | A stranger's `claim-for` paid the seller exactly 104.166 STX |
 
 The rewards treasury was empty at the pinned block, so an existing sBTC holder
 transferred 100,000 sats into it **on the fork**. An existing MIA holder deposited
 100,000 MIA into pool 49. These are scenario inputs, not observed pending rewards
-or a production redemption price. Both token balances and the MIA burn use the
-real mainnet contracts. The placement required the market keeper's separate
+or a production redemption price. Both token balances and the MIA held for the developers use
+the real mainnet contracts. The placement required the market keeper's separate
 `settle-token-x-deposit` call before the deposit rested.
 
 The simulation uses unsigned impersonated senders; it is not evidence of actual
