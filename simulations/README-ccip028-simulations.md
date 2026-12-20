@@ -8,13 +8,13 @@
 
 Every run forks the Stacks mainnet tip on [stxer](https://stxer.xyz), deploys the repository's
 book, vault and proposal (checked against [`tests/source-hashes.json`](../tests/source-hashes.json):
-book `fd682c88…`, vault `c300ab4a…`, proposal `df4e3bf7…`) and moves no real funds. The vault
+book `6d78f353…`, vault `c300ab4a…`, proposal `df4e3bf7…`) and moves no real funds. The vault
 runs against the LIVE Jing stack it binds: `markets-sbtc-stx-jing-v6-5` and
 `swap-router-sbtc-stx-jing-v6-1` (deployed bytes pinned; nothing of Jing is redeployed).
 
 ```sh
 npm ci
-npm run sim                                   # all 22 runs, 2 at a time; logs in simulations/.logs/
+npm run sim                                   # all 23 runs, 2 at a time; logs in simulations/.logs/
 node simulations/run.mjs zest sweep           # only the scripts whose name matches
 ```
 
@@ -27,20 +27,21 @@ updates from the public faktory-dao route (`PYTH_API_KEY` uses Pyth directly). S
 `_env.mjs` (node, pins, Lazer), `_router-v6.mjs` (live router v6-1), `_ccip028-fork.mjs` (CCIP-028
 executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (vault harnesses).
 
-## Results (2026-12-19, current sources)
+## Results (book sims 2026-12-20, vault sims 2026-12-19; current sources)
 
-**1,639/1,652 checks** in 22 runs; 20 runs pass. The Zest leg and the vault fixes fail on live mainnet liquidity (below), not on the sources.
+**1,754/1,767 checks** in 23 runs; 21 runs pass. The Zest leg and the vault fixes fail on live mainnet liquidity (below), not on the sources.
 
 | Flow | Checks | Mainnet fork | Report |
 | --- | --- | --- | --- |
-| **CCIP-028 activation, a vault cycle and the first weekly clear**: 3 real approvers execute the proposal (ccd013 turned off); 100k sats rest on Jing, the window elapses, reclaim, router-swap, fuel the book; a 100k MIA deposit in pool 49 waits through the freeze, the clear burns it from the real supply at 51% of par, a stranger's `claim-for` pays the seller | 64/64 | [stxer](https://stxer.xyz/simulations/mainnet/827027b8c6ebb775bcfb4f6908afd0ac) | [result.json](results/ccip028-activation/result.json) |
-| CCIP-028 DAO recall of the vault's sBTC (bounty mw4761) | 41/41 | [stxer](https://stxer.xyz/simulations/mainnet/161a0e6a097225a282436831d322eadd) | [result.json](results/ccip028-recall-fix/result.json) |
-| Book par check: 2,042.49 STX per 1M MIA from independent reads; pool prices at par | 26/26 | [stxer](https://stxer.xyz/simulations/mainnet/c3624026f56bda7a414b2f5a8ba68253) | [stx-par-check.json](results/ccd015/stx-par-check.json) |
-| **Book: one week, five sellers in five pools**: exact refusals, the freeze, a late deposit, one uniform price (pool 20) matching the bots' local clearing rule, a pro-rata marginal pool, the burn, a recall that leaves sellers' STX, one `claim-many` for everyone, a withdrawal in epoch 2 | 89/89 | [stxer](https://stxer.xyz/simulations/mainnet/b37d65e249c7c97f1caf8c914c1a47df) | [result.json](results/ccd015-pool-book/result.json) |
-| **Bots**: `redeem-arb` waits for the freeze, buys MIA on ALEX and deposits one pool under a rival (pool 6 vs 5), taking the whole 3,000 STX; `claim-bot` clears and pays with `claim-many`; the arbitrage gain equals the plan | 37/37 | [stxer](https://stxer.xyz/simulations/mainnet/4a6926ce8fdb8878776901d9d4901a62) | [result.json](results/ccd015-pool-bots/result.json) |
-| **Book costs at the worst case**: 50 fresh sellers with real MIA, one in every pool. A clear that fills all 50 pools costs 376 reads and 107 writes (runtime 658k), 1.25% of the tenure's read limit and its largest share; `claim-many` for 50 sellers 1.52%; an empty clear 0.40%; a deposit 0.06%. Matches simnet (`tests/book/costs.test.ts`) within 2 reads | 236/236 | [stxer](https://stxer.xyz/simulations/mainnet/a9f1a843a64c7b5cb512f20bc5e76270) | [result.json](results/ccd015-pool-costs/result.json) |
-| Book and proposal negative paths (exact error codes, nothing moves) | 51/51 | [stxer](https://stxer.xyz/simulations/mainnet/88c742740acd69d16d73e28d1f8455f7) | [ccd015-ccip028-negatives.json](results/coverage-negatives/ccd015-ccip028-negatives.json) |
-| Book: DAO recall of its STX to the rewards treasury (mining treasury unchanged) | 36/36 | [stxer](https://stxer.xyz/simulations/mainnet/b3a95827e8f339da9ccd67e9de6f66ef) | [result.json](results/ccd015-dao-recall-stx/result.json) |
+| **CCIP-028 activation, a vault cycle and the first weekly clear**: 3 real approvers execute the proposal (ccd013 turned off); 100k sats rest on Jing, the window elapses, reclaim, router-swap, fuel the book; a 100k MIA deposit in pool 49 waits through the freeze, the clear buys it at 51% of par and holds it for the developers, a stranger's `claim-for` pays the seller | 67/67 | [stxer](https://stxer.xyz/simulations/mainnet/612ba36fdca40f75b3228f122cb6e363) | [result.json](results/ccip028-activation/result.json) |
+| CCIP-028 DAO recall of the vault's sBTC (bounty mw4761) | 41/41 | [stxer](https://stxer.xyz/simulations/mainnet/62f8ee541428a884e37da5491873cd25) | [result.json](results/ccip028-recall-fix/result.json) |
+| Book par check: 2,042.49 STX per 1M MIA from independent reads; pool prices at par | 26/26 | [stxer](https://stxer.xyz/simulations/mainnet/cb28c31c104b4fd67880ae5113460572) | [stx-par-check.json](results/ccd015/stx-par-check.json) |
+| **Book: one week, five sellers in five pools**: exact refusals, the freeze, a late deposit, one uniform price (pool 20) matching the bots' local clearing rule, a pro-rata marginal pool, the MIA held for the developers, a recall that leaves sellers' STX, one `claim-many` for everyone, a withdrawal in epoch 2 | 95/95 | [stxer](https://stxer.xyz/simulations/mainnet/7c28392b61c9501d847a525ec4941c76) | [result.json](results/ccd015-pool-book/result.json) |
+| **Low-P attack** (found in the PR 15 audit bounty), on two books side by side: five weeks of clears that each leave 1 micro-MIA in pool 0, then a 1M MIA sale. Without the fix P falls to 146 and the seller is paid 0 STX; with it P stays above 1e9 and they are paid 2,042.49 STX. The attack costs about 5.78 STX | 104/104 | [stxer](https://stxer.xyz/simulations/mainnet/b406c3bde9cd4522bd5affc4eb58b740) | [result.json](results/ccd015-pool-low-p/result.json) |
+| **Bots**: `redeem-arb` waits for the freeze, buys MIA on ALEX and deposits one pool under a rival (pool 6 vs 5), taking the whole 3,000 STX; `claim-bot` clears and pays with `claim-many`; the arbitrage gain equals the plan | 38/38 | [stxer](https://stxer.xyz/simulations/mainnet/4ddbc63f2f0ef1c9173e5de90cfd6105) | [result.json](results/ccd015-pool-bots/result.json) |
+| **Book costs at the worst case**: 50 fresh sellers with real MIA, one in every pool. A clear that fills all 50 pools costs 476 reads and 157 writes (runtime 753k), 1.59% of the tenure's read limit and its largest share; `claim-many` for 50 sellers 2.34%; an empty clear 0.40%; a deposit 0.07%. Matches simnet (`tests/book/costs.test.ts`) within 7 reads | 237/237 | [stxer](https://stxer.xyz/simulations/mainnet/668948b0753ce0af4313557a183707c6) | [result.json](results/ccd015-pool-costs/result.json) |
+| Book and proposal negative paths (exact error codes, nothing moves) | 51/51 | [stxer](https://stxer.xyz/simulations/mainnet/ad0df064b37374a5330a52b4d0dfcdcf) | [ccd015-ccip028-negatives.json](results/coverage-negatives/ccd015-ccip028-negatives.json) |
+| Book: DAO recall of its STX to the rewards treasury (mining treasury unchanged) | 36/36 | [stxer](https://stxer.xyz/simulations/mainnet/888da2dae3be9380339b3b59628103a2) | [result.json](results/ccd015-dao-recall-stx/result.json) |
 | Vault: when funding restarts the window (bounty mw4761 H2), 4 forks | 108/108 | [A](https://stxer.xyz/simulations/mainnet/60cb3d341804b1485553cb845b2670f0), [B](https://stxer.xyz/simulations/mainnet/184b6cb163fb51196d49ebd931557773), [C](https://stxer.xyz/simulations/mainnet/8abbff19fb195f54afaefb34949b24b8), [D](https://stxer.xyz/simulations/mainnet/790f92587c389c9529099c2b36e79f8e) | [result.json](results/ccd016-window-restart/result.json) |
 | Vault: stale or high-rebate Lazer updates refused by router-swap | 29/29 | [stxer](https://stxer.xyz/simulations/mainnet/3e2076e0f58e01f3d77e0ef30fcd5bea) | [result.json](results/ccd016-router-stale/result.json) |
 | **Vault: DAO `sweep`** of sBTC and STX to the rewards treasury; refused for non-DAO callers; empty sweep | 42/42 | [stxer](https://stxer.xyz/simulations/mainnet/ec62dc49b38a57f4687a352fa3253b24) | [result.json](results/ccd016-sweep/result.json) |

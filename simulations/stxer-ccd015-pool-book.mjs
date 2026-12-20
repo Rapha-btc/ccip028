@@ -11,7 +11,8 @@
 //   4. At the close a stranger clears. The book's result matches the local
 //      clearing rule of bots/_chain.mjs: one price for everyone (pool 20),
 //      pools 45, 40 and 30 sold out, pool 20 pro-rata, pool 10 untouched;
-//      the MIA is burned from the real supply.
+//      the MIA is kept for the developers (under their first 20M MIA), so
+//      nothing is burned and the real supply does not change.
 //   5. STX sent to the book after the clear is recalled by a DAO proposal to
 //      the rewards treasury; the sellers' unclaimed STX stays (budget =
 //      balance - owed) and the mining treasury does not change.
@@ -20,7 +21,7 @@
 // Unsigned simulated senders; nothing is broadcast.
 // Run from the repo root: node simulations/stxer-ccd015-pool-book.mjs
 import { getAddressFromPrivateKey } from '@stacks/transactions';
-import { harness, proposal, Cl, DEP, BOOK, VAULT, MIA, TREASURY, MINING_TREASURY, CALLER, SELLER, STX_HOLDER, STX_SEND } from './_ccip028-fork.mjs';
+import { harness, proposal, Cl, DEP, BOOK, VAULT, MIA, TREASURY, MINING_TREASURY, CALLER, SELLER, STX_HOLDER, STX_SEND, clearSplit } from './_ccip028-fork.mjs';
 import { readBook, readPosition, clearLocal, poolPrice, PAR_SCALE } from '../bots/_chain.mjs';
 
 const h = harness(process.env.SIM_RESULTS_DIR || 'simulations/results/ccd015-pool-book');
@@ -85,9 +86,17 @@ async function main() {
   h.check('local rule: the clear stops at pool 20', want.level, 20);
   await h.read('preview-clear agrees', BOOK, '(get clearing-pool (preview-clear))', '(some u20)');
   const supply0 = h.uint(await h.read('MIA supply before', MIA, '(get-total-supply)'));
-  await h.call('a stranger clears epoch 1', CALLER, BOOK, 'clear');
+  const mia0 = h.uint(await h.read('book MIA before', MIA, `(get-balance '${BOOK})`));
+  const cleared = await h.call('a stranger clears epoch 1', CALLER, BOOK, 'clear');
   const acquired = want.fills.reduce((x, f) => x + f, 0n);
-  h.check('acquired MIA burned from the real supply', (supply0 - h.uint(await h.read('MIA supply after', MIA, '(get-total-supply)'))).toString(), acquired.toString());
+  h.check('the clear bought what the local rule says', h.uint(cleared.result.match(/acquired u\d+/)[0]).toString(), acquired.toString());
+  const split = clearSplit(cleared);
+  h.check('all of it goes to the developers (under 20M MIA), none is burned', `${split.toDev} ${split.burned}`, `${acquired} 0`);
+  h.check('the real supply does not change', h.uint(await h.read('MIA supply after', MIA, '(get-total-supply)')).toString(), supply0.toString());
+  await h.read('total burned stays 0', BOOK, '(get total-burned-mia (get-info))', 'u0');
+  await h.read('the book holds it for the developers', BOOK, '(var-get dev-held)', `u${acquired}`);
+  h.check('the MIA stays in the book', h.uint(await h.read('book MIA after', MIA, `(get-balance '${BOOK})`)).toString(), mia0.toString());
+  await h.call('pay-devs before the vesting block -> (err u15016)', CALLER, BOOK, 'pay-devs', [], '(err u15016)');
   const spent = want.fills.reduce((x, f, t) => x + (f * want.price) / PAR_SCALE, 0n);
   await h.read('owed = what the clear spent', BOOK, '(get owed-ustx (get-info))', `u${spent}`);
   await h.read('epoch 2 opens for a week', BOOK, '{ e: (get epoch (get-info)), c: (get closes-at (get-info)) }', `(tuple (c u${closes + 1008n}) (e u2))`);

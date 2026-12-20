@@ -168,58 +168,62 @@ Errors:
 
 ## Verification on the branch
 
-- `npm test`: 83/83. The book suite has 100% lines, branches and functions (coverage gate):
+- `npm test`: 86/86. The book suite has 100% lines, branches and functions (coverage gate):
   epochs, freeze, pause, uniform clearing (full, partial, cap below `cum`, nothing), claims,
   recall, the rescale and dust path, the smallest par, and par guards.
 - A regression test runs 51 sellers in the cheapest pool: a newcomer still joins, nobody can
   withdraw in the freeze, and everything clears.
-- `npm run fuzz:book`: 6 invariants, 3 seeds × 1000 runs, 0 runtime errors:
+- A regression test replays the low-P attack: five weeks of clears that each leave 1 micro-MIA in a
+  pool, then a 1M MIA sale, paid in full (it was paid 0 before the fix).
+- `npm run fuzz:book`: 8 invariants, 3 seeds × 1000 runs, 0 runtime errors:
   - MIA conserved;
   - STX conserved;
   - owed covered by the balance and by the positions;
   - positions within the pools;
   - burns match the token;
-  - state well-formed.
+  - state well-formed, P never under 1e9;
+  - the developers get at most 20M MIA;
+  - no STX stranded in a pool without sellers.
 - `npm run check` and the root `clarinet check` pass.
 - stxer mainnet forks (CCIP-028 executed by 3 real approvers; see
   [the sims README](simulations/README-ccip028-simulations.md)):
-  - activation, a vault cycle on the live Jing stack, and the first weekly clear: 64/64;
+  - activation, a vault cycle on the live Jing stack, and the first weekly clear: 67/67;
   - a week with five sellers in five pools: uniform price, a pro-rata marginal pool, the freeze,
-    a recall that leaves the sellers' STX, one `claim-many` for everyone: 89/89;
-  - `bots/redeem-arb.mjs` and `bots/claim-bot.mjs` with their own plans and post-conditions: 37/37.
+    a recall that leaves the sellers' STX, one `claim-many` for everyone: 95/95;
+  - the low-P attack on two books side by side: without the fix P falls to 146 and a seller of
+    1M MIA is paid 0 STX; with it P stays above 1e9 and they are paid 2,042.49 STX: 104/104;
+  - `bots/redeem-arb.mjs` and `bots/claim-bot.mjs` with their own plans and post-conditions: 38/38.
     With 3,000 STX in the book and a rival in pool 5, the arbitrage bot deposits into pool 6,
     one step cheaper, and takes the whole budget: undercutting by one pool paid it more than
     joining the rival nearer par;
   - book and proposal negatives: 51/51;
-  - the costs below, with 50 fresh sellers holding real MIA, one in every pool: 236/236.
+  - the costs below, with 50 fresh sellers holding real MIA, one in every pool: 237/237.
 
 ## Costs
 
 `clear` reads every pool once to find the clearing pool, then reads and writes each pool it fills
-(the pool, its sum for the current generation and scale). About 5 reads and 2 writes per filled
+(the pool, its sum for the current generation and scale, what it owes its sellers). About 7 reads and 3 writes per filled
 pool, so the worst case is all 50 pools filled. The number of sellers does not matter, and the
 partial-fill, rescale and dust branches cost the same as a sell-out.
 
 Measured on a mainnet fork with real MIA
-([stxer](https://stxer.xyz/simulations/mainnet/a9f1a843a64c7b5cb512f20bc5e76270),
+([stxer](https://stxer.xyz/simulations/mainnet/668948b0753ce0af4313557a183707c6),
 `simulations/stxer-ccd015-pool-costs.mjs`), against the epoch 4.x tenure limits (runtime
 5,000,000,000; 30,000 reads; 200 MB read; 15,000 writes; 15 MB written):
 
 | Call | Reads | Writes | Read bytes | Write bytes | Runtime | Largest share |
 | --- | --- | --- | --- | --- | --- | --- |
-| `clear`, all 50 pools sell out | 376 | 107 | 59,594 | 9,991 | 658,441 | 1.25% (reads) |
-| `clear`, 49 pools sell out, pool 0 partly | 376 | 107 | 59,576 | 9,991 | 660,072 | 1.25% (reads) |
-| `clear`, all pools empty | 120 | 5 | 34,702 | 90 | 183,597 | 0.40% (reads) |
-| `claim-many`, 50 sellers | 455 | 150 | 58,599 | 2,283 | 1,032,475 | 1.52% (reads) |
-| `deposit`, new position | 17 | 4 | 38,966 | 266 | 50,688 | 0.06% (reads) |
-| `claim-for`, one seller (activation fork) | 12 | 3 | 28,854 | 43 | 46,849 | 0.04% (reads) |
+| `clear`, all 50 pools sell out | 476 | 157 | 57,915 | 13,576 | 752,557 | 1.59% (reads) |
+| `clear`, 49 pools sell out, pool 0 partly | 476 | 157 | 57,897 | 13,576 | 754,188 | 1.59% (reads) |
+| `clear`, all pools empty | 121 | 5 | 39,893 | 90 | 209,942 | 0.40% (reads) |
+| `claim-many`, 50 sellers | 703 | 249 | 78,651 | 6,764 | 1,218,200 | 2.34% (reads) |
+| `deposit`, new position | 20 | 5 | 44,180 | 337 | 57,740 | 0.07% (reads) |
+| `claim-for`, one seller (activation fork) | 17 | 5 | 34,326 | 133 | 55,661 | 0.06% (reads) |
 
 - Reads are the binding dimension; runtime stays near 0.01%. Against the older 15,000-read limit
-  that the simulator still reports, a full clear is 2.5%.
+  that the simulator still reports, a full clear is 3.2%.
 - Default miners stop adding contract calls to a block at 25% of the remaining tenure budget, so
   a full clear and a full `claim-many` fit in any block that has room for a contract call.
-- These fork numbers predate `pool-dues`. With it, in simnet: 483 reads and 160 writes for the full
-  clear (1.6% of a tenure), 703 reads and 250 writes for `claim-many` with 50 sellers (2.3%).
 - `tests/book/costs.test.ts` repeats the worst cases in simnet on every `npm test`, and fails above
   2% of any limit for a clear, 2.5% for `claim-many`.
 

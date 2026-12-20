@@ -65,7 +65,8 @@ async function main() {
   await h.send('claim bot', CALLER, c.calls);
   const par = h.uint(await h.read('par-scaled', BOOK, '(get-par-scaled)'));
   h.check('the bot undercut the rival by one pool', best.level, 6);
-  h.check('only the bot is burned from the real supply', (supply0 - h.uint(await h.read('MIA supply after', MIA, '(get-total-supply)'))).toString(), best.amount.toString());
+  await h.read('only the bot sold, kept for the developers (under 20M MIA)', BOOK, '(var-get dev-held)', `u${best.amount}`);
+  h.check('nothing is burned: the real supply does not change', h.uint(await h.read('MIA supply after', MIA, '(get-total-supply)')).toString(), supply0.toString());
   await h.read('the rival keeps its MIA in pool 5, nothing to claim', BOOK, `(get-position '${SELLER})`, `(some (tuple (mia u${RIVAL}) (pool u5) (ustx u0)))`);
   c = await claimPlan(claimReader, CALLER, sellers, claimCfg); log('claim', c);
   h.check('claim bot: one claim-many for the one seller with STX', c.calls.map((x) => x.label).join(', '), 'claim-many 1 (1)');

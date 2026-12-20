@@ -12,7 +12,7 @@ The governance discussion is [citycoins/governance#53](https://github.com/cityco
 
 | Deploy order | Source | SHA-256 | Purpose |
 | --- | --- | --- | --- |
-| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction, and burns it |
+| 1. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `6d78f353563cf4da87f72a6670eba68a4e78a1a750bf90f6b9adb5a68e0626c4` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction, and burns it |
 | 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601` | Converts treasury sBTC through Jing and forwards STX only to the book |
 | 3. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0` | Activates the book and vault through the existing DAO |
 
@@ -45,8 +45,8 @@ book.
 - The last day before the close is a freeze: deposits and moves to a cheaper pool only, no
   withdrawals. Sellers claim their STX at any time, or anyone claims for them (`claim-for`,
   `claim-many`: the STX only goes to the owner).
-- Cost: a clear that fills all 50 pools uses 1.25% of a tenure's read limit, its largest share,
-  and `claim-many` for 50 sellers 1.52% (mainnet fork; see the spec's Costs section). The cost
+- Cost: a clear that fills all 50 pools uses 1.6% of a tenure's read limit, its largest share,
+  and `claim-many` for 50 sellers 2.3% (mainnet fork; see the spec's Costs section). The cost
   grows with the pools filled, not with the number of sellers.
 - `dao-recall-stx` sends the unspent budget, never sellers' unclaimed STX, to the rewards
   treasury. The book never sends STX to the mining treasury.
