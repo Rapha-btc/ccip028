@@ -35,6 +35,11 @@ REPLACEMENTS = [
     ("'SP8A9HZ3PKST0S42VM9523Z9NV42SZ026V4K39WH.ccd002-treasury-mia-mining-v3", "'ST3NBRSFKX28FQ2ZJ1MAKX58HKHSDGNV5N7R21XCP"),
     ("'SPN4Y5QPGQA8882ZXW90ADC2DHYXMSTN8VAR8C3X.ccd014-pox5-staking-mia", "'STNHKEPYEPJ8ET55ZZ0M5A34J0R3N5FM2CMMMAZ6"),
     ('"sbtc-token"', '"mock-ft"'),
+    # dev pay at test scale: a 4,500 uMIA cap and vesting at burn block 2,000
+    ('(define-constant DEV_MIA_TOTAL u20000000000000)', '(define-constant DEV_MIA_TOTAL u4500)'),
+    ('(define-constant DEV_VESTS_AT u1006600)', '(define-constant DEV_VESTS_AT u2000)'),
+    # the tests trade micro-MIA: only a single leftover micro-MIA counts as dust
+    ('(define-constant MIN_POOL_MIA MICRO_CITYCOINS)', '(define-constant MIN_POOL_MIA u2)'),
 ]
 
 BOOK_EXTENSION = ''';; Test-only extension that forwards admin calls through contract-caller.

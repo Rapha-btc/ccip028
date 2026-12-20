@@ -1,7 +1,8 @@
 ;; Title: CCD015 - MiamiCoin Redemption Book, STX-denominated (MIA)
 ;; Version: 3.0.0 (pool book, prototype)
 ;; Summary: STX from the ccd016 vault buys MIA at or below par once per epoch,
-;; in one batch at one uniform price; the MIA bought is burned. Sellers join
+;; in one batch at one uniform price; the MIA bought is burned, except the
+;; first 20M MIA, which pay the developers (see pay-devs). Sellers join
 ;; price pools with no capacity limit, so nobody can be evicted or crowded
 ;; out. Spec: SPEC-ccd015-pool-book.md.
 ;;
@@ -87,12 +88,25 @@
 ;; P starts at PRECISION; below SCALE_FACTOR it is multiplied by SCALE_FACTOR
 (define-constant PRECISION u1000000000000000000) ;; 1e18
 (define-constant SCALE_FACTOR u1000000000) ;; 1e9
+;; a clear skips pools under 1 MIA: rounding can leave a few micro-MIA in a pool
+;; that nobody owns, and they must not set the price everyone is paid
+(define-constant MIN_POOL_MIA MICRO_CITYCOINS)
 
 ;; --- epochs (burn blocks) --------------------------------------------------
 (define-constant EPOCH_LENGTH u1008) ;; about a week
 (define-constant FREEZE_LENGTH u144) ;; about a day
 ;; after an unpause the close is at least this far away (a day open, a day frozen)
 (define-constant UNPAUSE_NOTICE u288)
+
+;; --- developer pay ---------------------------------------------------------
+;; The first 20M MIA the book buys are not burned but held for the two
+;; developers, paid half each from DEV_VESTS_AT (~6 months after 2026-12-15).
+;; The STX spent on sellers is the same either way.
+(define-constant DEV_RAPHA 'SP3PG1594FP1PS252REV00W2SB08VQ0PTZRJ872SG)
+(define-constant DEV_FRIEDGER 'SP3ESHH5K4RDSN7Z0CE1X4S674FT85HZW7DAR1HT0)
+(define-constant DEV_MIA_TOTAL u20000000000000) ;; 20M MIA
+(define-constant DEV_VESTS_AT u1006600) ;; burn block, ~6 months after 980312
+(define-constant ERR_DEV_LOCKED (err u15016))
 
 ;; DATA VARS
 
@@ -112,6 +126,9 @@
 (define-data-var total-burned-mia uint u0)
 (define-data-var total-spent-ustx uint u0)
 
+(define-data-var dev-total uint u0) ;; MIA ever kept for the developers, capped at 20M
+(define-data-var dev-held uint u0) ;; MIA kept and not paid yet
+
 ;; DATA MAPS
 
 ;; per pool: unsold MIA, product P, generation, scale
@@ -128,6 +145,13 @@
   gen: uint,
   scale: uint,
 } uint)
+
+;; per pool: how many sellers it has and the STX they have not claimed yet.
+;; The last one out leaves only rounding crumbs, which go back to the budget.
+(define-map pool-dues uint {
+  sellers: uint,
+  owed: uint,
+})
 
 ;; one position per owner, with the pool snapshot taken when it last changed
 (define-map positions principal {
@@ -219,7 +243,8 @@
 (define-public (update-par)
   (let ((snapshot (unwrap! (calculate-par) ERR_PAR_CALCULATION)))
     (try! (is-dao-or-extension))
-    (asserts! (> snapshot u0) ERR_PAR_CALCULATION)
+    ;; at a par of 1, pools 1 to 49 would price at 0 (from 2 on, none does)
+    (asserts! (> snapshot u1) ERR_PAR_CALCULATION)
     ;; the first par opens epoch 1: a full epoch to deposit before the first clear
     (and (is-eq (var-get epoch) u0)
       (begin
@@ -270,7 +295,7 @@
           owner: owner,
           pool: pool,
           amount: amount,
-          total: total,
+          unsold-mia: total,
           claimed-ustx: (get ustx held),
         },
       })
@@ -291,22 +316,24 @@
         (pool (get pool held))
       )
       (asserts! (<= amount (get mia held)) ERR_INVALID_AMOUNT)
-      (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" amount))
-        (try! (contract-call? MIA_TOKEN_V2 transfer amount current-contract owner none))
-      ))
-      (sub-pool-mia pool amount)
-      (write-position owner pool (- (get mia held) amount))
-      (print {
-        notification: "withdraw",
-        payload: {
-          owner: owner,
-          pool: pool,
-          amount: amount,
-          left: (- (get mia held) amount),
-          claimed-ustx: (get ustx held),
-        },
-      })
-      (ok (- (get mia held) amount))
+      (let ((total (- (get mia held) amount)))
+        (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" amount))
+          (try! (contract-call? MIA_TOKEN_V2 transfer amount current-contract owner none))
+        ))
+        (sub-pool-mia pool amount)
+        (write-position owner pool total)
+        (print {
+          notification: "withdraw",
+          payload: {
+            owner: owner,
+            pool: pool,
+            amount: amount,
+            unsold-mia: total,
+            claimed-ustx: (get ustx held),
+          },
+        })
+        (ok total)
+      )
     )
   )
 )
@@ -362,7 +389,7 @@
         payload: {
           owner: owner,
           claimed-ustx: (get ustx held),
-          left: (get mia held),
+          unsold-mia: (get mia held),
           caller: tx-sender,
         },
       })
@@ -375,6 +402,32 @@
 ;; the STX paid in total.
 (define-public (claim-many (owners (list 50 principal)))
   (ok (fold claim-step owners u0))
+)
+
+;; --- developer pay ---------------------------------------------------------
+
+;; Anyone pays the developers the MIA held so far, half each, once vested.
+(define-public (pay-devs)
+  (let (
+      (held (var-get dev-held))
+      (half (/ held u2))
+      (rest (- held half))
+    )
+    (asserts! (>= burn-block-height DEV_VESTS_AT) ERR_DEV_LOCKED)
+    (asserts! (> half u0) ERR_DEV_LOCKED)
+    (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" held))
+      (try! (contract-call? MIA_TOKEN_V2 transfer half current-contract DEV_RAPHA none))
+      (try! (contract-call? MIA_TOKEN_V2 transfer rest current-contract DEV_FRIEDGER none))
+    ))
+    (var-set dev-held u0)
+    (ok (print {
+      notification: "pay-devs",
+      payload: {
+        rapha: half,
+        friedger: rest,
+      },
+    }))
+  )
 )
 
 ;; --- clearing (the DAO side) -----------------------------------------------
@@ -408,15 +461,27 @@
         (acquired (get acquired res))
         (spent (get spent res))
         (closed (var-get epoch))
+        ;; the first 20M MIA bought are held for the developers, the rest is burned
+        (dev-room (- DEV_MIA_TOTAL (var-get dev-total)))
+        (to-dev (if (< acquired dev-room)
+          acquired
+          dev-room
+        ))
+        (burned (- acquired to-dev))
       )
+      (and (> to-dev u0)
+        (begin
+          (var-set dev-total (+ (var-get dev-total) to-dev))
+          (var-set dev-held (+ (var-get dev-held) to-dev))
+        ))
       ;; permanently out of supply - this is the whole point
-      (and (> acquired u0)
-        (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" acquired))
-          (try! (contract-call? MIA_TOKEN_V2 burn acquired current-contract))
+      (and (> burned u0)
+        (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" burned))
+          (try! (contract-call? MIA_TOKEN_V2 burn burned current-contract))
         ))
       )
       (var-set owed-ustx (+ (var-get owed-ustx) spent))
-      (var-set total-burned-mia (+ (var-get total-burned-mia) acquired))
+      (var-set total-burned-mia (+ (var-get total-burned-mia) burned))
       (var-set total-spent-ustx (+ (var-get total-spent-ustx) spent))
       (var-set epoch (+ closed u1))
       (var-set closes-at (+ burn-block-height EPOCH_LENGTH))
@@ -428,6 +493,8 @@
           clearing-pool: (get level found),
           price-scaled: (get price res),
           acquired: acquired,
+          burned: burned,
+          to-dev: to-dev,
           spent: spent,
           next-closes-at: (var-get closes-at),
         },
@@ -624,6 +691,16 @@
   (get mia (get-pool-state pool))
 )
 
+;; what a clear can buy from a pool: all its MIA, or nothing under MIN_POOL_MIA
+(define-private (get-sellable-mia (pool uint))
+  (let ((mia (get-pool-mia pool)))
+    (if (< mia MIN_POOL_MIA)
+      u0
+      mia
+    )
+  )
+)
+
 (define-private (get-sum
     (pool uint)
     (gen uint)
@@ -721,6 +798,7 @@
       (and (> pay u0)
         (begin
           (var-set owed-ustx (- (var-get owed-ustx) pay))
+          (sub-pool-owed (get pool pos) pay)
           (try! (as-contract? ((with-stx pay))
             (try! (stx-transfer? pay current-contract owner))
           ))
@@ -744,17 +822,91 @@
     (pool uint)
     (amount uint)
   )
-  (if (is-eq amount u0)
-    (map-delete positions owner)
-    (let ((state (get-pool-state pool)))
-      (map-set positions owner {
-        pool: pool,
-        amount: amount,
-        p: (get p state),
-        s: (get-sum pool (get gen state) (get scale state)),
-        gen: (get gen state),
-        scale: (get scale state),
-      })
+  (let (
+      (from (get pool (map-get? positions owner)))
+      (to (if (is-eq amount u0)
+        none
+        (some pool)
+      ))
+    )
+    (and (not (is-eq from to))
+      (begin
+        (match from
+          old (leave-pool old)
+          true
+        )
+        (match to
+          new (join-pool new)
+          true
+        )
+      ))
+    (if (is-eq amount u0)
+      (map-delete positions owner)
+      (let ((state (get-pool-state pool)))
+        (map-set positions owner {
+          pool: pool,
+          amount: amount,
+          p: (get p state),
+          s: (get-sum pool (get gen state) (get scale state)),
+          gen: (get gen state),
+          scale: (get scale state),
+        })
+      )
+    )
+  )
+)
+
+(define-private (get-pool-dues (pool uint))
+  (default-to {
+    sellers: u0,
+    owed: u0,
+  }
+    (map-get? pool-dues pool)
+  )
+)
+
+(define-private (add-pool-owed
+    (pool uint)
+    (ustx uint)
+  )
+  (let ((dues (get-pool-dues pool)))
+    (map-set pool-dues pool (merge dues { owed: (+ (get owed dues) ustx) }))
+  )
+)
+
+(define-private (sub-pool-owed
+    (pool uint)
+    (ustx uint)
+  )
+  (let ((dues (get-pool-dues pool)))
+    (map-set pool-dues pool (merge dues { owed: (- (get owed dues) ustx) }))
+  )
+)
+
+(define-private (join-pool (pool uint))
+  (let ((dues (get-pool-dues pool)))
+    (map-set pool-dues pool (merge dues { sellers: (+ (get sellers dues) u1) }))
+  )
+)
+
+;; Every seller is paid before leaving, so what the pool still owes when the
+;; last one leaves is owed to nobody: it goes back to the budget.
+(define-private (leave-pool (pool uint))
+  (let (
+      (dues (get-pool-dues pool))
+      (sellers (- (get sellers dues) u1))
+      (crumbs (get owed dues))
+    )
+    (if (is-eq sellers u0)
+      (begin
+        (and (> crumbs u0)
+          (begin
+            (var-set owed-ustx (- (var-get owed-ustx) crumbs))
+            (var-set total-spent-ustx (- (var-get total-spent-ustx) crumbs))
+          ))
+        (map-delete pool-dues pool)
+      )
+      (map-set pool-dues pool (merge dues { sellers: sellers }))
     )
   )
 )
@@ -783,7 +935,7 @@
     })
   )
   (let (
-      (q (get-pool-mia pool))
+      (q (get-sellable-mia pool))
       (price (pool-price pool))
       (cum (get cum acc))
     )
@@ -828,7 +980,7 @@
   (if (< pool (get level acc))
     acc
     (let (
-        (q (get-pool-mia pool))
+        (q (get-sellable-mia pool))
         (f (if (is-eq pool (get level acc))
           (get fill acc)
           q
@@ -839,6 +991,7 @@
         acc
         (begin
           (apply-fill pool f ustx)
+          (add-pool-owed pool ustx)
           (merge acc {
             acquired: (+ (get acquired acc) f),
             spent: (+ (get spent acc) ustx),
@@ -889,7 +1042,9 @@
             scale: scale,
           })
           (let ((rescaled (/ (* p factor SCALE_FACTOR) PRECISION)))
-            (if (> rescaled u0)
+            ;; P never goes under SCALE_FACTOR: a smaller P would round the
+            ;; next sellers' STX down to nothing
+            (if (>= rescaled SCALE_FACTOR)
               (map-set pools pool {
                 mia: (- q f),
                 p: rescaled,

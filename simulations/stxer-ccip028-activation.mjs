@@ -8,6 +8,7 @@ import { Cl, cvToString, deserializeCV } from '@stacks/transactions';
 import { SimulationBuilder, getSimulationResult, getSimulationTip, submitSimulationSteps, callContract } from 'stxer';
 import { ROUTER_V6, ROUTER_V6_ID, ROUTER_V6_SHA, routerV6Note } from './_router-v6.mjs';
 import { NODE, PINS, sha256, fetchJson } from './_env.mjs';
+import { clearSplit } from './_ccip028-fork.mjs';
 
 // Jing's deployer: the market, the router and the market keeper
 const JING = 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22';
@@ -175,10 +176,15 @@ async function main() {
   check('the clear buys from pool 49 only', preview.includes('(clearing-pool (some u49))'), true);
   check('it buys MIA (the proceeds are worth more than one micro-MIA)', acquired > 0n, true);
   const supplyBefore = uint(await read('MIA supply before the clear', MIA, '(get-total-supply)'));
-  await call('permissionless clear', CALLER, BOOK, 'clear');
+  const bookMia = uint(await read('book MIA before the clear', MIA, `(get-balance '${BOOK})`));
+  const cleared = await call('permissionless clear', CALLER, BOOK, 'clear');
   const supplyAfter = uint(await read('MIA supply after the clear', MIA, '(get-total-supply)'));
-  check('the acquired MIA is burned from the real token supply', (supplyBefore - supplyAfter).toString(), acquired.toString());
-  await read('book burn accounting', BOOK, '(get total-burned-mia (get-info))', `u${acquired}`);
+  const split = clearSplit(cleared);
+  check('the acquired MIA is kept for the developers (under 20M MIA), none is burned', `${split.toDev} ${split.burned}`, `${acquired} 0`);
+  check('the real token supply does not change', supplyAfter.toString(), supplyBefore.toString());
+  await read('book burn accounting', BOOK, '(get total-burned-mia (get-info))', 'u0');
+  await read('held for the developers', BOOK, '(var-get dev-held)', `u${acquired}`);
+  check('the MIA stays in the book', uint(await read('book MIA after the clear', MIA, `(get-balance '${BOOK})`)).toString(), bookMia.toString());
   await read('owed to sellers = the STX the clear spent', BOOK, '(get owed-ustx (get-info))', `u${spend}`);
   await read('epoch 2 opened', BOOK, '{ epoch: (get epoch (get-info)), closes-at: (get closes-at (get-info)) }', `(tuple (closes-at u${closes + 1008n}) (epoch u2))`);
   const sellerBefore = uint(await read('seller STX before claiming', BOOK, `(stx-get-balance '${SELLER})`));

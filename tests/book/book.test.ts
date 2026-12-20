@@ -164,13 +164,16 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   eq(cleared.value.spent.value, 4000n * price(10) / PS);
   eq(cleared.value['price-scaled'].value, price(10));
   const paid = 1000n * price(10) / PS;
-  eq(read('get-info').value['total-burned-mia'].value, 4000n);
-  eq(cvToString(sim.callReadOnlyFn('mock-mia', 'get-burned', [], admin).result), 'u4000');
+  // all 4,000 fit under the developers' cap (4,500 at test scale): kept, not burned
+  const burned = () => sim.callReadOnlyFn('mock-mia', 'get-burned', [], admin).result.value as bigint;
+  eq(read('get-info').value['total-burned-mia'].value, 0n);
+  eq(burned(), 0n);
+  err(call('pay-devs', [], dave), 15016); // not vested yet
   eq(w.num('owed-ustx'), 4n * paid);
   eq(w.num('budget-ustx'), 0n);
   eq(w.num('epoch'), 2n);
   eq(w.num('closes-at'), h() + 1008n);
-  eq(w.mia(w.book), 2000n);
+  eq(w.mia(w.book), 6000n); // 2,000 unsold + 4,000 for the developers
   assert.deepEqual(w.position(carol), { pool: 49n, mia: 0n, ustx: paid });
   assert.deepEqual(w.position(bob), { pool: 30n, mia: 0n, ustx: paid });
   assert.deepEqual(w.position(alice), { pool: 10n, mia: 1000n, ustx: paid });
@@ -227,6 +230,16 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   eq(r.value.acquired.value, 1000n);
   eq(r.value['price-scaled'].value, price(48));
   eq(w.num('budget-ustx'), budget2 - 1000n * price(48) / PS);
+  // the cap fills: 500 more for the developers, the other 500 are burned
+  eq(w.info()['total-burned-mia'].value, 500n);
+  eq(burned(), 500n);
+  // vested: anyone pays the developers, half each; sellers' unsold MIA stays
+  const devs = ['SP3PG1594FP1PS252REV00W2SB08VQ0PTZRJ872SG', 'SP3ESHH5K4RDSN7Z0CE1X4S674FT85HZW7DAR1HT0'];
+  const bookMia = w.mia(w.book);
+  ok(call('pay-devs', [], dave));
+  for (const dev of devs) eq(w.mia(dev), 2250n);
+  eq(w.mia(w.book), bookMia - 4500n);
+  err(call('pay-devs', [], dave), 15016); // nothing left to pay
 
   // ---- epoch 3: the budget left covers part of pool 30 -----------------------
   const left = w.num('budget-ustx');
@@ -234,6 +247,8 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   r = ok(call('clear'));
   eq(r.value.acquired.value, left * PS / price(30));
   eq(r.value['price-scaled'].value, price(30));
+  // the cap is used up: everything bought is burned
+  eq(burned(), 500n + (r.value.acquired.value as bigint));
 
   // ---- epoch 4: a budget too small for one micro-MIA buys nothing -----------
   w.fundTo(price(30) / PS - 1n);
@@ -281,22 +296,29 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   }
   assert.ok(w.num('owed-ustx') >= 0n);
 
-  // ---- a par so small that most pools price at zero: they are skipped -------
-  ok(seller(4, 'deposit', [u(1), u(100)]));
-  ok(seller(4, 'withdraw', [u(100)]));
-  // mint MIA until par rounds to 1 (the mock mints a short sender's transfer)
+  // ---- the smallest par is 2: every pool still has a price ------------------
+  ok(seller(4, 'deposit', [u(49), u(100_000_000)]));
   const treasury = read('get-treasury-balance').value as bigint;
-  const supply = read('get-mia-total-supply').value as bigint;
-  const target = treasury * PS; // par-scaled = treasury * PS / supply = 1
-  ok(sim.callPublicFn('mock-mia', 'transfer', [u(target - supply - 1_000_000_000_000n), Cl.principal(dave), Cl.principal(carol), Cl.none()], dave));
+  // mint MIA until par rounds to `par` (the mock mints a short sender's transfer)
+  const mintToPar = (par: bigint) => {
+    const supply = read('get-mia-total-supply').value as bigint;
+    ok(sim.callPublicFn('mock-mia', 'transfer', [u(treasury * PS / par - supply - 1_000_000_000_000n), Cl.principal(dave), Cl.principal(carol), Cl.none()], dave));
+    eq(read('calculate-par').value.value, par);
+  };
+  mintToPar(2n);
   ok(gov('update-par'));
-  eq(read('get-par-scaled').value, 1n);
-  eq(w.pool(1).price, 0n);
-  ok(seller(4, 'deposit', [u(1), u(100)]));
+  eq(w.pool(0).price, 2n);
+  eq(w.pool(49).price, 1n);
   w.fundTo(1n);
   w.mineTo(w.num('closes-at'));
-  ok(call('clear'));
-  eq(w.pool(1).mia, 100n); // a zero price never fills
+  const smallBudget = w.num('budget-ustx'), smallPreview = read('preview-clear').value;
+  const smallClear = ok(call('clear')).value;
+  eq(smallClear.acquired.value, smallPreview.acquired.value);
+  assert.ok(smallClear.spent.value > 0n && smallClear.spent.value <= smallBudget, 'a clear stays within the budget');
+  // at 1, pools 1 to 49 would be free and `clear` would overspend: refused
+  mintToPar(1n);
+  err(gov('update-par'), 15012);
+  eq(read('get-par-scaled').value, 2n);
 
   // ---- par guards: no backing, then a snapshot that rounds to zero -----------
   const wallet8 = w.accounts.get('wallet_8'), faucet = w.accounts.get('faucet');
@@ -371,4 +393,92 @@ test('no capacity to fill and no exit at the close: 51 sellers in one pool, the 
   eq(r.value['price-scaled'].value, p0);
   for (let i = 0; i <= 50; i++) eq(w.position(sellerId(i)).mia, 0n);
   assert.ok(w.position(alice).mia < 1000n);
+});
+
+test('rounding dust nobody owns does not set the price', async function () {
+  const w = await world();
+  const { sim, admin, alice, bob, carol, call, read } = w;
+  ok(sim.callPublicFn('mock-base-dao', 'set-extension', [Cl.principal(admin), Cl.bool(true)], admin));
+  ok(call('set-min-deposit', [u(10)], admin));
+  ok(call('update-par', [], admin));
+  const price = (t: number) => read('pool-price', [u(t)]).value as bigint;
+
+  // a partial fill of pool 5, then both sellers leave: their shares round down
+  // and one micro-MIA stays behind
+  ok(call('deposit', [u(5), u(1001)], alice));
+  ok(call('deposit', [u(5), u(1000)], bob));
+  w.fundTo(1000n * price(5) / PS);
+  w.mineTo(w.num('closes-at'));
+  ok(call('clear'));
+  for (const who of [alice, bob]) ok(call('withdraw', [u(w.position(who)!.mia)], who));
+  assert.deepEqual([w.position(alice), w.position(bob), w.pool(5).mia], [null, null, 1n]);
+
+  // more STX than MIA: carol alone, in pool 49, is paid pool 49's price
+  ok(call('deposit', [u(49), u(10000)], carol));
+  w.fundTo(20000n * price(0) / PS);
+  w.mineTo(w.num('closes-at'));
+  const r = ok(call('clear'));
+  eq(r.value['price-scaled'].value, price(49));
+  eq(r.value.acquired.value, 10000n);
+  eq(w.pool(5).mia, 1n); // still there, sold with the pool's next real deposit
+
+  // the same when the dust sits in a pool cheaper than the clearing pool
+  ok(call('deposit', [u(0), u(1000)], carol));
+  w.mineTo(w.num('closes-at'));
+  eq(ok(call('clear')).value.acquired.value, 1000n);
+  eq(w.pool(5).mia, 1n);
+});
+
+test('rounding crumbs of STX go back to the budget when the last seller leaves a pool', async function () {
+  const w = await world();
+  const { sim, admin, alice, bob, call } = w;
+  ok(sim.callPublicFn('mock-base-dao', 'set-extension', [Cl.principal(admin), Cl.bool(true)], admin));
+  ok(call('set-min-deposit', [u(10)], admin));
+  ok(call('update-par', [], admin));
+  ok(call('deposit', [u(5), u(1001)], alice));
+  ok(call('deposit', [u(5), u(1000)], bob));
+  w.fundTo(1000n * (w.pool(5).price as bigint) / PS);
+  w.mineTo(w.num('closes-at'));
+  ok(call('clear'));
+  ok(call('withdraw', [u(w.position(alice)!.mia)], alice));
+  assert.ok(w.num('owed-ustx') > w.position(bob)!.ustx, 'a crumb is left while bob is in');
+  const budget = w.num('budget-ustx'), crumb = w.num('owed-ustx') - w.position(bob)!.ustx;
+  ok(call('withdraw', [u(w.position(bob)!.mia)], bob));
+  eq(w.num('owed-ustx'), 0n);
+  eq(w.num('budget-ustx'), budget + crumb);
+});
+
+test('weeks of fills that leave 1 micro-MIA do not cost the next seller their STX', async function () {
+  const w = await world();
+  const { sim, admin, alice, bob, call, read } = w;
+  ok(sim.callPublicFn('mock-base-dao', 'set-extension', [Cl.principal(admin), Cl.bool(true)], admin));
+  ok(call('set-min-deposit', [u(10_000_000_000)], admin));
+  // mint MIA until par is about mainnet's (204,249): the rounding only shows at a real price
+  const treasury = read('get-treasury-balance').value as bigint;
+  const supply = read('get-mia-total-supply').value as bigint;
+  const [from, to] = ['wallet_5', 'wallet_6'].map((name) => w.accounts.get(name)!);
+  ok(sim.callPublicFn('mock-mia', 'transfer', [u(treasury * PS / 204_249n - supply), Cl.principal(from), Cl.principal(to), Cl.none()], from));
+  ok(call('update-par', [], admin));
+  const price = w.pool(0).price as bigint, budget = 3_000_000_000n;
+  assert.ok(price > 204_000n && price < 205_000n);
+  for (let week = 0; week < 5; week++) {
+    w.fundTo(budget);
+    const cap = (w.num('budget-ustx') as bigint) * PS / price; // what the clear buys in pool 0
+    ok(call('deposit', [u(0), u(cap + 1n - w.pool(0).mia)], alice));
+    w.mineTo(w.num('closes-at'));
+    ok(call('clear'));
+    eq(w.pool(0).mia, 1n);
+    assert.ok(w.pool(0).p >= 1_000_000_000n, `P fell to ${w.pool(0).p}`);
+    ok(call('claim', [], alice));
+  }
+  const amount = 1_000_000_000_000n; // 1M MIA
+  ok(call('deposit', [u(0), u(amount)], bob));
+  w.fundTo(budget);
+  w.mineTo(w.num('closes-at'));
+  ok(call('clear'));
+  eq(w.position(bob)!.mia, 0n);
+  const before = w.stx(bob), fair = amount * price / PS;
+  ok(call('claim', [], bob));
+  const paid = w.stx(bob) - before;
+  assert.ok(paid <= fair && fair - paid < 10n, `paid ${paid} of ${fair}`);
 });

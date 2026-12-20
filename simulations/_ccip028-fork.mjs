@@ -188,6 +188,19 @@ export function clarity(cv) {
 // fixture: lets a real holder make a plain STX transfer (tx-sender pays) from a contract-call step
 export const STX_SEND = ['sim-stx-send', '(define-public (send (amount uint) (to principal)) (stx-transfer? amount tx-sender to))\n'];
 
+// what a clear's print says it burned and kept for the developers
+export function clearSplit(result) {
+  for (const raw of result.receipt.events) {
+    const e = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (e.contract_event?.topic !== 'print') continue;
+    const v = cvToString(deserializeCV(e.contract_event.raw_value));
+    if (!v.includes('"clear"')) continue;
+    const get = (k) => BigInt(v.match(new RegExp(`\\(${k} u(\\d+)\\)`))[1]);
+    return { burned: get('burned'), toDev: get('to-dev') };
+  }
+  throw new Error('no clear print');
+}
+
 // a proposal-trait contract whose execute runs `body` (Clarity expressions)
 export function proposal(body) {
   return `(impl-trait '${DAO}.proposal-trait.proposal-trait)\n(define-public (execute (sender principal))\n  (begin\n${body.map(function line(l) { return `    (try! ${l})`; }).join('\n')}\n    (ok true)))\n`;

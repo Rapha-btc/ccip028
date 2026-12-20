@@ -78,16 +78,17 @@
 
 (define-private (rv-pool-ok (pool uint) (acc bool))
   (let ((state (get-pool-state pool)))
-    (and acc (> (get p state) u0) (<= (get p state) PRECISION))))
+    (and acc (>= (get p state) SCALE_FACTOR) (<= (get p state) PRECISION))))
 
 ;; ============================================================================
-;; 1: MIA CONSERVATION. The book's MIA balance equals the MIA its pools hold:
-;; deposits move MIA in, withdrawals move it out, a clear burns what it buys.
+;; 1: MIA CONSERVATION. The book's MIA balance equals the MIA its pools hold
+;; plus what it holds for the developers: deposits move MIA in, withdrawals and
+;; pay-devs move it out, a clear burns what it buys past the developers' cap.
 ;; ============================================================================
 
 (define-read-only (invariant-mia-conserved)
   (is-eq (unwrap-panic (contract-call? .mock-mia get-balance current-contract))
-         (rv-pools-mia)))
+         (+ (rv-pools-mia) (var-get dev-held))))
 
 ;; ============================================================================
 ;; 2: STX CONSERVATION. Claims paid sellers total-spent minus owed; recalls
@@ -123,9 +124,42 @@
 
 ;; ============================================================================
 ;; 6: every stored position is live (amount > 0, a real pool, P0 > 0) and
-;; every pool's P stays in (0, PRECISION].
+;; every pool's P stays in [SCALE_FACTOR, PRECISION].
 ;; ============================================================================
 
 (define-read-only (invariant-state-well-formed)
   (and (get ok (rv-positions))
        (fold rv-pool-ok POOLS_CHEAPEST_FIRST true)))
+;; ============================================================================
+;; 8: each pool's dues add up to what the book owes, its sellers are counted
+;; right, and a pool without sellers owes nothing (no stranded crumbs).
+;; ============================================================================
+
+(define-private (rv-dues-step (pool uint) (acc { owed: uint, sellers: uint, ok: bool }))
+  (let ((dues (get-pool-dues pool)))
+    {
+      owed: (+ (get owed acc) (get owed dues)),
+      sellers: (+ (get sellers acc) (get sellers dues)),
+      ok: (and (get ok acc) (or (> (get sellers dues) u0) (is-eq (get owed dues) u0))),
+    }))
+
+(define-private (rv-count-step (who principal) (acc uint))
+  (if (is-some (map-get? positions who)) (+ acc u1) acc))
+
+(define-read-only (invariant-no-stranded-stx)
+  (let ((dues (fold rv-dues-step POOLS_CHEAPEST_FIRST { owed: u0, sellers: u0, ok: true })))
+    (and (get ok dues)
+         (is-eq (get owed dues) (var-get owed-ustx))
+         (is-eq (get sellers dues) (fold rv-count-step RV-ACCOUNTS u0)))))
+
+;; ============================================================================
+;; 7: the developers get at most 20M MIA, nothing burns before that cap is
+;; full, and what was kept is either still held or was paid to them.
+;; ============================================================================
+
+(define-read-only (invariant-dev-pay-capped)
+  (and (<= (var-get dev-total) DEV_MIA_TOTAL)
+       (or (is-eq (var-get total-burned-mia) u0) (is-eq (var-get dev-total) DEV_MIA_TOTAL))
+       (is-eq (- (var-get dev-total) (var-get dev-held))
+              (+ (unwrap-panic (contract-call? .mock-mia get-balance DEV_RAPHA))
+                 (unwrap-panic (contract-call? .mock-mia get-balance DEV_FRIEDGER))))))

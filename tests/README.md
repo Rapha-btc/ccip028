@@ -5,7 +5,7 @@ All suites test the current production sources, pinned in
 
 | Contract | SHA-256 |
 | --- | --- |
-| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `fd682c88…` |
+| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `6d78f353…` |
 | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a…` |
 | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `df4e3bf7…` |
 
@@ -37,14 +37,14 @@ run count (defaults 20261105, 1000).
 | Suite | Files | What it covers |
 | --- | --- | --- |
 | activation | [`activation/activation.test.ts`](activation/activation.test.ts) (12) | CCIP-028 through the real base-dao / ccd001-direct-execute / rewards treasury (mainnet requirements): who may execute, 3-of-5 signals, sunset, replay, atomic rollback, funding → swap → book → burn, DAO recalls, a non-extension contract relaying the vault's DAO-only calls (refused for any signer) |
-| book | [`book/book.test.ts`](book/book.test.ts) (2) | every book line, branch and function (coverage gate): epochs, freeze, pause, uniform-price clearing (full, partial, nothing), claims, recall, P rescale and dust, tiny par; regression: 51 sellers cannot crowd out a newcomer or leave in the freeze |
-| | [`book/costs.test.ts`](book/costs.test.ts) (1) | execution cost at the worst case, all 50 pools non-empty: a clear that fills every pool (378 reads, 108 writes), the partial and rescale clear, an empty clear and `claim-many` for 50 sellers, each under 2% of every epoch 4.x tenure limit (cost tracking always on) |
+| book | [`book/book.test.ts`](book/book.test.ts) (2) | every book line, branch and function (coverage gate): epochs, freeze, pause, uniform-price clearing (full, partial, nothing), claims, recall, P rescale and dust, the smallest par; regression: 51 sellers cannot crowd out a newcomer or leave in the freeze |
+| | [`book/costs.test.ts`](book/costs.test.ts) (1) | execution cost at the worst case, all 50 pools non-empty: a clear that fills every pool (483 reads, 160 writes), the partial and rescale clear, an empty clear and `claim-many` for 50 sellers, each under 2% (`claim-many` 2.5%) of every epoch 4.x tenure limit (cost tracking always on) |
 | vault | [`vault/harness.test.ts`](vault/harness.test.ts) (27) | when funding restarts the window (bounty mw4761 H2, incl. the 72-sat dust line), rejecting updates with an elevated taker rebate, Zest split legs (v6-1 route), split fallback venue |
 | | [`vault/runtime.test.mjs`](vault/runtime.test.mjs) (1) | one long walk through every vault entry point and guard |
 | vault unit | [`vault/unit/dust-allowance-sweep.test.ts`](vault/unit/dust-allowance-sweep.test.ts) (19) | dust line (3/36/71/72 sats, 73 rejected), router allowance `amount + 2 × min-x` (exact boundary, one sat over rolls back), splits that sell nothing (`u16050`, cooldown kept), `sweep` |
 | | [`vault/unit/lifecycle.test.ts`](vault/unit/lifecycle.test.ts) (15) | setter authority and caps, patience vs elapsed phase, DIA fallback, fuel, recall, take chunking, DAO reclaim |
 | | [`vault/unit/properties.test.ts`](vault/unit/properties.test.ts) (6) | Rendezvous-generated inputs, 2 seeds × 500 runs (`RV_RUNS`): dust/close, config bounds, sweep |
-| fuzz book | [`fuzz/book/invariants.clar`](fuzz/book/invariants.clar) | 6 invariants: MIA and STX conserved, sellers' STX covered (balance and positions), positions within pools, burns match the token, state well-formed (epochs 0 blocks, no freeze, so `clear` stays reachable) |
+| fuzz book | [`fuzz/book/invariants.clar`](fuzz/book/invariants.clar) | 8 invariants: MIA and STX conserved, developer pay capped, no stranded STX, sellers' STX covered (balance and positions), positions within pools, burns match the token, state well-formed (epochs 0 blocks, no freeze, so `clear` stays reachable) |
 | fuzz vault | [`fuzz/vault/harness.clar`](fuzz/vault/harness.clar) | 16 invariants (floors, patience, STX/sBTC destinations and conservation, fees, fuel, clock, treasury flows incl. `sweep`, config, resting peg) and 10 properties (router/split/DIA/take floors, placement, recall, funding clock incl. the real-batch restart, fee payer, fuel, patience); expected values come from the settings and constants, not the vault's own helpers |
 
 ## Layout
