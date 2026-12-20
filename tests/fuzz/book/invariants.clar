@@ -78,7 +78,7 @@
 
 (define-private (rv-pool-ok (pool uint) (acc bool))
   (let ((state (get-pool-state pool)))
-    (and acc (> (get p state) u0) (<= (get p state) PRECISION))))
+    (and acc (>= (get p state) SCALE_FACTOR) (<= (get p state) PRECISION))))
 
 ;; ============================================================================
 ;; 1: MIA CONSERVATION. The book's MIA balance equals the MIA its pools hold
@@ -124,7 +124,7 @@
 
 ;; ============================================================================
 ;; 6: every stored position is live (amount > 0, a real pool, P0 > 0) and
-;; every pool's P stays in (0, PRECISION].
+;; every pool's P stays in [SCALE_FACTOR, PRECISION].
 ;; ============================================================================
 
 (define-read-only (invariant-state-well-formed)

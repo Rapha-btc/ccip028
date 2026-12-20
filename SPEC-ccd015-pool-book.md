@@ -62,9 +62,10 @@ one price.
    - otherwise, if `budget × PAR_SCALE / p_t > cum`: the pool fills partly, up to that amount, it
      becomes the clearing pool, and the walk stops;
    - otherwise the walk stops; the clearing pool stays the previous one.
-   - Pools under 1 MIA (`MIN_POOL_MIA`), and pools priced at 0 (only when par is tiny), are
-     skipped. Rounding can leave a few micro-MIA nobody owns in a pool; without this they could
-     set the price for everyone.
+   - Pools under 1 MIA (`MIN_POOL_MIA`) are skipped. Rounding can leave a few micro-MIA nobody
+     owns in a pool; without this they could set the price for everyone.
+   - No pool is ever priced at 0: `update-par` refuses a par under 2 (scaled), the smallest that
+     gives all 50 pools a price.
 3. Every pool cheaper than the clearing pool fills completely, and the clearing pool by its share.
    **Everyone is paid the clearing pool's price**: `floor(f_t × p_clear / PAR_SCALE)` per pool.
    The total is at most the budget.
@@ -95,8 +96,10 @@ Liquity's stability-pool scheme (product P, sum S), per pool:
   - `S += ustx × P / q`.
   - If `f = q`: `gen += 1`, `P = PRECISION`, `scale = 0`, `mia = 0`.
   - Otherwise `factor = (q − f) × 1e18 / q`, `P' = P × factor / 1e18`. If `P' < SCALE_FACTOR
-    (1e9)`: `P' = P × factor × 1e9 / 1e18` and `scale += 1`. If that is still 0, the leftover is
-    untracked dust: a new generation starts and the dust stays in the pool, owned by nobody.
+    (1e9)`: `P' = P × factor × 1e9 / 1e18` and `scale += 1`. If that is still under
+    `SCALE_FACTOR`, the leftover (under 1e-9 of the pool) is untracked dust: a new generation
+    starts and the dust stays in the pool, owned by nobody. So P is always at least 1e9; a smaller
+    P would round the next sellers' STX down to nothing.
 - **Unsold MIA** of a position:
   - 0 if its generation ended;
   - `amount × P / p0` with no scale change;
@@ -167,7 +170,7 @@ Errors:
 
 - `npm test`: 83/83. The book suite has 100% lines, branches and functions (coverage gate):
   epochs, freeze, pause, uniform clearing (full, partial, cap below `cum`, nothing), claims,
-  recall, the rescale and dust path over about 18 epochs, a tiny par, and par guards.
+  recall, the rescale and dust path, the smallest par, and par guards.
 - A regression test runs 51 sellers in the cheapest pool: a newcomer still joins, nobody can
   withdraw in the freeze, and everything clears.
 - `npm run fuzz:book`: 6 invariants, 3 seeds × 1000 runs, 0 runtime errors:

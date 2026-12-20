@@ -243,7 +243,8 @@
 (define-public (update-par)
   (let ((snapshot (unwrap! (calculate-par) ERR_PAR_CALCULATION)))
     (try! (is-dao-or-extension))
-    (asserts! (> snapshot u0) ERR_PAR_CALCULATION)
+    ;; at a par of 1, pools 1 to 49 would price at 0 (from 2 on, none does)
+    (asserts! (> snapshot u1) ERR_PAR_CALCULATION)
     ;; the first par opens epoch 1: a full epoch to deposit before the first clear
     (and (is-eq (var-get epoch) u0)
       (begin
@@ -1041,7 +1042,9 @@
             scale: scale,
           })
           (let ((rescaled (/ (* p factor SCALE_FACTOR) PRECISION)))
-            (if (> rescaled u0)
+            ;; P never goes under SCALE_FACTOR: a smaller P would round the
+            ;; next sellers' STX down to nothing
+            (if (>= rescaled SCALE_FACTOR)
               (map-set pools pool {
                 mia: (- q f),
                 p: rescaled,
