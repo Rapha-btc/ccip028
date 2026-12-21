@@ -62,13 +62,17 @@ export function harness(outDir) {
     else { console.log(`READ ${label}: ${value}`); save(); }
     return value;
   };
-  h.call = async function call(label, sender, contract, functionName, functionArgs = [], expected = h.ok) {
-    const result = await callContract(h.sid, { sender, contract, functionName, functionArgs, fee: 0 });
+  // `pc`: {mode, pcs} for a call checked against post-conditions (default allow, none)
+  h.call = async function call(label, sender, contract, functionName, functionArgs = [], expected = h.ok, pc = {}) {
+    const result = await callContract(h.sid, { sender, contract, functionName, functionArgs, fee: 0,
+      postConditionMode: pc.mode, postConditions: pc.pcs });
     report.receipts.push({ label, sender, contract, functionName, ...result });
     check(label, result.vmError || (result.pcAborted ? 'post-condition-aborted' : result.result), expected);
     return result;
   };
   h.ok = function ok(value) { return value.startsWith('(ok'); };
+  // a transaction aborted by its post-conditions (deny mode)
+  h.pcAborted = function pcAborted(value) { return value === 'post-condition-aborted' || String(value).startsWith('Post-condition check failure'); };
   h.uint = function uint(value) { const m = String(value).match(/u(\d+)/); if (!m) throw new Error(`Not uint: ${value}`); return BigInt(m[1]); };
   h.json = fetchJson;
   h.update = async function update(label) {

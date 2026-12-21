@@ -137,8 +137,15 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   err(call('withdraw', [u(1)], alice), 15031);
   err(call('move', [u(9)], alice), 15031);
   ok(seller(1, 'deposit', [u(20), u(1000)]));
-  ok(seller(1, 'move', [u(40)]));
-  err(seller(1, 'move', [u(39)]), 15031);
+  // a move sends the MIA to the owner and back, so an owner contract that
+  // allows no MIA out cannot be moved (as a wallet's post-condition would)
+  err(seller(1, 'move', [u(40), u(0)]), 0);
+  err(seller(1, 'move', [u(40), u(999)]), 0);
+  const mv = seller(1, 'move', [u(40), u(1000)]);
+  ok(mv);
+  eq(mv.events.filter((e: any) => e.event === 'ft_transfer_event').length, 2);
+  eq(w.pool(40).mia, 1000n);
+  err(seller(1, 'move', [u(39), u(1000)]), 15031);
   // paused, a seller may leave even in the freeze
   ok(gov('set-paused', [Cl.bool(true)]));
   eq(cvToString(ok(seller(1, 'withdraw', [u(1000)]))), 'u0');
@@ -398,7 +405,7 @@ test('no capacity to fill and no exit at the close: 51 sellers in one pool, the 
   // filled a pool to scare others off cannot leave just before the close.
   w.mineTo(w.num('closes-at') - 144n);
   for (let i = 0; i <= 50; i++) err(seller(i, 'withdraw', [u(10)]), 15031);
-  err(seller(0, 'move', [u(48)]), 15031);
+  err(seller(0, 'move', [u(48), u(10_000)]), 15031);
 
   // and what sits in the cheapest pool sells, at the clearing price
   const p49 = par * 5100n / 10000n, p0 = par;

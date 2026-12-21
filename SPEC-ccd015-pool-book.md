@@ -136,7 +136,7 @@ Bounds (uint128):
 | --- | --- | --- |
 | `deposit (pool, amount)` | seller | `amount` from `min-deposit` (DAO setting) up to 10M MIA; same pool as an unsold position (`u15033`) |
 | `withdraw (amount)` | seller | not in the freeze unless paused |
-| `move (pool)` | seller | whole unsold position; in the freeze only to a cheaper pool |
+| `move (pool)` | seller | whole unsold position; in the freeze only to a cheaper pool. The MIA goes to the seller and straight back, so a move needs the seller's MIA post-condition |
 | `claim` | seller | pays earned STX |
 | `claim-for (owner)` | anyone | pays `owner` its earned STX; the STX only goes to the owner (a claim bot after each clear) |
 | `claim-many (owners)` | anyone | `claim-for` up to 50 owners; owners without a position are skipped; returns the total paid |
@@ -164,6 +164,7 @@ Errors:
 | Time `clear` or `fuel` | The result depends only on the pools and the budget; extra STX only goes deeper. |
 | Never call `clear` (withdrawals stay frozen) | Anyone, including the seller, can call it; it never fails after the close (except while paused, when withdrawals are open). |
 | Drain sellers' STX through the DAO recall | The recall takes `balance − owed` only. |
+| A contract the seller calls moves their position to a cheaper pool | The book knows the seller as `tx-sender` (MIA v2 `transfer` requires it), so such a contract can act for them, as it could call MIA `transfer`. `move` sends the position's MIA to the seller and back, so in deny mode the wallet aborts it unless the seller signed an MIA post-condition, the same protection as for the MIA itself. `deposit` already moves the seller's MIA; `withdraw` only pays the seller. |
 | Rounding drain | Everything rounds down; fuzz invariants on MIA and STX coverage. |
 | Dust and spam | No capacity to spam; the 10M MIA ceiling bounds the arithmetic. |
 
@@ -201,7 +202,7 @@ Errors:
   [the sims README](simulations/README-ccip028-simulations.md)):
   - activation, a vault cycle on the live Jing stack, and the first weekly clear: 71/71;
   - a week with five sellers in five pools: uniform price, a pro-rata marginal pool, the freeze,
-    a recall that leaves the sellers' STX, one `claim-many` for everyone: 98/98;
+    a recall that leaves the sellers' STX, one `claim-many` for everyone, and a bait contract's `move` aborted by deny-mode post-conditions: 103/103;
   - the low-P attack on two books side by side: without the fix P falls to 146 and a seller of
     1M MIA is paid 0 STX; with it P stays above 1e9 and they are paid 2,042.49 STX: 106/106;
   - `bots/redeem-arb.mjs` and `bots/claim-bot.mjs` with their own plans and post-conditions: 40/40.
@@ -225,18 +226,19 @@ cap). The number of sellers does not matter, and the
 partial-fill, rescale and dust branches cost the same as a sell-out.
 
 Measured on a mainnet fork with real MIA
-([stxer](https://stxer.xyz/simulations/mainnet/69b75eddc1997322b666e46314b60d52),
+([stxer](https://stxer.xyz/simulations/mainnet/0af0775dc0587d34b2db092412dbe537),
 `simulations/stxer-ccd015-pool-costs.mjs`), against the epoch 4.x tenure limits (runtime
 5,000,000,000; 30,000 reads; 200 MB read; 15,000 writes; 15 MB written):
 
 | Call | Reads | Writes | Read bytes | Write bytes | Runtime | Largest share |
 | --- | --- | --- | --- | --- | --- | --- |
-| `clear`, all 50 pools sell out | 277 | 107 | 64,465 | 12,341 | 871,819 | 0.92% (reads) |
-| `clear`, 49 pools sell out, pool 0 partly | 277 | 107 | 64,447 | 12,341 | 873,507 | 0.92% (reads) |
-| `clear`, all pools empty | 71 | 5 | 42,623 | 90 | 252,436 | 0.24% (reads) |
-| `claim-many`, 50 sellers | 356 | 151 | 58,562 | 9,151 | 1,647,335 | 1.19% (reads) |
-| `deposit`, new position | 16 | 4 | 45,311 | 313 | 67,011 | 0.05% (reads) |
-| `claim-for`, one seller (activation fork) | 13 | 4 | 35,287 | 331 | 72,949 | 0.04% (reads) |
+| `clear`, all 50 pools sell out | 277 | 107 | 64,915 | 12,341 | 872,269 | 0.92% (reads) |
+| `clear`, 49 pools sell out, pool 0 partly | 277 | 107 | 64,897 | 12,341 | 873,957 | 0.92% (reads) |
+| `clear`, all pools empty | 71 | 5 | 43,073 | 90 | 252,886 | 0.24% (reads) |
+| `claim-many`, 50 sellers | 356 | 151 | 59,012 | 9,151 | 1,647,785 | 1.19% (reads) |
+| `deposit`, new position | 16 | 4 | 45,761 | 313 | 67,461 | 0.05% (reads) |
+| `move` (MIA out and back; one-week fork) | 26 | 7 | 56,652 | 469 | 98,305 | 0.09% (reads) |
+| `claim-for`, one seller (activation fork) | 12 | 4 | 35,647 | 198 | 67,128 | 0.04% (reads) |
 
 Before this branch's cost pass (the PR 15 merge) a full clear took 476 reads and 157 writes and
 `claim-many` 703 reads and 249 writes. Moving the developer pay out and the seller count and

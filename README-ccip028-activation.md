@@ -13,7 +13,7 @@ The governance discussion is [citycoins/governance#53](https://github.com/cityco
 | Deploy order | Source | SHA-256 | Purpose |
 | --- | --- | --- | --- |
 | 1. Developer pay | `contracts/extensions/ccd015-dev-pay-mia.clar` | `bf7bd7f6cbfd43af4c0f30e89a68be8ba9910e427aacd0ae84af8d7aa401b396` | Receives the first 20M MIA the book buys; from Bitcoin block 1,006,600 pays them half to each developer. No admin, not a DAO extension |
-| 2. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `66bc78fe4d067b7f8535a57dd02a3c4283853880e55a13663315b7eb0074b1ec` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction; sends the first 20M MIA to the developer-pay contract and burns the rest |
+| 2. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `0eaeeaf6c4ab57d53ab068bd036f155d1cafcf40a6ecc64f7d3f393f9ddc31cd` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction; sends the first 20M MIA to the developer-pay contract and burns the rest |
 | 3. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601` | Converts treasury sBTC through Jing and forwards STX only to the book |
 | 4. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `a6adb9a7e7fda118d2e9e558b3345a5afae524c5755109409ecd3286686e2377` | Activates the book and vault through the existing DAO |
 
@@ -44,7 +44,9 @@ book.
   seller is paid the clearing pool's price; the clearing pool fills pro-rata. The first epoch
   opens with activation's `update-par`, a full week before the first clear.
 - The last day before the close is a freeze: deposits and moves to a cheaper pool only, no
-  withdrawals. Sellers claim their STX at any time, or anyone claims for them (`claim-for`,
+  withdrawals. A `move` sends the seller's MIA out and back, so wallets and bots add a
+  post-condition on the seller's MIA (and the book's) for it, as for a deposit: a contract the
+  seller calls cannot move their position unseen. Sellers claim their STX at any time, or anyone claims for them (`claim-for`,
   `claim-many`: the STX only goes to the owner).
 - Cost: a clear that fills all 50 pools uses 0.92% of a tenure's read limit, its largest share,
   and `claim-many` for 50 sellers 1.19% (mainnet fork; see the spec's Costs section). The cost
@@ -219,10 +221,10 @@ Source hashes are emitted into `tests/.build/activation/source-hashes.json`.
 
 ## Mainnet-fork activation rehearsal
 
-[stxer run: ff7f4ad3957cca1f463cdc1943b917ab](https://stxer.xyz/simulations/mainnet/ff7f4ad3957cca1f463cdc1943b917ab) — **71/71 checks passed**
+[stxer run: 53cf991a099f85a3dbe6de06b5f6b6aa](https://stxer.xyz/simulations/mainnet/53cf991a099f85a3dbe6de06b5f6b6aa) — **71/71 checks passed**
 (2026-12-21, `node simulations/stxer-ccip028-activation.mjs`, stxer 0.13).
-Parent Stacks block **9770467**, hash
-`0xbc3e93b376ad563bea6d8c6deda3db40385e3e764beafa57196e87cce3042424`; the result artifact
+Parent Stacks block **9773642**, hash
+`0xdb299f245641dfb2a13c268abaf34289d4cf49894f7983deed8ab2b9d25fb30f`; the result artifact
 ([result.json](simulations/results/ccip028-activation/result.json)) records the full block metadata,
 source hashes, signed Pyth updates and transaction receipts.
 

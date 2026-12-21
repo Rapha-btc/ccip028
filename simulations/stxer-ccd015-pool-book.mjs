@@ -3,6 +3,9 @@
 //
 //   1. Four fresh sellers, funded with real MIA, deposit 300,000 MIA each into
 //      pools 10, 20, 30 and 40; every refused call returns its exact error.
+//      A move sends the MIA to the seller and back, so in deny mode it needs
+//      the seller's MIA post-condition: a bait contract that moves a seller
+//      to the cheapest pool is aborted, a move with the post-conditions works.
 //   2. A real STX holder sends STX to the vault (standing in for sBTC
 //      proceeds) and fuel-fair-book moves it to the book: at pool 20's price,
 //      enough for pools 45, 40 and 30 and half of pool 20.
@@ -20,7 +23,7 @@
 //   7. Epoch 2 is open: the pool-20 seller withdraws its unsold MIA.
 // Unsigned simulated senders; nothing is broadcast.
 // Run from the repo root: node simulations/stxer-ccd015-pool-book.mjs
-import { getAddressFromPrivateKey } from '@stacks/transactions';
+import { getAddressFromPrivateKey, Pc, PostConditionMode } from '@stacks/transactions';
 import { harness, proposal, Cl, DEP, BOOK, DEV_PAY, VAULT, MIA, TREASURY, MINING_TREASURY, CALLER, SELLER, STX_HOLDER, STX_SEND, clearSplit } from './_ccip028-fork.mjs';
 import { readBook, readPosition, clearLocal, poolPrice, PAR_SCALE } from '../bots/_chain.mjs';
 
@@ -30,11 +33,13 @@ const fresh = (i) => getAddressFromPrivateKey(`b${i}`.repeat(32) + '01', 'mainne
 const SELLERS = [[fresh(1), 10], [fresh(2), 20], [fresh(3), 30], [fresh(4), 40]];
 const LATE = fresh(5), AMOUNT = M(300000), LATE_AMOUNT = M(100000);
 const RECALL = 'test-pool-recall-stx';
+// a contract the seller is lured into calling: it moves their position to the cheapest pool
+const BAIT = ['sim-bait-move', '(define-public (claim-airdrop) (contract-call? .ccd015-redemption-book-mia-stx move u49))\n'];
 const u = Cl.uint, P = Cl.principal;
 const miaOf = (who) => `(unwrap-panic (contract-call? '${MIA} get-balance '${who}))`;
 
 async function main() {
-  await h.setup({ offset: 50, extra: [STX_SEND, [RECALL, proposal(['(contract-call? .ccd015-redemption-book-mia-stx dao-recall-stx)'])]] });
+  await h.setup({ offset: 50, extra: [STX_SEND, BAIT, [RECALL, proposal(['(contract-call? .ccd015-redemption-book-mia-stx dao-recall-stx)'])]] });
   const reader = h.reader();
   h.report.fixtures.push(`Fresh sellers funded with real MIA by ${SELLER}; ${STX_HOLDER} sends STX to the vault for the book.`);
   const book0 = await readBook(reader, BOOK);
@@ -61,8 +66,16 @@ async function main() {
   await h.call('clear before the close -> (err u15032)', CALLER, BOOK, 'clear', [], '(err u15032)');
   for (const [fn, args] of [['set-paused', [Cl.bool(true)]], ['set-min-deposit', [u(1)]], ['update-par', []], ['dao-recall-stx', []]])
     await h.call(`stranger ${fn} -> (err u15000)`, CALLER, BOOK, fn, args, '(err u15000)');
-  await h.call('the pool-10 seller moves to pool 11 and back (open window)', A, BOOK, 'move', [u(11)]);
-  await h.call('back to pool 10', A, BOOK, 'move', [u(10)]);
+  // a move sends the MIA to the seller and back: in deny mode it needs the
+  // seller's MIA post-condition, so a contract the seller calls cannot move it unseen
+  const denyNone = { mode: PostConditionMode.Deny, pcs: [] };
+  const moveOk = { mode: PostConditionMode.Deny, pcs: [Pc.principal(A).willSendEq(AMOUNT).ft(MIA, 'miamicoin'), Pc.principal(BOOK).willSendEq(AMOUNT).ft(MIA, 'miamicoin')] };
+  await h.call('a bait contract moves the seller to pool 49, deny mode, no post-condition -> aborted', A, `${DEP}.${BAIT[0]}`, 'claim-airdrop', [], h.pcAborted, denyNone);
+  await h.read('the position stays in pool 10', BOOK, `(get pool (unwrap-panic (get-position '${A})))`, 'u10');
+  await h.call('a direct move without the post-condition, deny mode -> aborted', A, BOOK, 'move', [u(11)], h.pcAborted, denyNone);
+  await h.call('the pool-10 seller moves to pool 11 and back (open window, deny mode, MIA out and back)', A, BOOK, 'move', [u(11)], h.ok, moveOk);
+  await h.read('the seller keeps its MIA balance (0 outside the book)', MIA, `(get-balance '${A})`, '(ok u0)');
+  await h.call('back to pool 10', A, BOOK, 'move', [u(10)], h.ok, moveOk);
 
   // ---- 2. the budget, through the vault ----
   const p20 = poolPrice(par, 20);

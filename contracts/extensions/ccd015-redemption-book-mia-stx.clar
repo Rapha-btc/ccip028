@@ -376,6 +376,13 @@
       (asserts! (> mia u0) ERR_NO_POSITION)
       (asserts! (not (is-eq pool from)) ERR_SAME_POOL)
       (asserts! (or (not (is-frozen)) (> pool from)) ERR_FROZEN)
+      ;; The MIA goes to the owner and straight back, so a move needs the
+      ;; owner's post-condition on MIA, as `deposit` does: a contract the owner
+      ;; calls cannot move their position unseen.
+      (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" mia))
+        (try! (contract-call? MIA_TOKEN_V2 transfer mia current-contract owner none))
+      ))
+      (try! (contract-call? MIA_TOKEN_V2 transfer mia owner current-contract none))
       (finish owner held mia pool mia mia)
       (release (get ustx held))
       (print {
