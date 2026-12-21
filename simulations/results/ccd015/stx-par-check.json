@@ -4,8 +4,8 @@
   "checks": [
     {
       "label": "book source pinned (tests/source-hashes.json)",
-      "actual": "6d78f353563cf4da87f72a6670eba68a4e78a1a750bf90f6b9adb5a68e0626c4",
-      "expected": "6d78f353563cf4da87f72a6670eba68a4e78a1a750bf90f6b9adb5a68e0626c4",
+      "actual": "66bc78fe4d067b7f8535a57dd02a3c4283853880e55a13663315b7eb0074b1ec",
+      "expected": "66bc78fe4d067b7f8535a57dd02a3c4283853880e55a13663315b7eb0074b1ec",
       "pass": true
     },
     {
@@ -112,7 +112,7 @@
     },
     {
       "label": "proposal executed by base-dao",
-      "actual": "(some u265842)",
+      "actual": "(some u265862)",
       "expected": "(v) => v.startsWith('(some u')",
       "pass": true
     },
@@ -154,34 +154,34 @@
     },
     {
       "label": "get-info",
-      "actual": "(tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981978) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-burned-mia u0) (total-spent-ustx u0))",
+      "actual": "(tuple (budget-ustx u0) (calculated-par (some u204249)) (closes-at u981999) (epoch u1) (frozen false) (min-deposit u100000000000) (owed-ustx u0) (par-scaled u204249) (paused false) (total-bought-mia u0) (total-burned-mia u0) (total-spent-ustx u0) (total-to-dev-mia u0))",
       "expected": "(v) => v.includes(`(par-scaled u${par})`) && v.includes(`(calculated-par (some u${par}))`)",
       "pass": true
     }
   ],
   "fixtures": [],
   "sourceHashes": {
-    "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "6d78f353563cf4da87f72a6670eba68a4e78a1a750bf90f6b9adb5a68e0626c4"
+    "contracts/extensions/ccd015-redemption-book-mia-stx.clar": "66bc78fe4d067b7f8535a57dd02a3c4283853880e55a13663315b7eb0074b1ec"
   },
   "dropped": [
     "get-native-price (miner-commit price): the STX book has no oracle; asks are uSTX and compare directly with par.",
     "below-par? with a sats ask and a native price: replaced by price pools relative to the committed par (pool-price).",
     "get-par-ustx-per-1m-mia round-trip of a hardcoded PAR_SCALED constant: par is no longer a constant; it is committed by update-par from calculate-par, checked in step 4."
   ],
-  "forkHeight": 9769712,
-  "simulationId": "cb28c31c104b4fd67880ae5113460572",
-  "url": "https://stxer.xyz/simulations/mainnet/cb28c31c104b4fd67880ae5113460572",
+  "forkHeight": 9771073,
+  "simulationId": "00d661fb80dd28e1ad7b0e7b43d5ff3e",
+  "url": "https://stxer.xyz/simulations/mainnet/00d661fb80dd28e1ad7b0e7b43d5ff3e",
   "forkTip": {
     "synthetic": false,
-    "stacks_height": 9769712,
-    "burn_height": 980970,
-    "coinbase_height": 265842,
-    "block_time": 1797793273,
-    "burn_block_time": 1797793273,
-    "index_block_hash": "7c44bb5a320009a1585eb12892aff31252e521db58469b9cc7265f8909720d2f",
-    "consensus_hash": "116131aff381d01646e33b2fce29573c946c0059",
-    "burn_header_hash": "0000000000000000000027b9cdf4570a6073e71f3e3840c49c27207f67180aac",
-    "sortition_id": "b9e13cc34458b4b74a80f6c00aa8d242df400cbf1af688c98bfdedf8d8132948",
+    "stacks_height": 9771073,
+    "burn_height": 980991,
+    "coinbase_height": 265862,
+    "block_time": 1797809608,
+    "burn_block_time": 1797809608,
+    "index_block_hash": "b63a4065b8e761b227b24175738f21a4e8b558386e894daf4b42c13e6b5307df",
+    "consensus_hash": "c412de0e7c2893e2faa0888f9e2fcf1c97eecf7b",
+    "burn_header_hash": "00000000000000000001f8dbeccca6da06e55ce25d061e5807731c3aa692464e",
+    "sortition_id": "3d0b28bb2e8b1c7b8eadd4770ecd37938148353de70dabcb3a3a92624704459b",
     "epoch": "4.1"
   },
   "nodeReads": {

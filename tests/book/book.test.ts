@@ -164,16 +164,22 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   eq(cleared.value.spent.value, 4000n * price(10) / PS);
   eq(cleared.value['price-scaled'].value, price(10));
   const paid = 1000n * price(10) / PS;
-  // all 4,000 fit under the developers' cap (4,500 at test scale): kept, not burned
+  // all 4,000 fit under the developers' cap (4,500 at test scale): they go to
+  // the developer-pay contract, none is burned
+  const devPay = `${admin}.ccd015-dev-pay-mia`;
+  const payDevs = () => sim.callPublicFn('ccd015-dev-pay-mia', 'pay-devs', [], dave);
   const burned = () => sim.callReadOnlyFn('mock-mia', 'get-burned', [], admin).result.value as bigint;
   eq(read('get-info').value['total-burned-mia'].value, 0n);
+  eq(read('get-info').value['total-to-dev-mia'].value, 4000n);
   eq(burned(), 0n);
-  err(call('pay-devs', [], dave), 15016); // not vested yet
+  eq(w.mia(devPay), 4000n);
+  eq((sim.callReadOnlyFn('ccd015-dev-pay-mia', 'get-info', [], admin).result as any).value.held.value, 4000n);
+  err(payDevs(), 15016); // not vested yet
   eq(w.num('owed-ustx'), 4n * paid);
   eq(w.num('budget-ustx'), 0n);
   eq(w.num('epoch'), 2n);
   eq(w.num('closes-at'), h() + 1008n);
-  eq(w.mia(w.book), 6000n); // 2,000 unsold + 4,000 for the developers
+  eq(w.mia(w.book), 2000n); // the 2,000 unsold; the 4,000 bought left for the developer-pay contract
   assert.deepEqual(w.position(carol), { pool: 49n, mia: 0n, ustx: paid });
   assert.deepEqual(w.position(bob), { pool: 30n, mia: 0n, ustx: paid });
   assert.deepEqual(w.position(alice), { pool: 10n, mia: 1000n, ustx: paid });
@@ -233,13 +239,23 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   // the cap fills: 500 more for the developers, the other 500 are burned
   eq(w.info()['total-burned-mia'].value, 500n);
   eq(burned(), 500n);
-  // vested: anyone pays the developers, half each; sellers' unsold MIA stays
+  eq(w.mia(devPay), 4500n);
+  eq(w.info()['total-to-dev-mia'].value, 4500n);
+  // vested: anyone pays the developers, half each; the book is not involved
   const devs = ['SP3PG1594FP1PS252REV00W2SB08VQ0PTZRJ872SG', 'SP3ESHH5K4RDSN7Z0CE1X4S674FT85HZW7DAR1HT0'];
   const bookMia = w.mia(w.book);
-  ok(call('pay-devs', [], dave));
+  ok(payDevs());
   for (const dev of devs) eq(w.mia(dev), 2250n);
-  eq(w.mia(w.book), bookMia - 4500n);
-  err(call('pay-devs', [], dave), 15016); // nothing left to pay
+  eq(w.mia(devPay), 0n);
+  eq(w.mia(w.book), bookMia);
+  err(payDevs(), 15017); // nothing left to pay
+  // MIA sent straight to it is paid out too; a single micro-MIA waits
+  ok(sim.callPublicFn('mock-mia', 'transfer', [u(1), Cl.principal(dave), Cl.principal(devPay), Cl.none()], dave));
+  err(payDevs(), 15017);
+  ok(sim.callPublicFn('mock-mia', 'transfer', [u(2), Cl.principal(dave), Cl.principal(devPay), Cl.none()], dave));
+  ok(payDevs());
+  eq(w.mia(devs[0]), 2251n);
+  eq(w.mia(devs[1]), 2252n);
 
   // ---- epoch 3: the budget left covers part of pool 30 -----------------------
   const left = w.num('budget-ustx');

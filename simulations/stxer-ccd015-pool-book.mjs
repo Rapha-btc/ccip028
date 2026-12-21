@@ -21,7 +21,7 @@
 // Unsigned simulated senders; nothing is broadcast.
 // Run from the repo root: node simulations/stxer-ccd015-pool-book.mjs
 import { getAddressFromPrivateKey } from '@stacks/transactions';
-import { harness, proposal, Cl, DEP, BOOK, VAULT, MIA, TREASURY, MINING_TREASURY, CALLER, SELLER, STX_HOLDER, STX_SEND, clearSplit } from './_ccip028-fork.mjs';
+import { harness, proposal, Cl, DEP, BOOK, DEV_PAY, VAULT, MIA, TREASURY, MINING_TREASURY, CALLER, SELLER, STX_HOLDER, STX_SEND, clearSplit } from './_ccip028-fork.mjs';
 import { readBook, readPosition, clearLocal, poolPrice, PAR_SCALE } from '../bots/_chain.mjs';
 
 const h = harness(process.env.SIM_RESULTS_DIR || 'simulations/results/ccd015-pool-book');
@@ -91,12 +91,13 @@ async function main() {
   const acquired = want.fills.reduce((x, f) => x + f, 0n);
   h.check('the clear bought what the local rule says', h.uint(cleared.result.match(/acquired u\d+/)[0]).toString(), acquired.toString());
   const split = clearSplit(cleared);
-  h.check('all of it goes to the developers (under 20M MIA), none is burned', `${split.toDev} ${split.burned}`, `${acquired} 0`);
+  h.check('all of it goes to the developer-pay contract (under 20M MIA), none is burned', `${split.toDev} ${split.burned}`, `${acquired} 0`);
   h.check('the real supply does not change', h.uint(await h.read('MIA supply after', MIA, '(get-total-supply)')).toString(), supply0.toString());
   await h.read('total burned stays 0', BOOK, '(get total-burned-mia (get-info))', 'u0');
-  await h.read('the book holds it for the developers', BOOK, '(var-get dev-held)', `u${acquired}`);
-  h.check('the MIA stays in the book', h.uint(await h.read('book MIA after', MIA, `(get-balance '${BOOK})`)).toString(), mia0.toString());
-  await h.call('pay-devs before the vesting block -> (err u15016)', CALLER, BOOK, 'pay-devs', [], '(err u15016)');
+  await h.read('the book counts it as developer pay', BOOK, '(get total-to-dev-mia (get-info))', `u${acquired}`);
+  await h.read('the developer-pay contract holds it', MIA, `(get-balance '${DEV_PAY})`, `(ok u${acquired})`);
+  h.check('it left the book', h.uint(await h.read('book MIA after', MIA, `(get-balance '${BOOK})`)).toString(), (mia0 - acquired).toString());
+  await h.call('pay-devs before the vesting block -> (err u15016)', CALLER, DEV_PAY, 'pay-devs', [], '(err u15016)');
   const spent = want.fills.reduce((x, f, t) => x + (f * want.price) / PAR_SCALE, 0n);
   await h.read('owed = what the clear spent', BOOK, '(get owed-ustx (get-info))', `u${spent}`);
   await h.read('epoch 2 opens for a week', BOOK, '{ e: (get epoch (get-info)), c: (get closes-at (get-info)) }', `(tuple (c u${closes + 1008n}) (e u2))`);

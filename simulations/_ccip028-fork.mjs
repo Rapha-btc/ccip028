@@ -25,8 +25,10 @@ export const SBTC = 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token';
 export const MIA = 'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2';
 export const MARKET = `${JING}.markets-sbtc-stx-jing-v6-5`;
 export const BOOK_NAME = 'ccd015-redemption-book-mia-stx', VAULT_NAME = 'ccd016-swap-vault-mia-v2';
+export const DEV_PAY_NAME = 'ccd015-dev-pay-mia';
 export const PROPOSAL_NAME = 'ccip028-activate-mia-fair-redemption';
 export const BOOK = `${DEP}.${BOOK_NAME}`, VAULT = `${DEP}.${VAULT_NAME}`, PROPOSAL = `${DEP}.${PROPOSAL_NAME}`;
+export const DEV_PAY = `${DEP}.${DEV_PAY_NAME}`;
 export const APPROVERS = ['SP7DGES13508FHRWS1FB0J3SZA326FP6QRMB6JDE', 'SP3YYGCGX1B62CYAH4QX7PQE63YXG7RDTXD8BQHJQ',
   'SPN4Y5QPGQA8882ZXW90ADC2DHYXMSTN8VAR8C3X', 'SP2R0DQYR7XHD161SH2GK49QRP1YSV7HE9JSG7W6G', 'SP372JVX6EWE2M0XPA84MWZYRRG2M6CAC4VVC12V1'];
 export const CALLER = 'SP102V8P0F7JX67ARQ77WEA3D3CFB5XW39REDT0AM';
@@ -127,7 +129,7 @@ export function harness(outDir) {
       await h.call(`${label}: approver signal ${i + 1}`, who, DIRECT, 'direct-execute', [Cl.principal(proposal)], `(ok u${i + 1})`);
     await h.read(`${label}: executed`, BASE, `(executed-at '${proposal})`, function recorded(v) { return v.startsWith('(some u'); });
   };
-  // deploy book + vault + ccip028 (+ extra contracts) and run CCIP-028
+  // deploy dev pay + book + vault + ccip028 (+ extra contracts) and run CCIP-028
   h.setup = async function setup({ extra = [], offset = 600 } = {}) {
     const tip = (await h.json(`${NODE}/extended/v1/block?limit=1`)).results[0];
     // a parent older than real time (offset Stacks blocks) keeps live Lazer
@@ -135,7 +137,7 @@ export function harness(outDir) {
     const height = Number(process.env.SIM_BLOCK_HEIGHT || tip.height - offset);
     report.parentHeight = height;
     report.fixtures.push('Unsigned simulated senders; nothing is broadcast.');
-    const files = [[BOOK_NAME, `contracts/extensions/${BOOK_NAME}.clar`], [VAULT_NAME, `contracts/extensions/${VAULT_NAME}.clar`],
+    const files = [[DEV_PAY_NAME, `contracts/extensions/${DEV_PAY_NAME}.clar`], [BOOK_NAME, `contracts/extensions/${BOOK_NAME}.clar`], [VAULT_NAME, `contracts/extensions/${VAULT_NAME}.clar`],
       [PROPOSAL_NAME, `contracts/proposals/${PROPOSAL_NAME}.clar`]];
     let builder = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(height).withSender(DEP);
     report.fixtures.push(routerV6Note(height));
@@ -154,7 +156,7 @@ export function harness(outDir) {
     const res = await getSimulationResult(h.sid);
     let n = 0;
     for (const step of res.steps) if (step.Result?.Transaction) check(`deploy #${n++}`, decode(step), function deployed(v) { return v === 'true' || v === '(ok true)'; });
-    check('deploy receipts (book + vault + ccip028 + extra)', n, 3 + extra.length);
+    check('deploy receipts (dev pay + book + vault + ccip028 + extra)', n, 4 + extra.length);
     await h.signal3('CCIP-028', PROPOSAL);
     await h.read('vault is an extension', BASE, `(is-extension '${VAULT})`, 'true');
     await h.read('ccd013 is off', BASE, `(is-extension 'SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.ccd013-burn-to-exit-mia)`, 'false');

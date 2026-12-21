@@ -13,7 +13,7 @@ from pathlib import Path
 
 TESTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TESTS / 'lib'))
-from sources import BOOK, contract, project, replace_all, replace_form, write_project
+from sources import BOOK, DEV_PAY, contract, project, replace_all, replace_form, write_project
 
 HERE = Path(__file__).resolve().parent
 DEPLOYER = 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM'
@@ -32,16 +32,22 @@ def main():
         # Rendezvous does not advance burn blocks: a week-long epoch would
         # never close. tests/book walks the real epoch and freeze.
         ('(define-constant EPOCH_LENGTH u1008)', '(define-constant EPOCH_LENGTH u0)'),
-        # the developers are vested from the start, so pay-devs is reachable
-        ('(define-constant DEV_VESTS_AT u1006600)', '(define-constant DEV_VESTS_AT u0)'),
     ], BOOK)
     source = replace_form(source, '(define-read-only (is-frozen)', '(define-read-only (is-frozen) false)')
     source = replace_form(source, '(define-public (is-dao-or-extension)',
                           f"(define-public (is-dao-or-extension) (ok (asserts! (is-eq tx-sender '{DEPLOYER}) ERR_UNAUTHORIZED)))")
-    files = {BOOK: source + '\n' + (HERE / 'invariants.clar').read_text()}
+    dev_pay, dev_digest = contract(DEV_PAY)
+    files = {
+        DEV_PAY: replace_all(dev_pay, [
+            ("'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2", '.mock-mia'),
+            # the developers are vested from the start, so pay-devs is reachable
+            ('(define-constant DEV_VESTS_AT u1006600)', '(define-constant DEV_VESTS_AT u0)'),
+        ], DEV_PAY),
+        BOOK: source + '\n' + (HERE / 'invariants.clar').read_text(),
+    }
     for name in ['extension-trait', 'mock-mia', 'mock-mia-v1', 'sip-010-trait']:
         files[name] = (TESTS / 'harness/fixtures' / f'{name}.clar').read_text()
-    write_project(project('fuzz-book'), files, {BOOK: digest})
+    write_project(project('fuzz-book'), files, {BOOK: digest, DEV_PAY: dev_digest})
 
 
 if __name__ == '__main__':

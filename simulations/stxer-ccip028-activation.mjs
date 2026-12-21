@@ -21,9 +21,9 @@ const SBTC = 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token';
 const MIA = 'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2';
 const DIA = 'SP1G48FZ4Y7JY8G2Z0N51QTCYGBQ6F4J43J77BQC0.dia-oracle';
 const MARKET = `${JING}.markets-sbtc-stx-jing-v6-5`;
-const BOOK_NAME = 'ccd015-redemption-book-mia-stx', VAULT_NAME = 'ccd016-swap-vault-mia-v2';
+const BOOK_NAME = 'ccd015-redemption-book-mia-stx', VAULT_NAME = 'ccd016-swap-vault-mia-v2', DEV_PAY_NAME = 'ccd015-dev-pay-mia';
 const PROPOSAL_NAME = 'ccip028-activate-mia-fair-redemption';
-const BOOK = `${DEP}.${BOOK_NAME}`, VAULT = `${DEP}.${VAULT_NAME}`, PROPOSAL = `${DEP}.${PROPOSAL_NAME}`;
+const BOOK = `${DEP}.${BOOK_NAME}`, VAULT = `${DEP}.${VAULT_NAME}`, PROPOSAL = `${DEP}.${PROPOSAL_NAME}`, DEV_PAY = `${DEP}.${DEV_PAY_NAME}`;
 const APPROVERS = ['SP7DGES13508FHRWS1FB0J3SZA326FP6QRMB6JDE', 'SP3YYGCGX1B62CYAH4QX7PQE63YXG7RDTXD8BQHJQ',
   'SPN4Y5QPGQA8882ZXW90ADC2DHYXMSTN8VAR8C3X', 'SP2R0DQYR7XHD161SH2GK49QRP1YSV7HE9JSG7W6G', 'SP372JVX6EWE2M0XPA84MWZYRRG2M6CAC4VVC12V1'];
 const CALLER = 'SP102V8P0F7JX67ARQ77WEA3D3CFB5XW39REDT0AM';
@@ -82,7 +82,7 @@ async function main() {
   report.parentBlock = block;
   report.fixtures.push('Unsigned simulated senders; no real approvals or asset transfers.',
     '289 synthetic burn blocks at one second each; tests the full 288-block window, not two days of market evolution.');
-  const files = [`contracts/extensions/${BOOK_NAME}.clar`, `contracts/extensions/${VAULT_NAME}.clar`, `contracts/proposals/${PROPOSAL_NAME}.clar`];
+  const files = [`contracts/extensions/${DEV_PAY_NAME}.clar`, `contracts/extensions/${BOOK_NAME}.clar`, `contracts/extensions/${VAULT_NAME}.clar`, `contracts/proposals/${PROPOSAL_NAME}.clar`];
   let builder = SimulationBuilder.new({ stacksNodeAPI: NODE }).useBlockHeight(height).withSender(DEP);
   report.fixtures.push(routerV6Note(height));
   report.sourceHashes[`${ROUTER_V6_ID} (live)`] = ROUTER_V6_SHA;
@@ -90,16 +90,16 @@ async function main() {
     const source = fs.readFileSync(file, 'utf8');
     const hash = sha256(source); report.sourceHashes[file] = hash;
     check(`pinned ${file} (tests/source-hashes.json)`, hash, PINS[file]);
-    if (i === 1) check(`vault binds ${ROUTER_V6}`, source.includes(`'${ROUTER_V6_ID})`), true);
-    if (i === 2) check('proposal leeway is 10%', source.includes('set-leeway-bps u1000)'), true);
-    builder = builder.addContractDeploy({ contract_name: [BOOK_NAME, VAULT_NAME, PROPOSAL_NAME][i], source_code: source });
+    if (i === 2) check(`vault binds ${ROUTER_V6}`, source.includes(`'${ROUTER_V6_ID})`), true);
+    if (i === 3) check('proposal leeway is 10%', source.includes('set-leeway-bps u1000)'), true);
+    builder = builder.addContractDeploy({ contract_name: [DEV_PAY_NAME, BOOK_NAME, VAULT_NAME, PROPOSAL_NAME][i], source_code: source });
   }
   sid = await builder.run(); report.simulationId = sid; report.url = `https://stxer.xyz/simulations/mainnet/${sid}`;
   console.log(report.url); save();
   const setup = await getSimulationResult(sid); report.setup = setup;
   let i = 0;
   for (const step of setup.steps) if (step.Result?.Transaction) check(`deploy ${files[i++]}`, decode(step), (v) => v === 'true' || v === '(ok true)');
-  check('3 deploy receipts (book + vault + proposal)', i, 3);
+  check('4 deploy receipts (dev pay + book + vault + proposal)', i, 4);
   report.initialTip = await getSimulationTip(sid);
   await read('Direct Execute enabled', BASE, `(is-extension '${DIRECT})`, 'true');
   await read('ccd013 enabled before activation', BASE, `(is-extension 'SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.ccd013-burn-to-exit-mia)`, 'true');
@@ -180,11 +180,13 @@ async function main() {
   const cleared = await call('permissionless clear', CALLER, BOOK, 'clear');
   const supplyAfter = uint(await read('MIA supply after the clear', MIA, '(get-total-supply)'));
   const split = clearSplit(cleared);
-  check('the acquired MIA is kept for the developers (under 20M MIA), none is burned', `${split.toDev} ${split.burned}`, `${acquired} 0`);
+  check('the acquired MIA goes to the developer-pay contract (under 20M MIA), none is burned', `${split.toDev} ${split.burned}`, `${acquired} 0`);
   check('the real token supply does not change', supplyAfter.toString(), supplyBefore.toString());
   await read('book burn accounting', BOOK, '(get total-burned-mia (get-info))', 'u0');
-  await read('held for the developers', BOOK, '(var-get dev-held)', `u${acquired}`);
-  check('the MIA stays in the book', uint(await read('book MIA after the clear', MIA, `(get-balance '${BOOK})`)).toString(), bookMia.toString());
+  await read('the book counts it as developer pay', BOOK, '(get total-to-dev-mia (get-info))', `u${acquired}`);
+  await read('the developer-pay contract holds it', MIA, `(get-balance '${DEV_PAY})`, `(ok u${acquired})`);
+  check('it left the book', uint(await read('book MIA after the clear', MIA, `(get-balance '${BOOK})`)).toString(), (bookMia - acquired).toString());
+  await call('pay-devs before the vesting block -> (err u15016)', CALLER, DEV_PAY, 'pay-devs', [], '(err u15016)');
   await read('owed to sellers = the STX the clear spent', BOOK, '(get owed-ustx (get-info))', `u${spend}`);
   await read('epoch 2 opened', BOOK, '{ epoch: (get epoch (get-info)), closes-at: (get closes-at (get-info)) }', `(tuple (closes-at u${closes + 1008n}) (epoch u2))`);
   const sellerBefore = uint(await read('seller STX before claiming', BOOK, `(stx-get-balance '${SELLER})`));

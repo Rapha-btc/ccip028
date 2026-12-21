@@ -4,8 +4,8 @@
   "checks": [
     {
       "label": "proposal source unchanged (sha256 pinned)",
-      "actual": "df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0",
-      "expected": "df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0",
+      "actual": "a6adb9a7e7fda118d2e9e558b3345a5afae524c5755109409ecd3286686e2377",
+      "expected": "a6adb9a7e7fda118d2e9e558b3345a5afae524c5755109409ecd3286686e2377",
       "pass": true
     },
     {
@@ -262,7 +262,7 @@
     },
     {
       "label": "permissionless fund-from-treasury (500 sats)",
-      "actual": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u500) (batch-start (some u980773)) (opened true)))))",
+      "actual": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u500) (batch-start (some u980983)) (opened true)))))",
       "expected": "(v) => String(v).startsWith('(ok')",
       "pass": true
     },
@@ -280,8 +280,8 @@
     },
     {
       "label": "L508 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u500) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u500) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u500) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u500) (vault-stx u0))",
       "pass": true
     },
     {
@@ -292,8 +292,8 @@
     },
     {
       "label": "L399 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u500) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u500) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u500) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u500) (vault-stx u0))",
       "pass": true
     },
     {
@@ -304,14 +304,14 @@
     },
     {
       "label": "fund-from-treasury 100000 (< MIN_RESTART_SATS) joins the open batch",
-      "actual": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100000) (batch-start (some u980773)) (opened false)))))",
+      "actual": "(ok (tuple (notification \"fund-from-treasury\") (payload (tuple (amount u100000) (batch-start (some u980983)) (opened false)))))",
       "expected": "(v) => ok(v) && v.includes('(opened false)')",
       "pass": true
     },
     {
       "label": "vault 100500 sats, same batch clock",
-      "actual": "(tuple (b u100500) (s (some u980773)))",
-      "expected": "(tuple (b u100500) (s (some u980773)))",
+      "actual": "(tuple (b u100500) (s (some u980983)))",
+      "expected": "(tuple (b u100500) (s (some u980983)))",
       "pass": true
     },
     {
@@ -322,8 +322,8 @@
     },
     {
       "label": "L501 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
       "pass": true
     },
     {
@@ -334,8 +334,8 @@
     },
     {
       "label": "L534 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
       "pass": true
     },
     {
@@ -346,8 +346,8 @@
     },
     {
       "label": "L682 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
       "pass": true
     },
     {
@@ -382,8 +382,8 @@
     },
     {
       "label": "L541 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
       "pass": true
     },
     {
@@ -418,13 +418,13 @@
     },
     {
       "label": "L694 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u383392) (parked u0) (pending none) (resting u0) (treasury-sbtc u0) (vault-sbtc u100500) (vault-stx u0))",
       "pass": true
     },
     {
       "label": "permissionless jing-place (whole balance)",
-      "actual": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u100500) (floor u21465628103790)))))",
+      "actual": "(ok (tuple (notification \"jing-place\") (payload (tuple (amount u100500) (floor u21824706247802)))))",
       "expected": "(v) => String(v).startsWith('(ok')",
       "pass": true
     },
@@ -454,8 +454,8 @@
     },
     {
       "label": "L623 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u0) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u0) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u0) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u0) (vault-stx u0))",
       "pass": true
     },
     {
@@ -490,8 +490,8 @@
     },
     {
       "label": "L573 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u0) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u0) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u0) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u0) (vault-stx u0))",
       "pass": true
     },
     {
@@ -532,8 +532,8 @@
     },
     {
       "label": "L577 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
       "pass": true
     },
     {
@@ -568,8 +568,8 @@
     },
     {
       "label": "L695 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
       "pass": true
     },
     {
@@ -604,8 +604,8 @@
     },
     {
       "label": "L696 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u30000) (vault-stx u0))",
       "pass": true
     },
     {
@@ -676,8 +676,8 @@
     },
     {
       "label": "L702 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
       "pass": true
     },
     {
@@ -706,8 +706,8 @@
     },
     {
       "label": "L756 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
       "pass": true
     },
     {
@@ -736,8 +736,8 @@
     },
     {
       "label": "L1041 nothing moved",
-      "actual": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
-      "expected": "(tuple (batch-start (some u980773)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
+      "actual": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
+      "expected": "(tuple (batch-start (some u980983)) (book-stx u0) (last-router-swap u0) (market-sbtc u483892) (parked u0) (pending none) (resting u100500) (treasury-sbtc u0) (vault-sbtc u1000000) (vault-stx u0))",
       "pass": true
     }
   ],
@@ -855,17 +855,17 @@
   ],
   "sourceHashes": {
     "ccd016-swap-vault-mia-v2": "c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601",
-    "ccd015-redemption-book-mia-stx": "fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad",
-    "ccip028-activate-mia-fair-redemption": "df4e3bf741a64c674fc57bb8e3d109e050cfa78679b3c701df9338e1f88bf7d0",
+    "ccd015-redemption-book-mia-stx": "66bc78fe4d067b7f8535a57dd02a3c4283853880e55a13663315b7eb0074b1ec",
+    "ccip028-activate-mia-fair-redemption": "a6adb9a7e7fda118d2e9e558b3345a5afae524c5755109409ecd3286686e2377",
     "swap-router-sbtc-stx-jing-v6-1": "live 9a047f84ecede795beca93453b65474963ee25bb76d05b6d2ce69b13b8ebdb5c (block 9589964)",
     "markets-sbtc-stx-jing-v6-5": "2e838afd3bac2e3de72f9e512912231c57c1c1f2120d41a6772ebbb4ed18b96f",
-    "sim-neg-v-1": "c1a8b1877fcf21c720f6f0fe1a2aa80abc7f12f8114ea3f2795b310cde6f90e1",
-    "sim-neg-v-2": "c2bb4d3cf26f8ad82fcbe57d12f8009b9dbf0871b7ccc769389cf07c8359e193",
-    "sim-neg-v-3": "acb52e736058f86b675927c2a679331e82e5826d121532f6503efca917d68b3b",
-    "sim-neg-v-4": "c1aa4b74f0f9c206c1d41fcfcf0b153c47d6f0f79b026a624d5e9f772d96086f",
-    "sim-neg-v-5": "a918cbf59730d828b7b1b9af8762c2280981d64d92c4db6066113b400888904a",
-    "sim-neg-v-6": "fbe4f52f82392427503a958d1f0b6657c6c1424465ab7b546e3279ee70101d44",
-    "sim-neg-v-7": "aa9c77a0d9033503299d765383c9dc2458f55da4101a1d023493b7d98e04f5f2"
+    "sim-neg-v-1": "e0750f20428ede7c470853e462707d38016b1dc0c0b5e50f5692df71fc8a82e9",
+    "sim-neg-v-2": "d0d31323efee0f9cd7f870b9f6bae5b588c01452c5f4da9c6fe49ff98fd2d812",
+    "sim-neg-v-3": "240f22cbdcd2ab1aa5744e37093e868014725887e559e16c9cfeff84ef856d5e",
+    "sim-neg-v-4": "db813ccb2f731a608b89658f76bbaea5a41248ede512b95beb3db02ce3a8bfc8",
+    "sim-neg-v-5": "6db99ef42c44de9835958f5ee6223ecdb4b768cb71cb30b4f2bbf9b92a767197",
+    "sim-neg-v-6": "0a88a1082ea42e17baa55e729f1ce65ef3d916b1d13ef18b9ea0738c276a1c58",
+    "sim-neg-v-7": "72c0126a0fc14e35bc9219e157cb620c836fb8734d45469d4afd0c9d24003bfb"
   },
   "fixtures": [
     "Unsigned simulated senders; nothing is broadcast.",
@@ -877,25 +877,25 @@
   ],
   "passed": 123,
   "total": 123,
-  "simulationId": "5bd454744b621702f07056dc317f5fd6",
-  "url": "https://stxer.xyz/simulations/mainnet/5bd454744b621702f07056dc317f5fd6",
-  "forkHeight": 9758922,
+  "simulationId": "bf75dc08c75a1dcd61c7ae9a415639b4",
+  "url": "https://stxer.xyz/simulations/mainnet/bf75dc08c75a1dcd61c7ae9a415639b4",
+  "forkHeight": 9770520,
   "initialTip": {
     "synthetic": false,
-    "stacks_height": 9758922,
-    "burn_height": 980773,
-    "coinbase_height": 265706,
-    "block_time": 1797670795,
-    "burn_block_time": 1797670795,
-    "index_block_hash": "e4ef294084a689be0737cf5f6bfc757a3da164ab5913e919180c8bd88055ec56",
-    "consensus_hash": "aa3c8b33ac62549680e1fafaacc4b678f8d50060",
-    "burn_header_hash": "000000000000000000015e87e072d0c97cac37ada500dfc015e3e1f3d2af3d32",
-    "sortition_id": "13ef6ade6d6575a6abaf634a46c31d7ff102d0560d8ba41724e01748df9f333f",
+    "stacks_height": 9770520,
+    "burn_height": 980983,
+    "coinbase_height": 265854,
+    "block_time": 1797802359,
+    "burn_block_time": 1797802359,
+    "index_block_hash": "de924f59489dde26bb04780c08d0241acb5d1483a6d20d30c2dbaa6fdef1264d",
+    "consensus_hash": "118bdbfb72e376ab269d577060427938825453f9",
+    "burn_header_hash": "000000000000000000000e0d921a3c6f639acc2df20fd7a735a6fa901e28f19c",
+    "sortition_id": "afc8a68ce703f21a77d8c35ea85869ab28fca57c6dc91fa871aaff660873f476",
     "epoch": "4.1"
   },
   "diaSide": {
-    "dia": "23511352929227",
-    "lazer": "23844237654480",
+    "dia": "24061378543327",
+    "lazer": "24242951450229",
     "arm": "L1041"
   }
 }

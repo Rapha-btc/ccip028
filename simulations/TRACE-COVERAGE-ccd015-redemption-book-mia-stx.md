@@ -1,8 +1,8 @@
 # Trace coverage: ccd015-redemption-book-mia-stx
 
-From `simulations/trace-coverage.mjs` on 2026-12-19, source at contracts/extensions/ccd015-redemption-book-mia-stx.clar at d038b62: 25 simulations, 998 transactions (41 without a trace), every evaluated expression read from the stxer debug traces.
+From `simulations/trace-coverage.mjs` on 2026-12-21, source at contracts/extensions/ccd015-redemption-book-mia-stx.clar (sha256 `66bc78fe4d06…`): 26 simulations, 1085 transactions (43 without a trace), every evaluated expression read from the stxer debug traces.
 
-The 25 simulations are the stxer forks of the 22 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from the tracked `results/`). A sim counts only where it deployed the exact pinned bytes. The forks start after Bitcoin block 979,500 (Epoch 4.1), so the sources ran as Clarity 7. The regenerate command writes the tool output only, without this paragraph:
+The 26 simulations are the stxer forks of the 23 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from the tracked `results/`). A sim counts only where it deployed the exact pinned bytes. The forks start after Bitcoin block 979,500 (Epoch 4.1), so the sources ran as Clarity 7. The regenerate command writes the tool output only, without this paragraph:
 
 ```sh
 IDS=$(git ls-files simulations/results | xargs grep -hoE 'mainnet/[0-9a-f]{32}' | sed 's#.*/##' | sort -u | paste -sd,)
@@ -12,84 +12,81 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redempt
 
 | metric | value |
 |---|---|
-| expressions executed / total | 467 / 635 (73.5%) |
-| code lines touched / total | 336 / 441 (76.2%) |
-| function body lines touched / total (top-level definitions excluded) | 336 / 385 (87.3%) |
-| branch nodes (if / match / asserts! / try! / unwrap! family; guard arms = pass and fail) | 67: 31 full, 32 partial, 4 never reached |
+| expressions executed / total | 568 / 738 (77.0%) |
+| code lines touched / total | 416 / 531 (78.3%) |
+| function body lines touched / total (top-level definitions excluded) | 416 / 455 (91.4%) |
+| branch nodes (if / match / asserts! / try! / unwrap! family; guard arms = pass and fail) | 75: 40 full, 31 partial, 4 never reached |
 
-## Branches with one arm never taken (32)
+## Branches with one arm never taken (31)
 
 | line | function | kind | state |
 |---|---|---|---|
-| 192 | dao-recall-stx | try! | one arm (pass only, fail never) |
-| 193 | dao-recall-stx | try! | one arm (pass only, fail never) |
-| 208 | set-min-deposit | asserts! | one arm (pass only, fail never) |
-| 220 | update-par | unwrap! | one arm (pass only, fail never) |
-| 222 | update-par | asserts! | one arm (pass only, fail never) |
-| 252 | deposit | asserts! | one arm (pass only, fail never) |
-| 253 | deposit | asserts! | one arm (pass only, fail never) |
-| 257 | deposit | try! | one arm (pass only, fail never) |
-| 286 | withdraw | asserts! | one arm (pass only, fail never) |
-| 290 | withdraw | try! | one arm (pass only, fail never) |
-| 293 | withdraw | asserts! | one arm (pass only, fail never) |
-| 294 | withdraw | try! | one arm (pass only, fail never) |
-| 295 | withdraw | try! | one arm (pass only, fail never) |
-| 318 | move | asserts! | one arm (pass only, fail never) |
-| 319 | move | asserts! | one arm (pass only, fail never) |
-| 320 | move | asserts! | one arm (pass only, fail never) |
-| 322 | move | try! | one arm (pass only, fail never) |
-| 326 | move | asserts! | one arm (pass only, fail never) |
-| 358 | claim-for | try! | one arm (pass only, fail never) |
-| 387 | clear | asserts! | one arm (pass only, fail never) |
-| 388 | clear | asserts! | one arm (pass only, fail never) |
-| 414 | clear | try! | one arm (pass only, fail never) |
-| 415 | clear | try! | one arm (pass only, fail never) |
-| 448 | pool-price | if | one arm (then only) |
-| 537 | calculate-par | if | one arm (else only) |
-| 563 | get-mia-total-supply | unwrap-panic | one arm (pass only, fail never) |
-| 567 | get-mia-total-supply | unwrap-panic | one arm (pass only, fail never) |
-| 596 | claim-step | match | one arm (then only) |
-| 682 | compounded | if | one arm (then only) |
-| 724 | settle | try! | one arm (pass only, fail never) |
-| 725 | settle | try! | one arm (pass only, fail never) |
-| 884 | apply-fill | if | one arm (then only) |
+| 232 | dao-recall-stx | try! | one arm (pass only, fail never) |
+| 233 | dao-recall-stx | try! | one arm (pass only, fail never) |
+| 248 | set-min-deposit | asserts! | one arm (pass only, fail never) |
+| 260 | update-par | unwrap! | one arm (pass only, fail never) |
+| 263 | update-par | asserts! | one arm (pass only, fail never) |
+| 295 | deposit | asserts! | one arm (pass only, fail never) |
+| 296 | deposit | asserts! | one arm (pass only, fail never) |
+| 302 | deposit | try! | one arm (pass only, fail never) |
+| 332 | withdraw | asserts! | one arm (pass only, fail never) |
+| 334 | withdraw | try! | one arm (pass only, fail never) |
+| 339 | withdraw | asserts! | one arm (pass only, fail never) |
+| 341 | withdraw | try! | one arm (pass only, fail never) |
+| 342 | withdraw | try! | one arm (pass only, fail never) |
+| 368 | move | asserts! | one arm (pass only, fail never) |
+| 369 | move | asserts! | one arm (pass only, fail never) |
+| 371 | move | try! | one arm (pass only, fail never) |
+| 375 | move | asserts! | one arm (pass only, fail never) |
+| 376 | move | asserts! | one arm (pass only, fail never) |
+| 422 | claim-one | try! | one arm (pass only, fail never) |
+| 447 | clear | asserts! | one arm (pass only, fail never) |
+| 448 | clear | asserts! | one arm (pass only, fail never) |
+| 478 | clear | try! | one arm (pass only, fail never) |
+| 479 | clear | try! | one arm (pass only, fail never) |
+| 609 | calculate-par | if | one arm (else only) |
+| 635 | get-mia-total-supply | unwrap-panic | one arm (pass only, fail never) |
+| 639 | get-mia-total-supply | unwrap-panic | one arm (pass only, fail never) |
+| 672 | claim-step | match | one arm (then only) |
+| 703 | price-at | if | one arm (then only) |
+| 766 | compounded | if | one arm (then only) |
+| 808 | settle | try! | one arm (pass only, fail never) |
+| 809 | settle | try! | one arm (pass only, fail never) |
 
 ## Branch nodes never reached (4)
 
 | line | function | kind |
 |---|---|---|
-| 502 | get-position | match |
-| 522 | preview-clear | match |
-| 684 | compounded | if |
-| 892 | apply-fill | if |
+| 487 | clear | try! |
+| 488 | clear | try! |
+| 574 | get-position | match |
+| 594 | preview-clear | match |
 
 ## Uncovered code lines by function
 
 | function | lines |
 |---|---|
-| (top) | 39, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 58, 59, 61, 65, 68, 70, 74, 79, 82, 83, 84, 86, 88, 89, 92, 93, 95, 99, 100, 102, 105, 106, 110, 112, 113, 118, 119, 120, 121, 122, 126, 127, 128, 129, 130, 133, 134, 135, 136, 137, 138, 139 |
-| apply-fill | 891, 892, 893, 894, 895, 896, 897, 901, 902, 903, 904, 905 |
-| get-info | 574, 575, 576, 577, 578, 580, 581, 582, 583, 584, 585, 586 |
-| preview-clear | 514, 515, 516, 518, 519, 520, 521, 522, 523, 524 |
-| get-position | 502, 503, 504, 505, 506, 508 |
-| compounded | 684, 685, 686 |
-| get-pool | 490, 491 |
-| callback | 160 |
-| get-par-ustx | 456 |
-| get-par-ustx-per-1m-mia | 461 |
-| get-pools | 497 |
+| (top) | 40, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 62, 66, 69, 71, 75, 80, 83, 84, 85, 87, 88, 89, 90, 93, 94, 97, 98, 99, 100, 101, 102, 103, 104, 108, 109, 111, 118, 119, 123, 124, 126, 129, 130, 134, 136, 137, 144, 145, 146, 147, 148, 149, 150, 151, 152, 157, 158, 159, 160, 161, 163, 167, 168, 169, 170, 171, 172, 173, 174, 175 |
+| get-info | 646, 647, 648, 649, 650, 652, 653, 654, 655, 656, 657, 658, 659, 660, 662 |
+| preview-clear | 586, 587, 588, 590, 591, 592, 593, 594, 595, 596 |
+| get-position | 574, 575, 576, 577, 578, 580 |
+| clear | 487, 488 |
+| get-pool | 562, 563 |
+| callback | 197 |
+| get-par-ustx | 528 |
+| get-par-ustx-per-1m-mia | 533 |
+| get-pools | 569 |
 
 ## Expressions not executed, by function
 
 | function | expressions |
 |---|---|
-| (top) | 106 |
-| apply-fill | 13 |
-| get-info | 12 |
+| (top) | 117 |
+| get-info | 18 |
+| get-position | 9 |
 | preview-clear | 9 |
-| compounded | 8 |
-| get-position | 7 |
 | get-pool | 5 |
+| clear | 4 |
 | get-par-ustx | 3 |
 | get-par-ustx-per-1m-mia | 3 |
 | callback | 1 |
@@ -99,81 +96,85 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd015-redempt
 
 | sim | txs | before | after |
 |---|---|---|---|
-| `0f1ca80f` | 34 | 0 | 0 |
-| `161a0e6a` | 18 | 0 | 122 |
-| `184b6cb1` | 14 | 122 | 122 |
-| `1bc418aa` | 49 | 122 | 122 |
-| `3e2076e0` | 10 | 122 | 122 |
-| `43fa824d` | 22 | 122 | 122 |
-| `4a6926ce` | 14 | 122 | 611 |
-| `5bd45474` | 78 | 611 | 611 |
-| `60cb3d34` | 10 | 611 | 611 |
-| `683fcc38` | 26 | 611 | 611 |
-| `6df0feee` | 15 | 611 | 611 |
-| `790f9258` | 14 | 611 | 611 |
-| `827027b8` | 18 | 611 | 637 |
-| `88c74274` | 28 | 637 | 789 |
-| `8abbff19` | 10 | 789 | 789 |
-| `a57b51ee` | 150 | 789 | 789 |
-| `a9f1a843` | 212 | 789 | 831 |
-| `b2acaccb` | 31 | 831 | 831 |
-| `b37d65e2` | 46 | 831 | 865 |
-| `b3a95827` | 20 | 865 | 866 |
-| `bfa8d4d6` | 29 | 866 | 866 |
-| `c3624026` | 6 | 866 | 866 |
-| `de822348` | 49 | 866 | 866 |
-| `ec62dc49` | 21 | 866 | 866 |
-| `f72b599e` | 74 | 866 | 866 |
+| `00d661fb` | 6 | 0 | 80 |
+| `0164d4ec` | 15 | 80 | 125 |
+| `0c2915b9` | 11 | 125 | 125 |
+| `1c2b57b2` | 21 | 125 | 161 |
+| `2401338b` | 15 | 161 | 161 |
+| `46b1acd1` | 73 | 161 | 860 |
+| `494d006f` | 11 | 860 | 860 |
+| `534ab9d9` | 150 | 860 | 860 |
+| `5760df30` | 19 | 860 | 860 |
+| `69b75edd` | 213 | 860 | 926 |
+| `7bb6e240` | 22 | 926 | 926 |
+| `8012ddc0` | 15 | 926 | 931 |
+| `9551781c` | 49 | 931 | 931 |
+| `98435f05` | 29 | 931 | 931 |
+| `99ca5634` | 48 | 931 | 1088 |
+| `9aacd884` | 31 | 1088 | 1088 |
+| `a55926a3` | 28 | 1088 | 1088 |
+| `a71f96e3` | 49 | 1088 | 1088 |
+| `af5b69e9` | 74 | 1088 | 1088 |
+| `b0581bf7` | 26 | 1088 | 1088 |
+| `bf75dc08` | 78 | 1088 | 1088 |
+| `bf75fb1e` | 15 | 1088 | 1088 |
+| `d5c307c5` | 11 | 1088 | 1088 |
+| `f590af8d` | 34 | 1088 | 1088 |
+| `fc703ac5` | 22 | 1088 | 1088 |
+| `ff7f4ad3` | 20 | 1088 | 1088 |
 
 ## Provenance and trace diagnostics
 
-source contracts/extensions/ccd015-redemption-book-mia-stx.clar at d038b62, sha256 `fd682c8853c9928dad52be88842a206efdfaa5d1fcea51545d4b2f930d60c8ad`. Only deployments with that exact code are counted.
+source contracts/extensions/ccd015-redemption-book-mia-stx.clar at 88c9087, sha256 `66bc78fe4d067b7f8535a57dd02a3c4283853880e55a13663315b7eb0074b1ec`. Only deployments with that exact code are counted.
 
 | item | count |
 |---|---|
-| transactions | 998 |
-| no trace returned by stxer | 41 |
+| transactions | 1085 |
+| no trace returned by stxer | 43 |
 | trace decode errors | 0 |
-| calls to a counted market instance | 178 |
+| calls to a counted market instance | 197 |
 | ... of which without a trace | 0 |
 | ... of which decode errors | 0 |
 
 | sim | counted instances |
 |---|---|
-| `0f1ca80f` | ccd015-redemption-book-mia-stx |
-| `161a0e6a` | ccd015-redemption-book-mia-stx |
-| `184b6cb1` | ccd015-redemption-book-mia-stx |
-| `1bc418aa` | ccd015-redemption-book-mia-stx |
-| `3e2076e0` | ccd015-redemption-book-mia-stx |
-| `43fa824d` | ccd015-redemption-book-mia-stx |
-| `4a6926ce` | ccd015-redemption-book-mia-stx |
-| `5bd45474` | ccd015-redemption-book-mia-stx |
-| `60cb3d34` | ccd015-redemption-book-mia-stx |
-| `683fcc38` | ccd015-redemption-book-mia-stx |
-| `6df0feee` | ccd015-redemption-book-mia-stx |
-| `790f9258` | ccd015-redemption-book-mia-stx |
-| `827027b8` | ccd015-redemption-book-mia-stx |
-| `88c74274` | ccd015-redemption-book-mia-stx |
-| `8abbff19` | ccd015-redemption-book-mia-stx |
-| `a57b51ee` | ccd015-redemption-book-mia-stx |
-| `a9f1a843` | ccd015-redemption-book-mia-stx |
-| `b2acaccb` | ccd015-redemption-book-mia-stx |
-| `b37d65e2` | ccd015-redemption-book-mia-stx |
-| `b3a95827` | ccd015-redemption-book-mia-stx |
-| `bfa8d4d6` | none |
-| `c3624026` | ccd015-redemption-book-mia-stx |
-| `de822348` | ccd015-redemption-book-mia-stx |
-| `ec62dc49` | ccd015-redemption-book-mia-stx |
-| `f72b599e` | ccd015-redemption-book-mia-stx |
+| `00d661fb` | ccd015-redemption-book-mia-stx |
+| `0164d4ec` | ccd015-redemption-book-mia-stx |
+| `0c2915b9` | ccd015-redemption-book-mia-stx |
+| `1c2b57b2` | ccd015-redemption-book-mia-stx |
+| `2401338b` | ccd015-redemption-book-mia-stx |
+| `46b1acd1` | ccd015-redemption-book-mia-stx |
+| `494d006f` | ccd015-redemption-book-mia-stx |
+| `534ab9d9` | ccd015-redemption-book-mia-stx |
+| `5760df30` | ccd015-redemption-book-mia-stx |
+| `69b75edd` | ccd015-redemption-book-mia-stx |
+| `7bb6e240` | ccd015-redemption-book-mia-stx |
+| `8012ddc0` | ccd015-redemption-book-mia-stx |
+| `9551781c` | ccd015-redemption-book-mia-stx |
+| `98435f05` | none |
+| `99ca5634` | ccd015-redemption-book-mia-stx |
+| `9aacd884` | ccd015-redemption-book-mia-stx |
+| `a55926a3` | ccd015-redemption-book-mia-stx |
+| `a71f96e3` | ccd015-redemption-book-mia-stx |
+| `af5b69e9` | ccd015-redemption-book-mia-stx |
+| `b0581bf7` | ccd015-redemption-book-mia-stx |
+| `bf75dc08` | ccd015-redemption-book-mia-stx |
+| `bf75fb1e` | ccd015-redemption-book-mia-stx |
+| `d5c307c5` | ccd015-redemption-book-mia-stx |
+| `f590af8d` | ccd015-redemption-book-mia-stx |
+| `fc703ac5` | ccd015-redemption-book-mia-stx |
+| `ff7f4ad3` | ccd015-redemption-book-mia-stx |
 
 | excluded deployment (name@hash) | sims |
 |---|---|
-| ccd015-redemption-book-mia-stx@b913115cd32e | 1 |
+| ccd015-dev-pay-mia@bf7bd7f6cbfd | 13 |
+| ccd015-redemption-book-mia-stx@ad3ed5578337 | 1 |
 | ccd016-swap-vault-mia-v2@5fea62878567 | 1 |
-| ccd016-swap-vault-mia-v2@c300ab4a5839 | 23 |
+| ccd016-swap-vault-mia-v2@c300ab4a5839 | 24 |
 | ccip-ccd016-dia-band-restore@b64ffa43801f | 1 |
 | ccip027-ccd016-dia-band-off@0c6f63f09035 | 1 |
-| ccip028-activate-mia-fair-redemption@df4e3bf741a6 | 14 |
+| ccip028-activate-mia-fair-redemption@a6adb9a7e7fd | 15 |
+| old-redemption-book@dc2ac4db703d | 1 |
 | sim-ccd015-update-par@1c5bb282b8ff | 1 |
 | sim-dao-proxy@160bef279362 | 1 |
 | sim-dao-proxy@1cc88a8bee4f | 1 |
@@ -186,20 +187,21 @@ source contracts/extensions/ccd015-redemption-book-mia-stx.clar at d038b62, sha2
 | sim-emergency-dao-proxy@e0a690594abf | 2 |
 | sim-neg-b-min-200k@7cd2a98aedfc | 1 |
 | sim-neg-b-par-first@1c5bb282b8ff | 1 |
-| sim-neg-v-1@c1a8b1877fcf | 1 |
-| sim-neg-v-2@c2bb4d3cf26f | 1 |
-| sim-neg-v-3@acb52e736058 | 1 |
-| sim-neg-v-4@c1aa4b74f0f9 | 1 |
-| sim-neg-v-5@a918cbf59730 | 1 |
-| sim-neg-v-6@fbe4f52f8239 | 1 |
-| sim-neg-v-7@aa9c77a0d903 | 1 |
+| sim-neg-v-1@e0750f20428e | 1 |
+| sim-neg-v-2@d0d31323efee | 1 |
+| sim-neg-v-3@240f22cbdcd2 | 1 |
+| sim-neg-v-4@db813ccb2f73 | 1 |
+| sim-neg-v-5@6db99ef42c44 | 1 |
+| sim-neg-v-6@0a88a1082ea4 | 1 |
+| sim-neg-v-7@72c0126a0fc1 | 1 |
 | sim-neg-v-band-1@1cb6b8835b4f | 1 |
 | sim-neg-v-dia-split@c568d1d37685 | 1 |
 | sim-neg-v-recall-empty@bded9a96b1b4 | 1 |
 | sim-neg-v-slippage-0@528a4e94970d | 1 |
 | sim-neg-v-spread-51@cec8a8bebf8c | 1 |
 | sim-neg-v-trim-500@68a6675e9d8f | 1 |
-| sim-stx-send@ee7fd5652ae8 | 5 |
+| sim-stx-send@ee7fd5652ae8 | 6 |
+| test-open-old-book@3c681f0759cd | 1 |
 | test-pool-recall-stx@70d483226f01 | 1 |
 | test-recall-fixed@b139bb0e9554 | 1 |
 | test-recall-plain@a4316bf7d4a0 | 1 |

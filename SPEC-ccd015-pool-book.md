@@ -69,8 +69,8 @@ one price.
 3. Every pool cheaper than the clearing pool fills completely, and the clearing pool by its share.
    **Everyone is paid the clearing pool's price**: `floor(f_t × p_clear / PAR_SCALE)` per pool.
    The total is at most the budget.
-4. The first 20M MIA bought are kept for the developers (see below); the rest is burned. The STX is credited to the pools (`owed-ustx += spent`); sellers
-   claim it.
+4. The first 20M MIA bought go to the developer-pay contract (see below); the rest is burned. The
+   STX is credited to the pools (`owed-ustx += spent`, and each pool's `owed`); sellers claim it.
 5. The next epoch closes `EPOCH_LENGTH` after the clear. A clear that buys nothing still succeeds,
    so the freeze always ends. A seller who wants out after the close can call `clear` themselves.
 
@@ -80,16 +80,24 @@ across addresses gains nothing.
 
 ### Developer pay
 
-The first 20M MIA the book buys are held for the two developers instead of being burned. From burn
-block 1,006,600 (about mid-June 2027) anyone can call `pay-devs`, which pays what is held so far,
-half each, until 20M in total. The STX paid to sellers does not change. `clear` prints `burned` and
-`to-dev` next to `acquired`.
+The first 20M MIA the book buys are not burned: `clear` sends them to a separate contract,
+`ccd015-dev-pay-mia`, deployed from the same address. The book keeps no state for it: it counts
+everything it ever bought (`total-bought-mia`), so what went to the developers is
+`min(total-bought-mia, 20M)` and the rest was burned. `clear` prints `burned` and `to-dev` next to
+`acquired`; `get-info` shows `total-to-dev-mia` and `total-burned-mia`. The STX paid to sellers
+does not change.
+
+`ccd015-dev-pay-mia` has no admin and no state. From burn block 1,006,600 (about mid-June 2027)
+anyone can call its `pay-devs`, which pays its whole MIA balance, half to rapha.btc and half to
+friedger.btc (`u15016` before that block, `u15017` with nothing to split). The addresses, the date
+and the cap are constants.
 
 ### Pro-rata accounting per pool
 
 Liquity's stability-pool scheme (product P, sum S), per pool:
 
-- Pool state: `mia` (unsold), `P` (starts at `PRECISION = 1e18`), `gen`, `scale`.
+- Pool state: `mia` (unsold), `P` (starts at `PRECISION = 1e18`), `gen`, `scale`, and for the
+  rounding crumbs below `sellers` and `owed`.
 - `sums[pool, gen, scale]` = S, the STX earned per unit of deposit, scaled by P.
 - Position: `amount`, a snapshot `p0`, `s0`, `gen`, `scale`, taken at its last change.
 - **Fill** `f` of `q` for `ustx`:
@@ -110,9 +118,11 @@ Liquity's stability-pool scheme (product P, sum S), per pool:
 - Rounding: `factor`, S and the gains all round down. So positions never claim more MIA than the
   pool holds, nor more STX than `owed-ustx`. The fuzz invariants check both.
 
-Rounding crumbs of STX: each pool counts its sellers and the STX it still owes them
-(`pool-dues`). Every seller is paid before leaving, so whatever a pool owes when its last seller
-leaves is rounding: it goes back to the budget (`owed-ustx` and `total-spent-ustx` go down by it).
+Rounding crumbs of STX: each pool counts its sellers and the STX credited to it and not claimed
+yet (`sellers` and `owed` in the pool's entry, so a clear or a claim updates them with the pool
+write it does anyway). Every seller is paid before leaving, so whatever a pool owes when its last
+seller leaves is rounding: it goes back to the budget (`owed-ustx` and `total-spent-ustx` go down
+by it).
 
 Bounds (uint128):
 - A deposit is at most 10M MIA (`MAX_PER_TRANSACTION`).
@@ -131,9 +141,10 @@ Bounds (uint128):
 | `claim-for (owner)` | anyone | pays `owner` its earned STX; the STX only goes to the owner (a claim bot after each clear) |
 | `claim-many (owners)` | anyone | `claim-for` up to 50 owners; owners without a position are skipped; returns the total paid |
 | `clear` | anyone | after the close |
-| `pay-devs` | anyone | from `DEV_VESTS_AT`: pays the developers the MIA held for them, half each (`u15016` before, or with nothing to pay) |
 | `update-par`, `set-min-deposit`, `set-paused`, `dao-recall-stx` | DAO | the recall sends `budget` only, never sellers' unclaimed STX, to the rewards treasury |
 | `get-position`, `get-pool`, `get-pools`, `pool-price`, `preview-clear`, `get-budget`, `is-frozen`, `get-info` | read-only | `preview-clear` shows what `clear` would do now |
+| `ccd015-dev-pay-mia`: `pay-devs` | anyone | from `DEV_VESTS_AT`: pays its MIA, half to each developer (`u15016` before, `u15017` with nothing to split) |
+| `ccd015-dev-pay-mia`: `get-info` | read-only | `held` and `vests-at` |
 
 Errors:
 - `u15000` unauthorized, `u15001` bad amount, `u15002` no position, `u15005` below minimum,
@@ -156,7 +167,7 @@ Errors:
 | Rounding drain | Everything rounds down; fuzz invariants on MIA and STX coverage. |
 | Dust and spam | No capacity to spam; the 10M MIA ceiling bounds the arithmetic. |
 
-## Costs
+## Trade-offs
 
 - Sellers are paid once a week (the epoch), and claim, or a claim bot claims for them
   (`bots/claim-bot.mjs` calls `claim-many` after each clear).
@@ -175,57 +186,71 @@ Errors:
   withdraw in the freeze, and everything clears.
 - A regression test replays the low-P attack: five weeks of clears that each leave 1 micro-MIA in a
   pool, then a 1M MIA sale, paid in full (it was paid 0 before the fix).
-- `npm run fuzz:book`: 8 invariants, 3 seeds × 1000 runs, 0 runtime errors:
+- `npm run fuzz:book`: 8 invariants, 5 seeds × 1000 runs, 0 runtime errors:
   - MIA conserved;
   - STX conserved;
   - owed covered by the balance and by the positions;
   - positions within the pools;
   - burns match the token;
   - state well-formed, P never under 1e9;
-  - the developers get at most 20M MIA;
+  - the developers get at most 20M MIA, and what the book sent equals what the developer-pay
+    contract holds plus what it paid out;
   - no STX stranded in a pool without sellers.
 - `npm run check` and the root `clarinet check` pass.
 - stxer mainnet forks (CCIP-028 executed by 3 real approvers; see
   [the sims README](simulations/README-ccip028-simulations.md)):
-  - activation, a vault cycle on the live Jing stack, and the first weekly clear: 67/67;
+  - activation, a vault cycle on the live Jing stack, and the first weekly clear: 71/71;
   - a week with five sellers in five pools: uniform price, a pro-rata marginal pool, the freeze,
-    a recall that leaves the sellers' STX, one `claim-many` for everyone: 95/95;
+    a recall that leaves the sellers' STX, one `claim-many` for everyone: 98/98;
   - the low-P attack on two books side by side: without the fix P falls to 146 and a seller of
-    1M MIA is paid 0 STX; with it P stays above 1e9 and they are paid 2,042.49 STX: 104/104;
-  - `bots/redeem-arb.mjs` and `bots/claim-bot.mjs` with their own plans and post-conditions: 38/38.
+    1M MIA is paid 0 STX; with it P stays above 1e9 and they are paid 2,042.49 STX: 106/106;
+  - `bots/redeem-arb.mjs` and `bots/claim-bot.mjs` with their own plans and post-conditions: 40/40.
     With 3,000 STX in the book and a rival in pool 5, the arbitrage bot deposits into pool 6,
     one step cheaper, and takes the whole budget: undercutting by one pool paid it more than
     joining the rival nearer par;
   - book and proposal negatives: 51/51;
-  - the costs below, with 50 fresh sellers holding real MIA, one in every pool: 237/237.
+  - the costs below, with 50 fresh sellers holding real MIA, one in every pool: 239/239;
+  - the DAO recall of the book's STX to the rewards treasury: 38/38.
 
 ## Costs
 
 `clear` reads every pool once to find the clearing pool, then reads and writes each pool it fills
-(the pool, its sum for the current generation and scale, what it owes its sellers). About 7 reads and 3 writes per filled
-pool, so the worst case is all 50 pools filled. The number of sellers does not matter, and the
+(the pool entry, which also carries its seller count and what it owes them, and its sum for the
+current generation and scale). About 4 reads and 2 writes per filled pool, so the worst case is
+all 50 pools filled. The walk reads par once, not once per pool. `claim-many` pays each seller
+and lowers `owed-ustx` once for the whole batch, so a claim costs the seller's position, its pool,
+two sums and the STX transfer. Keeping the developer pay in its own contract adds no state to the book: the
+clear that crosses 20M MIA costs the same as any other (one MIA transfer more while under the
+cap). The number of sellers does not matter, and the
 partial-fill, rescale and dust branches cost the same as a sell-out.
 
 Measured on a mainnet fork with real MIA
-([stxer](https://stxer.xyz/simulations/mainnet/668948b0753ce0af4313557a183707c6),
+([stxer](https://stxer.xyz/simulations/mainnet/69b75eddc1997322b666e46314b60d52),
 `simulations/stxer-ccd015-pool-costs.mjs`), against the epoch 4.x tenure limits (runtime
 5,000,000,000; 30,000 reads; 200 MB read; 15,000 writes; 15 MB written):
 
 | Call | Reads | Writes | Read bytes | Write bytes | Runtime | Largest share |
 | --- | --- | --- | --- | --- | --- | --- |
-| `clear`, all 50 pools sell out | 476 | 157 | 57,915 | 13,576 | 752,557 | 1.59% (reads) |
-| `clear`, 49 pools sell out, pool 0 partly | 476 | 157 | 57,897 | 13,576 | 754,188 | 1.59% (reads) |
-| `clear`, all pools empty | 121 | 5 | 39,893 | 90 | 209,942 | 0.40% (reads) |
-| `claim-many`, 50 sellers | 703 | 249 | 78,651 | 6,764 | 1,218,200 | 2.34% (reads) |
-| `deposit`, new position | 20 | 5 | 44,180 | 337 | 57,740 | 0.07% (reads) |
-| `claim-for`, one seller (activation fork) | 17 | 5 | 34,326 | 133 | 55,661 | 0.06% (reads) |
+| `clear`, all 50 pools sell out | 277 | 107 | 64,465 | 12,341 | 871,819 | 0.92% (reads) |
+| `clear`, 49 pools sell out, pool 0 partly | 277 | 107 | 64,447 | 12,341 | 873,507 | 0.92% (reads) |
+| `clear`, all pools empty | 71 | 5 | 42,623 | 90 | 252,436 | 0.24% (reads) |
+| `claim-many`, 50 sellers | 356 | 151 | 58,562 | 9,151 | 1,647,335 | 1.19% (reads) |
+| `deposit`, new position | 16 | 4 | 45,311 | 313 | 67,011 | 0.05% (reads) |
+| `claim-for`, one seller (activation fork) | 13 | 4 | 35,287 | 331 | 72,949 | 0.04% (reads) |
 
-- Reads are the binding dimension; runtime stays near 0.01%. Against the older 15,000-read limit
-  that the simulator still reports, a full clear is 3.2%.
+Before this branch's cost pass (the PR 15 merge) a full clear took 476 reads and 157 writes and
+`claim-many` 703 reads and 249 writes. Moving the developer pay out and the seller count and
+dues into the pool entry cut a clear to 326 reads; reading par once per walk, to 277. Lowering
+`owed-ustx` once per `claim-many` instead of once per seller cut it from 454 reads and 200
+writes to 356 and 151.
+
+- Reads are the binding dimension; runtime stays near 0.03%. Against the older 15,000-read limit
+  that the simulator still reports, a full clear is 1.8%.
 - Default miners stop adding contract calls to a block at 25% of the remaining tenure budget, so
   a full clear and a full `claim-many` fit in any block that has room for a contract call.
 - `tests/book/costs.test.ts` repeats the worst cases in simnet on every `npm test`, and fails above
-  2% of any limit for a clear, 2.5% for `claim-many`.
+  2% of any limit, above 300 reads or 120 writes for a full clear, and above 380 reads or 160
+  writes for `claim-many`.
 
 ## Not done yet
 

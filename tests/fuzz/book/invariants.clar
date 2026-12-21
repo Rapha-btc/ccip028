@@ -47,6 +47,10 @@
 (define-public (rv-reset-min)
   (ok (var-set min-deposit u1000)))
 
+;; the developer payout lives in its own contract; this lets the fuzzer reach it
+(define-public (rv-pay-devs)
+  (contract-call? .ccd015-dev-pay-mia pay-devs))
+
 ;; a deposit into a real pool, at or over the minimum and under the ceiling,
 ;; so it reaches the pool accounting instead of the argument guards
 (define-public (rv-deposit (pool uint) (amount uint))
@@ -67,7 +71,7 @@
 (define-private (rv-position-step (who principal) (acc { mia: uint, ustx: uint, ok: bool }))
   (match (map-get? positions who)
     pos {
-      mia: (+ (get mia acc) (compounded pos)),
+      mia: (+ (get mia acc) (compounded pos (get-pool-state (get pool pos)))),
       ustx: (+ (get ustx acc) (gain-of pos)),
       ok: (and (get ok acc) (> (get amount pos) u0) (< (get pool pos) POOL_COUNT) (> (get p pos) u0)),
     }
@@ -81,14 +85,14 @@
     (and acc (>= (get p state) SCALE_FACTOR) (<= (get p state) PRECISION))))
 
 ;; ============================================================================
-;; 1: MIA CONSERVATION. The book's MIA balance equals the MIA its pools hold
-;; plus what it holds for the developers: deposits move MIA in, withdrawals and
-;; pay-devs move it out, a clear burns what it buys past the developers' cap.
+;; 1: MIA CONSERVATION. The book's MIA balance equals the MIA its pools hold:
+;; deposits move MIA in, withdrawals move it out, a clear sends the first 20M
+;; it buys to the developer-pay contract and burns the rest.
 ;; ============================================================================
 
 (define-read-only (invariant-mia-conserved)
   (is-eq (unwrap-panic (contract-call? .mock-mia get-balance current-contract))
-         (+ (rv-pools-mia) (var-get dev-held))))
+         (rv-pools-mia)))
 
 ;; ============================================================================
 ;; 2: STX CONSERVATION. Claims paid sellers total-spent minus owed; recalls
@@ -120,7 +124,7 @@
 ;; ============================================================================
 
 (define-read-only (invariant-burned-matches-token)
-  (is-eq (var-get total-burned-mia) (contract-call? .mock-mia get-burned)))
+  (is-eq (get total-burned-mia (get-info)) (contract-call? .mock-mia get-burned)))
 
 ;; ============================================================================
 ;; 6: every stored position is live (amount > 0, a real pool, P0 > 0) and
@@ -131,12 +135,12 @@
   (and (get ok (rv-positions))
        (fold rv-pool-ok POOLS_CHEAPEST_FIRST true)))
 ;; ============================================================================
-;; 8: each pool's dues add up to what the book owes, its sellers are counted
+;; 8: the pools' `owed` add up to what the book owes, their sellers are counted
 ;; right, and a pool without sellers owes nothing (no stranded crumbs).
 ;; ============================================================================
 
 (define-private (rv-dues-step (pool uint) (acc { owed: uint, sellers: uint, ok: bool }))
-  (let ((dues (get-pool-dues pool)))
+  (let ((dues (get-pool-state pool)))
     {
       owed: (+ (get owed acc) (get owed dues)),
       sellers: (+ (get sellers acc) (get sellers dues)),
@@ -154,12 +158,15 @@
 
 ;; ============================================================================
 ;; 7: the developers get at most 20M MIA, nothing burns before that cap is
-;; full, and what was kept is either still held or was paid to them.
+;; full, and what went to the developer-pay contract is either still there or
+;; was paid to the two developers.
 ;; ============================================================================
 
 (define-read-only (invariant-dev-pay-capped)
-  (and (<= (var-get dev-total) DEV_MIA_TOTAL)
-       (or (is-eq (var-get total-burned-mia) u0) (is-eq (var-get dev-total) DEV_MIA_TOTAL))
-       (is-eq (- (var-get dev-total) (var-get dev-held))
-              (+ (unwrap-panic (contract-call? .mock-mia get-balance DEV_RAPHA))
-                 (unwrap-panic (contract-call? .mock-mia get-balance DEV_FRIEDGER))))))
+  (let ((info (get-info)))
+    (and (<= (get total-to-dev-mia info) DEV_MIA_TOTAL)
+         (or (is-eq (get total-burned-mia info) u0) (is-eq (get total-to-dev-mia info) DEV_MIA_TOTAL))
+         (is-eq (get total-to-dev-mia info)
+                (+ (unwrap-panic (contract-call? .mock-mia get-balance .ccd015-dev-pay-mia))
+                   (unwrap-panic (contract-call? .mock-mia get-balance 'SP3PG1594FP1PS252REV00W2SB08VQ0PTZRJ872SG))
+                   (unwrap-panic (contract-call? .mock-mia get-balance 'SP3ESHH5K4RDSN7Z0CE1X4S674FT85HZW7DAR1HT0)))))))

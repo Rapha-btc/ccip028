@@ -17,7 +17,7 @@
 // Unsigned simulated senders; nothing is broadcast.
 // Run from the repo root: node simulations/stxer-ccd015-pool-costs.mjs
 import { getAddressFromPrivateKey } from '@stacks/transactions';
-import { harness, Cl, DEP, BOOK, MIA, CALLER, SELLER, STX_HOLDER, STX_SEND } from './_ccip028-fork.mjs';
+import { harness, Cl, DEP, BOOK, DEV_PAY, MIA, CALLER, SELLER, STX_HOLDER, STX_SEND } from './_ccip028-fork.mjs';
 import { readBook, poolPrice, PAR_SCALE } from '../bots/_chain.mjs';
 
 const h = harness(process.env.SIM_RESULTS_DIR || 'simulations/results/ccd015-pool-costs');
@@ -82,9 +82,9 @@ async function main() {
   await send(`real holder sends the book ${budget2 - b2.budget} uSTX`, budget2 - b2.budget, BOOK);
   await h.toClose('epoch 2');
   const supply0 = h.uint(await h.read('MIA supply before', MIA, '(get-total-supply)'));
-  const dev0 = h.uint(await h.read('dev-held before', BOOK, '(var-get dev-held)'));
+  const dev0 = h.uint(await h.read('developer-pay MIA before', MIA, `(get-balance '${DEV_PAY})`));
   const c2 = cost('clear: all 50 pools sell out', await h.call('a stranger clears epoch 2', CALLER, BOOK, 'clear'));
-  h.check('the whole book is kept for the developers (under 20M MIA)', (h.uint(await h.read('dev-held after', BOOK, '(var-get dev-held)')) - dev0).toString(), total2.toString());
+  h.check('the whole book goes to the developer-pay contract (under 20M MIA)', (h.uint(await h.read('developer-pay MIA after', MIA, `(get-balance '${DEV_PAY})`)) - dev0).toString(), total2.toString());
   h.check('nothing is burned: the real supply does not change', h.uint(await h.read('MIA supply after', MIA, '(get-total-supply)')).toString(), supply0.toString());
   const m2 = cost('claim-many: 50 sold-out sellers', await h.call('a stranger claim-many for all fifty again', CALLER, BOOK, 'claim-many', [Cl.list(SELLERS.map(P))]));
   await h.read('every position is gone', BOOK, `(get-position '${SELLERS[0]})`, 'none');
@@ -94,7 +94,7 @@ async function main() {
   const c3 = cost('clear: all pools empty', await h.call('a stranger clears an empty epoch 3', CALLER, BOOK, 'clear'));
 
   // ---- the budget ----
-  for (const [label, c, max] of [['clear, 50 pools filled', c2, 2], ['clear, 49 + 1 partly', c1, 2], ['claim-many, 50', m1, 2.5], ['claim-many, 50 sold out', m2, 2.5], ['clear, empty', c3, 1], ['deposit', first, 0.2]])
+  for (const [label, c, max] of [['clear, 50 pools filled', c2, 1.5], ['clear, 49 + 1 partly', c1, 1.5], ['claim-many, 50', m1, 2], ['claim-many, 50 sold out', m2, 2], ['clear, empty', c3, 1], ['deposit', first, 0.2]])
     h.check(`${label}: under ${max}% of every tenure limit`, +c.percent.toFixed(3), (v) => v < max);
   h.check('a full clear costs more than an empty one', c2.read_count > c3.read_count, true);
   h.done();

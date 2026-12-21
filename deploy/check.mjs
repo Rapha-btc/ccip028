@@ -1,8 +1,8 @@
 // Mainnet checks for the CCIP-028 deployment, read-only (nothing is signed or sent):
 //   node deploy/check.mjs <DEPLOYER>
 // The stage follows from the chain:
-//   predeploy  the three contract names are free at DEPLOYER
-//   deployed   book, vault and proposal are deployed; the proposal has not executed
+//   predeploy  the four contract names are free at DEPLOYER
+//   deployed   dev pay, book, vault and proposal are deployed; the proposal has not executed
 //   activated  base-dao has executed the proposal
 // Every stage checks the local sources against tests/source-hashes.json, the
 // live Jing market and router the vault binds (deployed bytes pinned), and the
@@ -28,9 +28,9 @@ const LIVE = {
 // the five approvers known at the time of writing; the count must reach the threshold
 const APPROVERS = ['SP7DGES13508FHRWS1FB0J3SZA326FP6QRMB6JDE', 'SP3YYGCGX1B62CYAH4QX7PQE63YXG7RDTXD8BQHJQ',
   'SPN4Y5QPGQA8882ZXW90ADC2DHYXMSTN8VAR8C3X', 'SP2R0DQYR7XHD161SH2GK49QRP1YSV7HE9JSG7W6G', 'SP372JVX6EWE2M0XPA84MWZYRRG2M6CAC4VVC12V1'];
-const FILES = Object.keys(PINS); // book, vault, proposal (deploy order)
+const FILES = Object.keys(PINS); // dev pay, book, vault, proposal (deploy order)
 const name = (f) => f.split('/').pop().replace(/\.clar$/, '');
-const [BOOK, VAULT, PROPOSAL] = ['ccd015-redemption-book-mia-stx', 'ccd016-swap-vault-mia-v2', 'ccip028-activate-mia-fair-redemption'].map((n) => `${DEPLOYER}.${n}`);
+const [DEV_PAY, BOOK, VAULT, PROPOSAL] = ['ccd015-dev-pay-mia', 'ccd015-redemption-book-mia-stx', 'ccd016-swap-vault-mia-v2', 'ccip028-activate-mia-fair-redemption'].map((n) => `${DEPLOYER}.${n}`);
 // what the proposal sets (contracts/proposals/ccip028-activate-mia-fair-redemption.clar)
 const ACTIVATION = { 'window-blocks': 288n, 'leeway-bps': 1000n, 'slippage-bps': 100n, 'max-chunk-sats': 1000000n, 'maker-spread-bps': 1n,
   'dia-band-bps': 1000n, 'router-cooldown-blocks': 1n, 'no-pyth-slippage-bps': 1000n, 'pyth-fee-budget': 0n };
@@ -112,12 +112,12 @@ console.log(`\n# stage: ${stage}`);
 if (stage === 'predeploy') {
   const acct = await fetchJson(`/v2/accounts/${DEPLOYER}?proof=0`);
   const ustx = BigInt(acct.balance);
-  check(`deployer holds at least ${MIN_DEPLOYER_USTX / 1000000n} STX for the three deploys`, ustx >= MIN_DEPLOYER_USTX, `${Number(ustx) / 1e6} STX, nonce ${acct.nonce}`);
+  check(`deployer holds at least ${MIN_DEPLOYER_USTX / 1000000n} STX for the four deploys`, ustx >= MIN_DEPLOYER_USTX, `${Number(ustx) / 1e6} STX, nonce ${acct.nonce}`);
   for (const f of FILES) check(`${DEPLOYER}.${name(f)} is free`, deployed[f] === null);
 } else {
   for (const f of FILES) {
     const id = `${DEPLOYER}.${name(f)}`, s = deployed[f];
-    if (!check(`${id} deployed`, s !== null, s === null ? 'missing: deploy book, vault, proposal in that order' : '')) continue;
+    if (!check(`${id} deployed`, s !== null, s === null ? 'missing: deploy dev pay, book, vault, proposal in that order' : '')) continue;
     check(`${id} deployed bytes match the pin`, sha256(s) === PINS[f], sha256(s).slice(0, 12));
     const meta = await fetchJson(`/extended/v1/contract/${id}`);
     // Clarity 7 from Epoch 4.1 (burn block 979,500); a deploy before it is Clarity 6. Both are tested.
@@ -126,6 +126,9 @@ if (stage === 'predeploy') {
   if (count === FILES.length) {
     const cfg = (await read(VAULT, 'get-config')).v, book = (await read(BOOK, 'get-info')).v;
     check('vault sends STX to this deployer\'s book', cfg['stx-destination'] === BOOK, cfg['stx-destination']);
+    const dev = (await read(DEV_PAY, 'get-info')).v;
+    check('developer pay vests at Bitcoin block 1,006,600', dev['vests-at'] === 1006600n, String(dev['vests-at']));
+    info('developer pay holds', `${dev.held} micro-MIA; the book sent ${book['total-to-dev-mia']} of 20M`);
     check('vault binds market v6-5 and router v6-1', cfg['jing-market'] === `${JING}.markets-sbtc-stx-jing-v6-5` && cfg['jing-router'] === `${JING}.swap-router-sbtc-stx-jing-v6-1`);
     if (stage === 'deployed') {
       check('proposal has not executed', true);

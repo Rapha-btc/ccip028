@@ -1,8 +1,8 @@
 # Trace coverage: ccd016-swap-vault-mia-v2
 
-From `simulations/trace-coverage.mjs` on 2026-12-19, source at contracts/extensions/ccd016-swap-vault-mia-v2.clar at be68f7d: 25 simulations, 998 transactions (41 without a trace), every evaluated expression read from the stxer debug traces.
+From `simulations/trace-coverage.mjs` on 2026-12-21, source at contracts/extensions/ccd016-swap-vault-mia-v2.clar (sha256 `c300ab4a5839…`): 26 simulations, 1085 transactions (43 without a trace), every evaluated expression read from the stxer debug traces.
 
-The 25 simulations are the stxer forks of the 22 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from the tracked `results/`). A sim counts only where it deployed the exact pinned bytes. The forks start after Bitcoin block 979,500 (Epoch 4.1), so the sources ran as Clarity 7. The regenerate command writes the tool output only, without this paragraph:
+The 26 simulations are the stxer forks of the 23 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from the tracked `results/`). A sim counts only where it deployed the exact pinned bytes. The forks start after Bitcoin block 979,500 (Epoch 4.1), so the sources ran as Clarity 7. The regenerate command writes the tool output only, without this paragraph:
 
 ```sh
 IDS=$(git ls-files simulations/results | xargs grep -hoE 'mainnet/[0-9a-f]{32}' | sed 's#.*/##' | sort -u | paste -sd,)
@@ -79,31 +79,32 @@ node simulations/trace-coverage.mjs --source contracts/extensions/ccd016-swap-va
 
 | sim | txs | before | after |
 |---|---|---|---|
-| `0f1ca80f` | 34 | 0 | 401 |
-| `161a0e6a` | 18 | 401 | 505 |
-| `184b6cb1` | 14 | 505 | 543 |
-| `1bc418aa` | 49 | 543 | 598 |
-| `3e2076e0` | 10 | 598 | 599 |
-| `43fa824d` | 22 | 599 | 738 |
-| `4a6926ce` | 14 | 738 | 738 |
-| `5bd45474` | 78 | 738 | 923 |
-| `60cb3d34` | 10 | 923 | 923 |
-| `683fcc38` | 26 | 923 | 925 |
-| `6df0feee` | 15 | 925 | 970 |
-| `790f9258` | 14 | 970 | 970 |
-| `827027b8` | 18 | 970 | 983 |
-| `88c74274` | 28 | 983 | 983 |
-| `8abbff19` | 10 | 983 | 983 |
-| `a57b51ee` | 150 | 983 | 987 |
-| `a9f1a843` | 212 | 987 | 987 |
-| `b2acaccb` | 31 | 987 | 995 |
-| `b37d65e2` | 46 | 995 | 995 |
-| `b3a95827` | 20 | 995 | 995 |
-| `bfa8d4d6` | 29 | 995 | 995 |
-| `c3624026` | 6 | 995 | 995 |
-| `de822348` | 49 | 995 | 1003 |
-| `ec62dc49` | 21 | 1003 | 1044 |
-| `f72b599e` | 74 | 1044 | 1120 |
+| `00d661fb` | 6 | 0 | 0 |
+| `0164d4ec` | 15 | 0 | 215 |
+| `0c2915b9` | 11 | 215 | 215 |
+| `1c2b57b2` | 21 | 215 | 215 |
+| `2401338b` | 15 | 215 | 482 |
+| `46b1acd1` | 73 | 482 | 482 |
+| `494d006f` | 11 | 482 | 568 |
+| `534ab9d9` | 150 | 568 | 666 |
+| `5760df30` | 19 | 666 | 694 |
+| `69b75edd` | 213 | 694 | 694 |
+| `7bb6e240` | 22 | 694 | 831 |
+| `8012ddc0` | 15 | 831 | 862 |
+| `9551781c` | 49 | 862 | 885 |
+| `98435f05` | 29 | 885 | 885 |
+| `99ca5634` | 48 | 885 | 885 |
+| `9aacd884` | 31 | 885 | 893 |
+| `a55926a3` | 28 | 893 | 893 |
+| `a71f96e3` | 49 | 893 | 902 |
+| `af5b69e9` | 74 | 902 | 1052 |
+| `b0581bf7` | 26 | 1052 | 1071 |
+| `bf75dc08` | 78 | 1071 | 1078 |
+| `bf75fb1e` | 15 | 1078 | 1078 |
+| `d5c307c5` | 11 | 1078 | 1078 |
+| `f590af8d` | 34 | 1078 | 1079 |
+| `fc703ac5` | 22 | 1079 | 1120 |
+| `ff7f4ad3` | 20 | 1120 | 1120 |
 
 ## Provenance and trace diagnostics
 
@@ -111,49 +112,52 @@ source contracts/extensions/ccd016-swap-vault-mia-v2.clar at be68f7d, sha256 `c3
 
 | item | count |
 |---|---|
-| transactions | 998 |
-| no trace returned by stxer | 41 |
+| transactions | 1085 |
+| no trace returned by stxer | 43 |
 | trace decode errors | 0 |
-| calls to a counted market instance | 176 |
+| calls to a counted market instance | 177 |
 | ... of which without a trace | 0 |
 | ... of which decode errors | 0 |
 
 | sim | counted instances |
 |---|---|
-| `0f1ca80f` | ccd016-swap-vault-mia-v2 |
-| `161a0e6a` | ccd016-swap-vault-mia-v2 |
-| `184b6cb1` | ccd016-swap-vault-mia-v2 |
-| `1bc418aa` | ccd016-swap-vault-mia-v2 |
-| `3e2076e0` | ccd016-swap-vault-mia-v2 |
-| `43fa824d` | ccd016-swap-vault-mia-v2 |
-| `4a6926ce` | ccd016-swap-vault-mia-v2 |
-| `5bd45474` | ccd016-swap-vault-mia-v2 |
-| `60cb3d34` | ccd016-swap-vault-mia-v2 |
-| `683fcc38` | ccd016-swap-vault-mia-v2 |
-| `6df0feee` | ccd016-swap-vault-mia-v2 |
-| `790f9258` | ccd016-swap-vault-mia-v2 |
-| `827027b8` | ccd016-swap-vault-mia-v2 |
-| `88c74274` | ccd016-swap-vault-mia-v2 |
-| `8abbff19` | ccd016-swap-vault-mia-v2 |
-| `a57b51ee` | ccd016-swap-vault-mia-v2 |
-| `a9f1a843` | ccd016-swap-vault-mia-v2 |
-| `b2acaccb` | ccd016-swap-vault-mia-v2 |
-| `b37d65e2` | ccd016-swap-vault-mia-v2 |
-| `b3a95827` | ccd016-swap-vault-mia-v2 |
-| `bfa8d4d6` | none |
-| `c3624026` | none |
-| `de822348` | ccd016-swap-vault-mia-v2 |
-| `ec62dc49` | ccd016-swap-vault-mia-v2 |
-| `f72b599e` | ccd016-swap-vault-mia-v2 |
+| `00d661fb` | none |
+| `0164d4ec` | ccd016-swap-vault-mia-v2 |
+| `0c2915b9` | ccd016-swap-vault-mia-v2 |
+| `1c2b57b2` | ccd016-swap-vault-mia-v2 |
+| `2401338b` | ccd016-swap-vault-mia-v2 |
+| `46b1acd1` | ccd016-swap-vault-mia-v2 |
+| `494d006f` | ccd016-swap-vault-mia-v2 |
+| `534ab9d9` | ccd016-swap-vault-mia-v2 |
+| `5760df30` | ccd016-swap-vault-mia-v2 |
+| `69b75edd` | ccd016-swap-vault-mia-v2 |
+| `7bb6e240` | ccd016-swap-vault-mia-v2 |
+| `8012ddc0` | ccd016-swap-vault-mia-v2 |
+| `9551781c` | ccd016-swap-vault-mia-v2 |
+| `98435f05` | none |
+| `99ca5634` | ccd016-swap-vault-mia-v2 |
+| `9aacd884` | ccd016-swap-vault-mia-v2 |
+| `a55926a3` | ccd016-swap-vault-mia-v2 |
+| `a71f96e3` | ccd016-swap-vault-mia-v2 |
+| `af5b69e9` | ccd016-swap-vault-mia-v2 |
+| `b0581bf7` | ccd016-swap-vault-mia-v2 |
+| `bf75dc08` | ccd016-swap-vault-mia-v2 |
+| `bf75fb1e` | ccd016-swap-vault-mia-v2 |
+| `d5c307c5` | ccd016-swap-vault-mia-v2 |
+| `f590af8d` | ccd016-swap-vault-mia-v2 |
+| `fc703ac5` | ccd016-swap-vault-mia-v2 |
+| `ff7f4ad3` | ccd016-swap-vault-mia-v2 |
 
 | excluded deployment (name@hash) | sims |
 |---|---|
-| ccd015-redemption-book-mia-stx@b913115cd32e | 1 |
-| ccd015-redemption-book-mia-stx@fd682c8853c9 | 24 |
+| ccd015-dev-pay-mia@bf7bd7f6cbfd | 13 |
+| ccd015-redemption-book-mia-stx@66bc78fe4d06 | 25 |
+| ccd015-redemption-book-mia-stx@ad3ed5578337 | 1 |
 | ccd016-swap-vault-mia-v2@5fea62878567 | 1 |
 | ccip-ccd016-dia-band-restore@b64ffa43801f | 1 |
 | ccip027-ccd016-dia-band-off@0c6f63f09035 | 1 |
-| ccip028-activate-mia-fair-redemption@df4e3bf741a6 | 14 |
+| ccip028-activate-mia-fair-redemption@a6adb9a7e7fd | 15 |
+| old-redemption-book@dc2ac4db703d | 1 |
 | sim-ccd015-update-par@1c5bb282b8ff | 1 |
 | sim-dao-proxy@160bef279362 | 1 |
 | sim-dao-proxy@1cc88a8bee4f | 1 |
@@ -166,20 +170,21 @@ source contracts/extensions/ccd016-swap-vault-mia-v2.clar at be68f7d, sha256 `c3
 | sim-emergency-dao-proxy@e0a690594abf | 2 |
 | sim-neg-b-min-200k@7cd2a98aedfc | 1 |
 | sim-neg-b-par-first@1c5bb282b8ff | 1 |
-| sim-neg-v-1@c1a8b1877fcf | 1 |
-| sim-neg-v-2@c2bb4d3cf26f | 1 |
-| sim-neg-v-3@acb52e736058 | 1 |
-| sim-neg-v-4@c1aa4b74f0f9 | 1 |
-| sim-neg-v-5@a918cbf59730 | 1 |
-| sim-neg-v-6@fbe4f52f8239 | 1 |
-| sim-neg-v-7@aa9c77a0d903 | 1 |
+| sim-neg-v-1@e0750f20428e | 1 |
+| sim-neg-v-2@d0d31323efee | 1 |
+| sim-neg-v-3@240f22cbdcd2 | 1 |
+| sim-neg-v-4@db813ccb2f73 | 1 |
+| sim-neg-v-5@6db99ef42c44 | 1 |
+| sim-neg-v-6@0a88a1082ea4 | 1 |
+| sim-neg-v-7@72c0126a0fc1 | 1 |
 | sim-neg-v-band-1@1cb6b8835b4f | 1 |
 | sim-neg-v-dia-split@c568d1d37685 | 1 |
 | sim-neg-v-recall-empty@bded9a96b1b4 | 1 |
 | sim-neg-v-slippage-0@528a4e94970d | 1 |
 | sim-neg-v-spread-51@cec8a8bebf8c | 1 |
 | sim-neg-v-trim-500@68a6675e9d8f | 1 |
-| sim-stx-send@ee7fd5652ae8 | 5 |
+| sim-stx-send@ee7fd5652ae8 | 6 |
+| test-open-old-book@3c681f0759cd | 1 |
 | test-pool-recall-stx@70d483226f01 | 1 |
 | test-recall-fixed@b139bb0e9554 | 1 |
 | test-recall-plain@a4316bf7d4a0 | 1 |
