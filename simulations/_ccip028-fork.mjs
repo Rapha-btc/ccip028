@@ -134,7 +134,8 @@ export function harness(outDir) {
     await h.read(`${label}: executed`, BASE, `(executed-at '${proposal})`, function recorded(v) { return v.startsWith('(some u'); });
   };
   // deploy dev pay + book + vault + ccip028 (+ extra contracts) and run CCIP-028
-  h.setup = async function setup({ extra = [], offset = 600 } = {}) {
+  // `before`: steps run after the deploys and before CCIP-028 executes
+  h.setup = async function setup({ extra = [], offset = 600, before } = {}) {
     const tip = (await h.json(`${NODE}/extended/v1/block?limit=1`)).results[0];
     // a parent older than real time (offset Stacks blocks) keeps live Lazer
     // updates newer than the fork clock even after synthetic burn blocks
@@ -161,6 +162,7 @@ export function harness(outDir) {
     let n = 0;
     for (const step of res.steps) if (step.Result?.Transaction) check(`deploy #${n++}`, decode(step), function deployed(v) { return v === 'true' || v === '(ok true)'; });
     check('deploy receipts (dev pay + book + vault + ccip028 + extra)', n, 4 + extra.length);
+    if (before) await before();
     await h.signal3('CCIP-028', PROPOSAL);
     await h.read('vault is an extension', BASE, `(is-extension '${VAULT})`, 'true');
     await h.read('ccd013 is off', BASE, `(is-extension 'SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.ccd013-burn-to-exit-mia)`, 'false');
