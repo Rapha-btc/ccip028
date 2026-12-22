@@ -1,8 +1,8 @@
 # Trace coverage: ccip028-activate-mia-fair-redemption
 
-From `simulations/trace-coverage.mjs` on 2026-12-21, source at contracts/proposals/ccip028-activate-mia-fair-redemption.clar at aac722a: 26 simulations, 1088 transactions (44 without a trace), every evaluated expression read from the stxer debug traces.
+From `simulations/trace-coverage.mjs` on 2026-12-22, source at contracts/proposals/ccip028-activate-mia-fair-redemption.clar at aac722a: 41 simulations, 2020 transactions (78 without a trace), every evaluated expression read from the stxer debug traces.
 
-The 26 simulations are the stxer forks of the 23 runs in [README-ccip028-simulations.md](README-ccip028-simulations.md) (ids from the tracked `results/`). A sim counts only where it deployed the exact pinned bytes. The forks start after Bitcoin block 979,500 (Epoch 4.1), so the sources ran as Clarity 7. The regenerate command writes the tool output only, without this paragraph:
+The 41 simulations are every stxer fork id in `simulations/results/` (the book, proposal and vault runs; the dev pay, book and proposal are deployed by all of them). A sim counts only where it deployed the exact pinned bytes. The forks start after Bitcoin block 979,500 (Epoch 4.1), so the sources ran as Clarity 7. The regenerate command writes the tool output only, without this paragraph:
 
 ```sh
 IDS=$(git ls-files simulations/results | xargs grep -hoE 'mainnet/[0-9a-f]{32}' | sed 's#.*/##' | sort -u | paste -sd,)
@@ -59,27 +59,42 @@ node simulations/trace-coverage.mjs --source contracts/proposals/ccip028-activat
 | sim | txs | before | after |
 |---|---|---|---|
 | `00c6d529` | 34 | 0 | 0 |
-| `0af0775d` | 213 | 0 | 68 |
-| `183ec6bb` | 19 | 68 | 68 |
-| `19c6944b` | 51 | 68 | 68 |
-| `22d025f1` | 6 | 68 | 68 |
-| `2db2b2b4` | 49 | 68 | 68 |
-| `412e6e7f` | 15 | 68 | 68 |
-| `53cf991a` | 20 | 68 | 68 |
-| `58192ad3` | 26 | 68 | 68 |
-| `64f8f5df` | 74 | 68 | 68 |
-| `74e47aec` | 21 | 68 | 68 |
-| `97ce899f` | 11 | 68 | 68 |
-| `9b7846ff` | 49 | 68 | 68 |
-| `b2379af7` | 22 | 68 | 68 |
-| `b69ddc97` | 15 | 68 | 68 |
-| `bd78cd6e` | 15 | 68 | 68 |
-| `bdfe530a` | 11 | 68 | 68 |
-| `c2aae930` | 73 | 68 | 68 |
-| `c832705b` | 29 | 68 | 68 |
-| `c93a20f2` | 150 | 68 | 68 |
-| `c99ed113` | 28 | 68 | 70 |
+| `0c474a1f` | 28 | 0 | 15 |
+| `2db2b2b4` | 49 | 15 | 15 |
+| `2f337db8` | 6 | 15 | 15 |
+| `35044256` | 51 | 15 | 70 |
+| `39d9b249` | 73 | 70 | 70 |
+| `3a0556a8` | 18 | 70 | 70 |
+| `42fc5c8f` | 27 | 70 | 70 |
+| `47388d5f` | 43 | 70 | 70 |
+| `58192ad3` | 26 | 70 | 70 |
+| `64f8f5df` | 74 | 70 | 70 |
+| `662ca6b2` | 33 | 70 | 70 |
+| `677eca26` | 27 | 70 | 70 |
+| `6e07796a` | 19 | 70 | 70 |
+| `6ecb3579` | 180 | 70 | 70 |
+| `8276b65e` | 23 | 70 | 70 |
+| `8374029f` | 21 | 70 | 70 |
+| `8935d725` | 48 | 70 | 70 |
+| `8b3fda5a` | 40 | 70 | 70 |
+| `965d76e6` | 58 | 70 | 70 |
+| `97ce899f` | 11 | 70 | 70 |
+| `9b7846ff` | 49 | 70 | 70 |
+| `b0cf50f2` | 20 | 70 | 70 |
+| `b2379af7` | 22 | 70 | 70 |
+| `b69ddc97` | 15 | 70 | 70 |
+| `b7685099` | 24 | 70 | 70 |
+| `b800cce1` | 213 | 70 | 70 |
+| `bd78cd6e` | 15 | 70 | 70 |
+| `bdfe530a` | 11 | 70 | 70 |
+| `c4c44198` | 35 | 70 | 70 |
+| `c63dfadd` | 267 | 70 | 70 |
+| `c832705b` | 29 | 70 | 70 |
+| `c93a20f2` | 150 | 70 | 70 |
+| `ce5bb430` | 15 | 70 | 70 |
 | `d59251a3` | 22 | 70 | 70 |
+| `d61b34a2` | 21 | 70 | 70 |
+| `dbbf94f6` | 88 | 70 | 70 |
 | `e16970d9` | 15 | 70 | 70 |
 | `ecfb57d3` | 31 | 70 | 70 |
 | `f0f4ca8e` | 78 | 70 | 70 |
@@ -91,37 +106,52 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at aac722a,
 
 | item | count |
 |---|---|
-| transactions | 1088 |
-| no trace returned by stxer | 44 |
+| transactions | 2020 |
+| no trace returned by stxer | 78 |
 | trace decode errors | 0 |
-| calls to a counted market instance | 18 |
+| calls to a counted market instance | 34 |
 | ... of which without a trace | 0 |
 | ... of which decode errors | 0 |
 
 | sim | counted instances |
 |---|---|
 | `00c6d529` | none |
-| `0af0775d` | ccip028-activate-mia-fair-redemption |
-| `183ec6bb` | ccip028-activate-mia-fair-redemption |
-| `19c6944b` | ccip028-activate-mia-fair-redemption |
-| `22d025f1` | none |
+| `0c474a1f` | ccip028-activate-mia-fair-redemption |
 | `2db2b2b4` | none |
-| `412e6e7f` | ccip028-activate-mia-fair-redemption |
-| `53cf991a` | ccip028-activate-mia-fair-redemption |
+| `2f337db8` | none |
+| `35044256` | ccip028-activate-mia-fair-redemption |
+| `39d9b249` | ccip028-activate-mia-fair-redemption |
+| `3a0556a8` | ccip028-activate-mia-fair-redemption |
+| `42fc5c8f` | ccip028-activate-mia-fair-redemption |
+| `47388d5f` | ccip028-activate-mia-fair-redemption |
 | `58192ad3` | none |
 | `64f8f5df` | none |
-| `74e47aec` | ccip028-activate-mia-fair-redemption |
+| `662ca6b2` | ccip028-activate-mia-fair-redemption |
+| `677eca26` | ccip028-activate-mia-fair-redemption |
+| `6e07796a` | ccip028-activate-mia-fair-redemption |
+| `6ecb3579` | ccip028-activate-mia-fair-redemption |
+| `8276b65e` | ccip028-activate-mia-fair-redemption |
+| `8374029f` | ccip028-activate-mia-fair-redemption |
+| `8935d725` | ccip028-activate-mia-fair-redemption |
+| `8b3fda5a` | ccip028-activate-mia-fair-redemption |
+| `965d76e6` | ccip028-activate-mia-fair-redemption |
 | `97ce899f` | ccip028-activate-mia-fair-redemption |
 | `9b7846ff` | none |
+| `b0cf50f2` | ccip028-activate-mia-fair-redemption |
 | `b2379af7` | none |
 | `b69ddc97` | none |
+| `b7685099` | ccip028-activate-mia-fair-redemption |
+| `b800cce1` | ccip028-activate-mia-fair-redemption |
 | `bd78cd6e` | ccip028-activate-mia-fair-redemption |
 | `bdfe530a` | ccip028-activate-mia-fair-redemption |
-| `c2aae930` | ccip028-activate-mia-fair-redemption |
+| `c4c44198` | ccip028-activate-mia-fair-redemption |
+| `c63dfadd` | ccip028-activate-mia-fair-redemption |
 | `c832705b` | none |
 | `c93a20f2` | none |
-| `c99ed113` | ccip028-activate-mia-fair-redemption |
+| `ce5bb430` | ccip028-activate-mia-fair-redemption |
 | `d59251a3` | ccip028-activate-mia-fair-redemption |
+| `d61b34a2` | ccip028-activate-mia-fair-redemption |
+| `dbbf94f6` | ccip028-activate-mia-fair-redemption |
 | `e16970d9` | ccip028-activate-mia-fair-redemption |
 | `ecfb57d3` | none |
 | `f0f4ca8e` | ccip028-activate-mia-fair-redemption |
@@ -129,15 +159,17 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at aac722a,
 
 | excluded deployment (name@hash) | sims |
 |---|---|
-| ccd015-dev-pay-mia@bf7bd7f6cbfd | 13 |
-| ccd015-redemption-book-mia-stx@0eaeeaf6c4ab | 25 |
+| ccd015-dev-pay-mia@bf7bd7f6cbfd | 28 |
+| ccd015-redemption-book-mia-stx@0eaeeaf6c4ab | 40 |
 | ccd015-redemption-book-mia-stx@c0890d4bbee6 | 1 |
 | ccd016-swap-vault-mia-v2@5fea62878567 | 1 |
-| ccd016-swap-vault-mia-v2@c300ab4a5839 | 24 |
+| ccd016-swap-vault-mia-v2@c300ab4a5839 | 39 |
 | ccip-ccd016-dia-band-restore@b64ffa43801f | 1 |
 | ccip027-ccd016-dia-band-off@0c6f63f09035 | 1 |
 | old-redemption-book@fedae9bdf7f3 | 1 |
+| sim-bait-book@790d7d50d5a6 | 1 |
 | sim-bait-move@ce84a9759271 | 1 |
+| sim-book-probe@858a2718071f | 1 |
 | sim-ccd015-update-par@1c5bb282b8ff | 1 |
 | sim-dao-proxy@160bef279362 | 1 |
 | sim-dao-proxy@1cc88a8bee4f | 1 |
@@ -148,6 +180,7 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at aac722a,
 | sim-dao-proxy@d18facde311a | 1 |
 | sim-dao-proxy@e23dd667a8d3 | 1 |
 | sim-emergency-dao-proxy@e0a690594abf | 2 |
+| sim-fake-admin@15ab17d1e791 | 1 |
 | sim-neg-b-min-200k@7cd2a98aedfc | 1 |
 | sim-neg-b-par-first@1c5bb282b8ff | 1 |
 | sim-neg-v-1@ae6b050e9196 | 1 |
@@ -163,7 +196,21 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at aac722a,
 | sim-neg-v-slippage-0@528a4e94970d | 1 |
 | sim-neg-v-spread-51@cec8a8bebf8c | 1 |
 | sim-neg-v-trim-500@68a6675e9d8f | 1 |
-| sim-stx-send@ee7fd5652ae8 | 6 |
+| sim-stx-send@ee7fd5652ae8 | 21 |
+| sim-wallet@f2d030c45a1a | 1 |
+| test-book-min-0@f719b862cf9f | 1 |
+| test-book-pause-2@e13b818de8a3 | 1 |
+| test-book-pause@e13b818de8a3 | 1 |
+| test-book-unpause@5d6c9f92ad87 | 1 |
+| test-boundary-p1@e13b818de8a3 | 1 |
+| test-boundary-p2@e13b818de8a3 | 1 |
+| test-boundary-u1@5d6c9f92ad87 | 1 |
+| test-boundary-u2@5d6c9f92ad87 | 1 |
+| test-mid-pause@e13b818de8a3 | 1 |
+| test-mid-recall@70d483226f01 | 1 |
+| test-mid-unpause@5d6c9f92ad87 | 1 |
+| test-mid-update-par@781635ba95d7 | 1 |
+| test-min-1-micro@f5500cc01a9f | 1 |
 | test-open-old-book@3c681f0759cd | 1 |
 | test-pool-recall-stx@70d483226f01 | 1 |
 | test-recall-fixed@b139bb0e9554 | 1 |
@@ -172,3 +219,5 @@ source contracts/proposals/ccip028-activate-mia-fair-redemption.clar at aac722a,
 | test-recall-stx@70d483226f01 | 1 |
 | test-sweep-empty@a524fda62337 | 1 |
 | test-sweep@a524fda62337 | 1 |
+| test-whale-update-par@781635ba95d7 | 1 |
+| test-zero-pay-recall@70d483226f01 | 1 |

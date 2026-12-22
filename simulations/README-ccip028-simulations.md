@@ -59,7 +59,7 @@ executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (
 
 ## Green sims on the current sources
 
-Run at 35b5d38 (the pinned sources, unchanged) on a mainnet fork, 2026-12-21: 21/21 green, 2,169/2,169 checks.
+Run at 35b5d38 (the pinned sources, unchanged) on a mainnet fork, 2026-12-21: 24/24 green, 2,500/2,500 checks.
 The vault did not change and its runs above were not repeated.
 `_book-model.mjs` is the independent JS model the **new** sims compare against, to the micro-unit.
 
@@ -86,6 +86,9 @@ The vault did not change and its runs above were not repeated.
 | `stxer-ccd015-front-run.mjs` | **new** a front-runner moving to pool 49 and a sandwich deposit in pool 48 in the freeze take the whole budget at pool 48's price; the honest sellers (pools 20, 30) sell nothing; everyone is paid the one price, never more | 55/55 | [8374029f](https://stxer.xyz/simulations/mainnet/8374029fe5ff88bae6844b8a442de355) |
 | `stxer-ccd015-dao-midweek.mjs` | **new** mid-week pause (deposit / move refuse, withdraw / claim work), recall of exactly the budget, unpause that keeps the close; `update-par` after the treasury grows reprices every pool, leaves positions and the epoch alone | 115/115 | [47388d5f](https://stxer.xyz/simulations/mainnet/47388d5f5340a9970a7c7e72c4c50c39) |
 | `stxer-ccd015-grief-costs.mjs` | **new** 100 positions (50 of them 1 micro-MIA dust) in all 50 pools: a sell-out clear still costs 277 reads / 107 writes; `claim-many` of 50 last sellers (crumbs released) costs 503 reads / 200 writes, above the 380 / 160 simnet gate, 1.68% of the tenure limit | 286/286 | [c63dfadd](https://stxer.xyz/simulations/mainnet/c63dfaddeb7d93a369e9efb1e840181f) |
+| `stxer-ccd015-contract-seller.mjs` | **new** a contract wallet sells through `as-contract?` (a move with an allowance 1 micro-MIA short -> `(err u0)`), a stranger's `claim-for` pays the contract; `claim-many` with one owner 50 times pays once; a 1 micro-MIA minimum: a 0.5 MIA dust pool is skipped, exactly 1 MIA sells | 58/58 | [662ca6b2](https://stxer.xyz/simulations/mainnet/662ca6b239995db025c4ff5e2c229a6b) |
+| `stxer-ccd015-whale-max.mjs` | **new** 1.63B MIA in one position (163 deposits of 10M), sold in two weeks: exact vs the model, no overflow; 20M to dev, the rest burned, supply down exactly; `update-par` takes the higher par | 211/211 | [6ecb3579](https://stxer.xyz/simulations/mainnet/6ecb35791d4629c37f8d4bff73633c66) |
+| `stxer-ccd015-boundaries.mjs` | **new** exact blocks: open at close - 145, frozen at close - 144; `clear` refused at close - 1, works at the close, next close + 1,008; unpause at close - 289 keeps the close, at close - 287 moves it to now + 288 | 62/62 | [c4c44198](https://stxer.xyz/simulations/mainnet/c4c44198290dc6eee9dbd09cb503de84) |
 
 ## Fixtures
 
@@ -135,10 +138,11 @@ pinned bytes:
 | ccd015-dev-pay-mia | 22/34 (64.7%) | 20/20 (100.0%) | 2 / 5 / 0 | [TRACE-COVERAGE-ccd015-dev-pay-mia.md](TRACE-COVERAGE-ccd015-dev-pay-mia.md) |
 | ccip028-activate-mia-fair-redemption | 41/48 (85.4%) | 32/32 (100.0%) | 2 / 15 / 0 | [TRACE-COVERAGE-ccip028-activate-mia-fair-redemption.md](TRACE-COVERAGE-ccip028-activate-mia-fair-redemption.md) |
 
-The ccd015 and ccip028 rows include the seven new sims (book before: 574/744, 40 / 34 / 4; dev pay
-before: 7/34, 0 / 2 / 5); the per-contract reports linked here are from the earlier run. Every
-expression the book and the dev pay do not reach is a top-level definition (run at deploy, which
-has no trace).
+The ccd015 and ccip028 rows (and their reports, regenerated 2026-12-22) count all 41 fork ids in
+`simulations/results/` on the original 35b5d38 sources; before the new sims they were: book
+574/744, 40 / 34 / 4; dev pay 7/34, 0 / 2 / 5; proposal unchanged. Every branch arm a fork can
+reach is taken; every expression the book and the dev pay do not reach is a top-level definition
+(run at deploy, which has no trace).
 
 A partial branch is mostly a guard whose fail arm no fork run reaches; each report lists them by
 line. The local suites (`npm test`, `npm run coverage`) exercise those arms. The developer pay
@@ -148,7 +152,9 @@ second), so `stxer-ccd015-dev-pay-vesting.mjs` runs the payout on the fork as we
 
 Partial arms no fork can reach: the fail arms of the MIA and STX transfers (`try!` in
 `dao-recall-stx`, `withdraw`, `move`, `clear`, `settle`, `pay-devs`, and every `settle` call),
-which only fail if the book or the dev pay held less than it owes; `update-par`'s
+which only fail if the book or the dev pay held less than it owes (`move`'s transfer back in
+sends MIA the seller received a moment before, as `tx-sender`, so MIA v2's `from = tx-sender`
+check always passes); `update-par`'s
 par-calculation errors and `calculate-par`'s `none` arm (the treasury's ~10.2M STX is locked in
 PoX until burn 1,163,750); `unwrap-panic` / `unwrap!` on the MIA token's `get-total-supply` and
 `get-balance`, which always return `ok`; the proposal's `try!` fail arms (each DAO and vault
