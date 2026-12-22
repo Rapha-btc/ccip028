@@ -57,6 +57,36 @@ executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (
 | Vault emergency sale on DIA (incl. a split that sells nothing: u16050) | 42/42 | [stxer](https://stxer.xyz/simulations/mainnet/58192ad312603b11970b4a1f2d3fc34e) | [emergency-dia.json](results/ccd016-v2/emergency-dia.json) |
 | Vault emergency sale on the native RFQ price | 41/41 | [stxer](https://stxer.xyz/simulations/mainnet/b2379af7a782f77c9c848edb7f6fe487) | [emergency-native.json](results/ccd016-v2/emergency-native.json) |
 
+## Green sims on the current sources
+
+The book and proposal runs below deployed the pinned (comment-stripped) sources; every one is green.
+The vault runs in the table above ran on the same vault logic before the strip.
+`_book-model.mjs` is the independent JS model the **new** sims compare against, to the micro-unit.
+
+| File | What it proves | Checks | stxer |
+| --- | --- | --- | --- |
+| `stxer-ccip028-activation.mjs` | CCIP-028 by 3 real approvers, a vault cycle on live Jing, the first weekly clear, `pay-devs` refused before vesting | 71/71 | [7759bfb2](https://stxer.xyz/simulations/mainnet/7759bfb2c92e606380d482821264ab12) |
+| `stxer-ccip028-recall-fix.mjs` | DAO recall of the vault's sBTC (bounty mw4761) | 43/43 | [46c8aeec](https://stxer.xyz/simulations/mainnet/46c8aeec18e007028b4c50dcf8abe750) |
+| `stxer-ccd015-stx-par-check.mjs` | par from independent reads; pool prices relative to par | 26/26 | [ea586881](https://stxer.xyz/simulations/mainnet/ea5868811863993fa3efc5c546a1e3d8) |
+| `stxer-ccd015-pool-book.mjs` | one week, five sellers: refusals, bait `move` aborted, freeze, uniform price, recall, `claim-many` | 103/103 | [8a66fd83](https://stxer.xyz/simulations/mainnet/8a66fd83ceae9dc23bf844762585ae8e) |
+| `stxer-ccd015-pool-low-p.mjs` | low-P attack on two books: without the fix the seller is paid 0, with it in full | 106/106 | [bc41d263](https://stxer.xyz/simulations/mainnet/bc41d263de76a015044f465cbafcba2f) |
+| `stxer-ccd015-pool-bots.mjs` | `redeem-arb` and `claim-bot` with their own plans and post-conditions | 40/40 | [59569b4c](https://stxer.xyz/simulations/mainnet/59569b4ca78cc4a317314fb9b2dc8ed3) |
+| `stxer-ccd015-pool-costs.mjs` | worst-case costs: 50 pools filled, `claim-many` for 50 sellers | 239/239 | [82b76721](https://stxer.xyz/simulations/mainnet/82b76721b1730a01bbb3698bcde6ba15) |
+| `stxer-ccd015-ccip028-negatives.mjs` | book and proposal negative paths, nothing moves | 51/51 | [d892de13](https://stxer.xyz/simulations/mainnet/d892de1356baa90ca60d9dc79762a1fb) |
+| `stxer-ccd015-dao-recall-stx.mjs` | DAO recall of the book's budget to the rewards treasury | 38/38 | [af9eafbb](https://stxer.xyz/simulations/mainnet/af9eafbb91f2be11dc3312207731bfe2) |
+| `stxer-ccd015-dev-pay-vesting.mjs` | **new** `pay-devs` before, one block before and at 1,006,600; odd split (friedger +1); twice -> `u15017`; 1 micro-MIA cannot be split; book sales after vesting | 72/72 | [3f2de409](https://stxer.xyz/simulations/mainnet/3f2de4094a2028061de65b186b2e5ac1) |
+| `stxer-ccd015-dev-cap-boundary.mjs` | **new** 10M per-deposit ceiling; 12M to dev, then a two-pool sale crossing 20M (8M dev, 1M burned, supply -1M), then all burned | 65/65 | [b30d5a37](https://stxer.xyz/simulations/mainnet/b30d5a37e42aa02be6cdb978904140d1) |
+| `stxer-ccd015-pool-edges.mjs` | **new** admin guards for every caller kind, `set-min-deposit u0` reverts, min / min-1 deposits, every `move` refusal and post-condition, pause in the freeze, unpause notice, sold-out and partly-sold exits, crumbs | 148/148 | [5125960f](https://stxer.xyz/simulations/mainnet/5125960f77656b75df51d7ab396b2d41) |
+| `stxer-ccd015-pool-rounding.mjs` | **new** 7 odd sellers, 3 partial weeks, claims after 3 weeks, pools of 0.999999 and 1 MIA, dust re-sold; exact vs a JS model | 124/124 | [f4598683](https://stxer.xyz/simulations/mainnet/f4598683f89f8697826c232165bb0439) |
+| `stxer-ccd015-pre-activation-probe.mjs` | **new** the book before CCIP-028 (`u15011`, `u15002`, `u28000`); every read-only function evaluated in a transaction | 34/34 | [3ee9ca56](https://stxer.xyz/simulations/mainnet/3ee9ca56f87fd675af1c93e6b302d028) |
+| `stxer-ccd015-two-rescales.mjs` | **new** two rescales in one generation: a position two scales behind counts 0 MIA and is still paid; exact vs the model | 52/52 | [26484dcc](https://stxer.xyz/simulations/mainnet/26484dcc6b3a4e567e044b17b0a0fb2b) |
+| `stxer-ccd015-weekly-flow.mjs` | **new** 4 weeks with deposits, withdrawals, moves, claims; a partly-sold `move` needs 3 post-conditions; deny-mode bait deposit / withdraw / claim abort; mixed `claim-many`; balance = budget + owed at every step | 169/169 | [4e262335](https://stxer.xyz/simulations/mainnet/4e262335a4ebe9fe231699736e583e50) |
+| `stxer-ccd015-zero-pay-fill.mjs` | **new** rounding: 1 uSTX of budget buys floor(1e8 / price) micro-MIA (960 at pool 49) for 0 uSTX, every week until the budget changes; one clear per epoch (`u15032`); worst case 49,920 micro-MIA a year, worth ~101 uSTX at par: dust | 48/48 | [00733260](https://stxer.xyz/simulations/mainnet/00733260eb5f9dd20c473551eea1e753) |
+| `stxer-ccd015-real-holders.mjs` | **new** the top MIA holder (1.64B) sells 20M in steps and moves down a pool in the freeze to sell first; 20 real 5M-10M holders share its pool; one `claim-many` for 21; exact vs the model | 284/284 | [734e60d6](https://stxer.xyz/simulations/mainnet/734e60d66be833d305bf5d0064f89f53) |
+| `stxer-ccd015-front-run.mjs` | **new** a front-runner moving to pool 49 and a sandwich deposit in pool 48 in the freeze take the whole budget at pool 48's price; the honest sellers (pools 20, 30) sell nothing; everyone is paid the one price, never more | 55/55 | [229b40f0](https://stxer.xyz/simulations/mainnet/229b40f014aa83cef1e227cb32e81bb6) |
+| `stxer-ccd015-dao-midweek.mjs` | **new** mid-week pause (deposit / move refuse, withdraw / claim work), recall of exactly the budget, unpause that keeps the close; `update-par` after the treasury grows reprices every pool, leaves positions and the epoch alone | 115/115 | [c68931bd](https://stxer.xyz/simulations/mainnet/c68931bd4c42e11873e029798c41a5d4) |
+| `stxer-ccd015-grief-costs.mjs` | **new** 100 positions (50 of them 1 micro-MIA dust) in all 50 pools: a sell-out clear still costs 277 reads / 107 writes; `claim-many` of 50 last sellers (crumbs released) costs 503 reads / 200 writes, above the 380 / 160 simnet gate, 1.68% of the tenure limit | 286/286 | [cf0df709](https://stxer.xyz/simulations/mainnet/cf0df709389708361405d062f45a386a) |
+
 ## Fixtures
 
 Each script lists its fixtures in its header and report. In short:
@@ -101,14 +131,28 @@ pinned bytes:
 | Contract | Expressions | Function-body lines | Branches (full / partial / never reached) | Report |
 | --- | --- | --- | --- | --- |
 | ccd016-swap-vault-mia-v2 | 627/757 (82.8%) | 492/492 (100.0%) | 83 / 36 / 0 | [TRACE-COVERAGE-ccd016-swap-vault-mia-v2.md](TRACE-COVERAGE-ccd016-swap-vault-mia-v2.md) |
-| ccd015-redemption-book-mia-stx | 574/744 (77.2%) | 419/458 (91.5%) | 40 / 34 / 4 | [TRACE-COVERAGE-ccd015-redemption-book-mia-stx.md](TRACE-COVERAGE-ccd015-redemption-book-mia-stx.md) |
-| ccd015-dev-pay-mia | 7/34 (20.6%) | 6/20 (30.0%) | 0 / 2 / 5 | [TRACE-COVERAGE-ccd015-dev-pay-mia.md](TRACE-COVERAGE-ccd015-dev-pay-mia.md) |
+| ccd015-redemption-book-mia-stx | 627/744 (84.3%) | 458/458 (100.0%) | 56 / 22 / 0 | [TRACE-COVERAGE-ccd015-redemption-book-mia-stx.md](TRACE-COVERAGE-ccd015-redemption-book-mia-stx.md) |
+| ccd015-dev-pay-mia | 22/34 (64.7%) | 20/20 (100.0%) | 2 / 5 / 0 | [TRACE-COVERAGE-ccd015-dev-pay-mia.md](TRACE-COVERAGE-ccd015-dev-pay-mia.md) |
 | ccip028-activate-mia-fair-redemption | 41/48 (85.4%) | 32/32 (100.0%) | 2 / 15 / 0 | [TRACE-COVERAGE-ccip028-activate-mia-fair-redemption.md](TRACE-COVERAGE-ccip028-activate-mia-fair-redemption.md) |
+
+The ccd015 and ccip028 rows include the seven new sims (book before: 574/744, 40 / 34 / 4; dev pay
+before: 7/34, 0 / 2 / 5); the per-contract reports linked here are from the earlier run. Every
+expression the book and the dev pay do not reach is a top-level definition (run at deploy, which
+has no trace).
 
 A partial branch is mostly a guard whose fail arm no fork run reaches; each report lists them by
 line. The local suites (`npm test`, `npm run coverage`) exercise those arms. The developer pay
-vests at Bitcoin block 1,006,600, past every fork, so the forks reach its `pay-devs` only for the
-refusal before that block; the payout is tested in simnet (`tests/book/book.test.ts`).
+vests at Bitcoin block 1,006,600; stxer advances the fork there in one step (about 25k blocks in a
+second), so `stxer-ccd015-dev-pay-vesting.mjs` runs the payout on the fork as well as in simnet
+(`tests/book/book.test.ts`).
+
+Partial arms no fork can reach: the fail arms of the MIA and STX transfers (`try!` in
+`dao-recall-stx`, `withdraw`, `move`, `clear`, `settle`, `pay-devs`, and every `settle` call),
+which only fail if the book or the dev pay held less than it owes; `update-par`'s
+par-calculation errors and `calculate-par`'s `none` arm (the treasury's ~10.2M STX is locked in
+PoX until burn 1,163,750); `unwrap-panic` / `unwrap!` on the MIA token's `get-total-supply` and
+`get-balance`, which always return `ok`; the proposal's `try!` fail arms (each DAO and vault
+setter succeeds with the proposal's constants).
 
 The review history (earlier vault revisions, Jing versions and their runs, bounty findings) is in
 [citycoins/protocol#92](https://github.com/citycoins/protocol/pull/92).
