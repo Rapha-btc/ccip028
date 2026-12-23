@@ -427,14 +427,16 @@ test('rounding dust nobody owns does not set the price', async function () {
   const price = (t: number) => read('pool-price', [u(t)]).value as bigint;
 
   // a partial fill of pool 5, then both sellers leave: their shares round down
-  // and one micro-MIA stays behind
+  // and one micro-MIA nobody owns is left, which the last one out burns
   ok(call('deposit', [u(5), u(1001)], alice));
   ok(call('deposit', [u(5), u(1000)], bob));
   w.fundTo(1000n * price(5) / PS);
   w.mineTo(w.num('closes-at'));
   ok(call('clear'));
-  for (const who of [alice, bob]) ok(call('withdraw', [u(w.position(who)!.mia)], who));
-  assert.deepEqual([w.position(alice), w.position(bob), w.pool(5).mia], [null, null, 1n]);
+  ok(call('withdraw', [u(w.position(alice)!.mia)], alice));
+  const last = sim.callPublicFn('ccd015-redemption-book-mia-stx', 'withdraw', [u(w.position(bob)!.mia)], bob);
+  assert.ok(last.events.some((e: any) => e.event === 'ft_burn_event' && e.data.amount === '1'));
+  assert.deepEqual([w.position(alice), w.position(bob), w.pool(5).mia], [null, null, 0n]);
 
   // more STX than MIA: carol alone, in pool 49, is paid pool 49's price
   ok(call('deposit', [u(49), u(10000)], carol));
@@ -443,13 +445,13 @@ test('rounding dust nobody owns does not set the price', async function () {
   const r = ok(call('clear'));
   eq(r.value['price-scaled'].value, price(49));
   eq(r.value.acquired.value, 10000n);
-  eq(w.pool(5).mia, 1n); // still there, sold with the pool's next real deposit
+  eq(w.pool(5).mia, 0n); // burned when the last seller left
 
   // the same when the dust sits in a pool cheaper than the clearing pool
   ok(call('deposit', [u(0), u(1000)], carol));
   w.mineTo(w.num('closes-at'));
   eq(ok(call('clear')).value.acquired.value, 1000n);
-  eq(w.pool(5).mia, 1n);
+  eq(w.pool(5).mia, 0n);
 });
 
 test('rounding crumbs of STX go back to the budget when the last seller leaves a pool', async function () {
@@ -504,4 +506,64 @@ test('weeks of fills that leave 1 micro-MIA do not cost the next seller their ST
   ok(call('claim', [], bob));
   const paid = w.stx(bob) - before;
   assert.ok(paid <= fair && fair - paid < 10n, `paid ${paid} of ${fair}`);
+});
+
+test('a developer moves their half to a new address: the current one proposes, the new one confirms', async function () {
+  const w = await world();
+  const { sim, admin, alice, bob, dave } = w;
+  const [rapha, friedger] = ['SP3PG1594FP1PS252REV00W2SB08VQ0PTZRJ872SG', 'SP3ESHH5K4RDSN7Z0CE1X4S674FT85HZW7DAR1HT0'];
+  const devPay = `${admin}.ccd015-dev-pay-mia`;
+  const dp = (fn: string, args: any[], who: string) => sim.callPublicFn('ccd015-dev-pay-mia', fn, args, who);
+  const info = () => (sim.callReadOnlyFn('ccd015-dev-pay-mia', 'get-info', [], admin).result as any).value;
+
+  // only a developer can propose, and only the proposed address can confirm
+  err(dp('propose-rapha', [Cl.principal(dave)], dave), 15035);
+  err(dp('propose-friedger', [Cl.principal(dave)], dave), 15035);
+  // neither developer can propose for the other
+  err(dp('propose-rapha', [Cl.principal(friedger)], friedger), 15035);
+  err(dp('propose-friedger', [Cl.principal(rapha)], rapha), 15035);
+  err(dp('confirm-rapha', [], alice), 15036);
+  err(dp('confirm-friedger', [], alice), 15036);
+  ok(dp('propose-rapha', [Cl.principal(alice)], rapha));
+  eq(info()['next-rapha'].value.value, alice);
+  err(dp('confirm-rapha', [], bob), 15036);
+  err(dp('confirm-friedger', [], alice), 15036); // proposed for rapha's half only
+  // proposing again replaces the proposal; proposing itself cancels it
+  ok(dp('propose-rapha', [Cl.principal(bob)], rapha));
+  err(dp('confirm-rapha', [], alice), 15036);
+  ok(dp('propose-rapha', [Cl.principal(rapha)], rapha));
+  eq(info()['next-rapha'].type, 'none');
+  err(dp('confirm-rapha', [], bob), 15036);
+
+  // rapha moves to alice; friedger is untouched and cannot move rapha's half
+  ok(dp('propose-rapha', [Cl.principal(alice)], rapha));
+  ok(dp('confirm-rapha', [], alice));
+  eq(info().rapha.value, alice);
+  eq(info().friedger.value, friedger);
+  eq(info()['next-rapha'].type, 'none');
+  err(dp('propose-rapha', [Cl.principal(bob)], rapha), 15035); // the old address has no say any more
+  err(dp('confirm-rapha', [], alice), 15036); // a confirm is used once
+
+  // both halves on one address: each can still be moved on its own
+  ok(dp('propose-friedger', [Cl.principal(alice)], friedger));
+  ok(dp('confirm-friedger', [], alice));
+  eq(info().friedger.value, alice);
+  ok(dp('propose-friedger', [Cl.principal(friedger)], alice));
+  ok(dp('confirm-friedger', [], friedger));
+  eq(info().rapha.value, alice);
+  eq(info().friedger.value, friedger);
+
+  // friedger moves too
+  ok(dp('propose-friedger', [Cl.principal(bob)], friedger));
+  ok(dp('confirm-friedger', [], bob));
+  eq(info().friedger.value, bob);
+
+  // the payout follows the new addresses
+  ok(sim.callPublicFn('mock-mia', 'transfer', [u(10), Cl.principal(dave), Cl.principal(devPay), Cl.none()], dave));
+  w.mineTo(info()['vests-at'].value);
+  const [a0, b0, r0] = [w.mia(alice), w.mia(bob), w.mia(rapha)];
+  ok(dp('pay-devs', [], dave));
+  eq(w.mia(alice) - a0, 5n);
+  eq(w.mia(bob) - b0, 5n);
+  eq(w.mia(rapha), r0);
 });
