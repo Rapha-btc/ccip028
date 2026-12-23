@@ -54,8 +54,8 @@ export function harness(outDir) {
       return cvToString(deserializeCV(r.Transaction.Ok.result));
     throw new Error(`Simulation engine: ${JSON.stringify(r)}`);
   }
-  h.read = async function read(label, contract, code, expected) {
-    const res = await submitSimulationSteps(h.sid, { steps: [{ Eval: [CALLER, '', contract, code] }] });
+  h.read = async function read(label, contract, code, expected, sender = CALLER) {
+    const res = await submitSimulationSteps(h.sid, { steps: [{ Eval: [sender, '', contract, code] }] });
     report.receipts.push({ label, ...res });
     const value = decode(res.steps[0]);
     if (expected !== undefined) check(label, value, expected);

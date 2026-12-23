@@ -601,3 +601,41 @@ test('a developer moves their half to a new address: the current one proposes, t
   eq(w.mia(bob) - b0, 5n);
   eq(w.mia(rapha), r0);
 });
+
+// The draft post-quantum SIP (github.com/stacksgov/sips/pull/287) gives accounts
+// a new address, so whatever is paid to a fixed address must be able to move.
+// Mainnet addresses from its test vectors: version 23 (SQ, individual, ML-DSA-65)
+// and version 24 (SR, multisig, 2-of-3).
+test('a developer can move their half to a post-quantum address of the draft SIP, and on to the next one', async function () {
+  const w = await world();
+  const { sim, admin, dave } = w;
+  const [rapha, friedger] = ['SP3PG1594FP1PS252REV00W2SB08VQ0PTZRJ872SG', 'SP3ESHH5K4RDSN7Z0CE1X4S674FT85HZW7DAR1HT0'];
+  const single = 'SQ18FJXVR1SANRV9CSNVQJHHGZHS0Y8JRWQWFGBQR', multisig = 'SR3PMN3X330CD46375Z1ZV4DGQ0ZNMFKBNWBRQPNM';
+  const rotated = 'SQ2SHDMEFMNSXB1E811M2NWT41CGNGQRNQ2M4F3N2'; // another key: another address
+  const dp = (fn: string, args: any[], who: string) => sim.callPublicFn('ccd015-dev-pay-mia', fn, args, who);
+  const info = () => (sim.callReadOnlyFn('ccd015-dev-pay-mia', 'get-info', [], admin).result as any).value;
+
+  // proposed while the new address cannot send yet: the current one stays in charge
+  ok(dp('propose-rapha', [Cl.principal(single)], rapha));
+  ok(dp('propose-friedger', [Cl.principal(multisig)], friedger));
+  eq(info().rapha.value, rapha);
+  eq(info()['next-rapha'].value.value, single);
+  err(dp('confirm-rapha', [], multisig), 15036);
+  ok(dp('confirm-rapha', [], single));
+  ok(dp('confirm-friedger', [], multisig));
+  err(dp('propose-rapha', [Cl.principal(rapha)], rapha), 15035); // the old ECDSA key has no say any more
+  err(dp('propose-friedger', [Cl.principal(friedger)], friedger), 15035);
+
+  // rotating a key gives a new address in the draft: the post-quantum account moves its half again
+  ok(dp('propose-rapha', [Cl.principal(rotated)], single));
+  ok(dp('confirm-rapha', [], rotated));
+  eq(info().rapha.value, rotated);
+  eq(info().friedger.value, multisig);
+
+  ok(sim.callPublicFn('mock-mia', 'transfer', [u(10), Cl.principal(dave), Cl.principal(`${admin}.ccd015-dev-pay-mia`), Cl.none()], dave));
+  w.mineTo(info()['vests-at'].value);
+  ok(dp('pay-devs', [], dave));
+  eq(w.mia(rotated), 5n);
+  eq(w.mia(multisig), 5n);
+  eq(w.mia(single), 0n);
+});

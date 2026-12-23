@@ -29,10 +29,13 @@
 ;; both scaled. A full fill starts a new generation; P is rescaled by
 ;; SCALE_FACTOR when it gets small. P rounds down, so a fill leaves a little MIA
 ;; that no seller owns: it is taken out of the pool and burned by the same
-;; clear. So a pool holds what its sellers own plus crumbs: about a micro-MIA per
-;; action, and under 1e-9 of a position two rescales old (it counts as 0). That
-;; stays under the 1 MIA a clear skips, unless about 1 billion MIA goes through
-;; one pool.
+;; clear. What stays is crumbs: each position is rounded down on its own, and the
+;; pool cannot know the sum, so it keeps the most they can add up to. That leaves
+;; at most 1 micro-MIA per fill, less than 1 each time a seller's position is
+;; settled after a fill, and under 1e-9 of a position two rescales old (it counts
+;; as 0). To add up to the 1 MIA a clear skips takes about a million roundings, or
+;; about 1 billion MIA in such old positions, in one pool that never runs out of
+;; sellers. Offering 1 MIA in that pool has the same effect, so nobody gains by it.
 ;;
 ;; Par (T = treasury STX, S = combined MIA supply) and the burn:
 ;;   par_before = T / S, par_after = T / (S - burned)
