@@ -115,6 +115,8 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   err(call('withdraw', [u(1)], dave), 15002);
   err(call('withdraw', [u(99999)], alice), 15001);
   eq(cvToString(ok(call('withdraw', [u(100)], alice))), 'u2000');
+  // a withdrawal leaves nothing or at least min-deposit: no stub position
+  err(call('withdraw', [u(1995)], alice), 15005);
   // moves while open go anywhere
   err(call('move', [u(50)], alice), 15030);
   err(call('move', [u(10)], dave), 15002);

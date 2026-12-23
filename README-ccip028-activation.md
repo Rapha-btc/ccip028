@@ -14,7 +14,7 @@ The governance discussion is [citycoins/governance#53](https://github.com/cityco
 | --- | --- | --- | --- |
 | 1. Developer pay | `contracts/extensions/ccd015-dev-pay-mia.clar` | `3fddf70e15b854721790e04dbad06324caf70ae6cfbcbe39b785949186a1dfb8` | Receives the first 20M MIA the book buys; from Bitcoin block 1,006,600 pays them half to each developer. No admin (each developer can move their own payout address: propose, then confirm), not a DAO extension |
 | 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `8e7d307ad133c05d580430672320e0a3e2a47c56a3925e20941ea638b0aa2c52` | Converts treasury sBTC through Jing and forwards STX only to the book. Deployed before the book: the book's `clear` calls its `fuel-fair-book` |
-| 3. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `e76bb7e5abf1abdba7980dbe27334c31a8340155618ab73576a5502905c6af80` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction; sends the first 20M MIA to the developer-pay contract and burns the rest |
+| 3. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `757f5795e5308d1280f271e175befcc72f1e9e53db317410979b2b563ff15ace` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction; sends the first 20M MIA to the developer-pay contract and burns the rest |
 | 4. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `c3f7a2636075be17c5157b07bd562be6a2e50cd936c7142b6d8fe32ff58ec199` | Activates the book and vault through the existing DAO |
 
 All four deploy as **Clarity 7**. Epoch 4.1 activates at Bitcoin block 979,500 and from then on

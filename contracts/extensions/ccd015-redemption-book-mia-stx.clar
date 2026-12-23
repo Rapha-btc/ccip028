@@ -356,6 +356,8 @@
       (asserts! (or (var-get paused) (not (is-frozen))) ERR_FROZEN)
       (asserts! (<= amount (get mia held)) ERR_INVALID_AMOUNT)
       (let ((total (- (get mia held) amount)))
+        ;; nothing or at least min-deposit stays: no stub position
+        (asserts! (or (is-eq total u0) (>= total (var-get min-deposit))) ERR_BELOW_MIN_DEPOSIT)
         (try! (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" amount))
           (try! (contract-call? MIA_TOKEN_V2 transfer amount current-contract owner
             none

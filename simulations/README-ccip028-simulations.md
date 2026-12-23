@@ -8,7 +8,7 @@
 
 Every run forks the Stacks mainnet tip on [stxer](https://stxer.xyz), deploys the repository's
 developer pay, vault, book and proposal, in that order (checked against [`tests/source-hashes.json`](../tests/source-hashes.json):
-developer pay `3fddf70e…`, vault `8e7d307a…`, book `e76bb7e5…`, proposal `c3f7a263…`) and moves no real funds. The vault
+developer pay `3fddf70e…`, vault `8e7d307a…`, book `757f5795…`, proposal `c3f7a263…`) and moves no real funds. The vault
 runs against the LIVE Jing stack it binds: `markets-sbtc-stx-jing-v6-5` and
 `swap-router-sbtc-stx-jing-v6-1` (deployed bytes pinned; nothing of Jing is redeployed).
 

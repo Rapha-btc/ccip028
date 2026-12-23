@@ -91,12 +91,14 @@ async function world() {
   return { sim, admin, alice, bob, dave, vault, call, read, num, pool, position, fundTo, clear, roundALot, bobIsPaidHisPrice, conserved };
 }
 
-for (const kept of [0n, 1n])
-  test(`ownerless MIA does not set the price when the last seller keeps ${kept} micro-MIA`, async function () {
+test('ownerless MIA does not set the price when the last seller leaves; a 1 micro-MIA stub is refused', async function () {
     const w = await world();
     w.roundALot();
-    ok(w.call('withdraw', [u(w.position(w.alice)! - kept)], w.alice));
-    assert.equal(w.pool(0).sellers, kept);
+    // a withdrawal leaves nothing or at least min-deposit
+    const refused = w.call('withdraw', [u(w.position(w.alice)! - 1n)], w.alice);
+    assert.equal(cvToString(refused.result), '(err u15005)');
+    ok(w.call('withdraw', [u(w.position(w.alice)!)], w.alice));
+    assert.equal(w.pool(0).sellers, 0n);
     assert.ok(w.pool(0).mia < 100n);
     w.conserved();
     w.bobIsPaidHisPrice();
