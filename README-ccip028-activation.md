@@ -14,7 +14,7 @@ The governance discussion is [citycoins/governance#53](https://github.com/cityco
 | --- | --- | --- | --- |
 | 1. Developer pay | `contracts/extensions/ccd015-dev-pay-mia.clar` | `3fddf70e15b854721790e04dbad06324caf70ae6cfbcbe39b785949186a1dfb8` | Receives the first 20M MIA the book buys; from Bitcoin block 1,006,600 pays them half to each developer. No admin (each developer can move their own payout address: propose, then confirm), not a DAO extension |
 | 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `8e7d307ad133c05d580430672320e0a3e2a47c56a3925e20941ea638b0aa2c52` | Converts treasury sBTC through Jing and forwards STX only to the book. Deployed before the book: the book's `clear` calls its `fuel-fair-book` |
-| 3. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `0fc807744d0c69b58dbbde9f58eb29288bc4904a16768f7480995144570ca1c2` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction; sends the first 20M MIA to the developer-pay contract and burns the rest |
+| 3. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `e76bb7e5abf1abdba7980dbe27334c31a8340155618ab73576a5502905c6af80` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction; sends the first 20M MIA to the developer-pay contract and burns the rest |
 | 4. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `c3f7a2636075be17c5157b07bd562be6a2e50cd936c7142b6d8fe32ff58ec199` | Activates the book and vault through the existing DAO |
 
 All four deploy as **Clarity 7**. Epoch 4.1 activates at Bitcoin block 979,500 and from then on
@@ -63,7 +63,8 @@ book.
   at 51% of par. 20M MIA is 0.4% of the 5.01B supply. The cap and the date are
   constants, and the DAO cannot cancel or redirect the pay once the proposal executes. Each developer
   can move their own half, and only that half, to a new address: the current address proposes it, the
-  new one confirms (for example a post-quantum address). So the addresses above are where the pay
+  new one confirms (for example a post-quantum address of the draft SIP,
+  [sips#287](https://github.com/stacksgov/sips/pull/287), once its hard fork is live). So the addresses above are where the pay
   starts, not necessarily where it ends: `ccd015-dev-pay-mia` `get-info` shows the current ones. Since these MIA
   stay in supply, par for the remaining holders is a little lower than with a full burn.
 - The proposal also turns CCD013 off (below).
@@ -233,7 +234,7 @@ source hashes, signed Pyth updates and transaction receipts.
 
 This run used the sources before PR 16 (35b5d38), which deployed the book before the vault. With
 the PR 16 sources and order (developer pay, vault, book, proposal) the same script passes 71/71 on a
-2026-12-23 fork: [stxer run](https://stxer.xyz/simulations/mainnet/7bd44fb729db70152a091772a2c36e29).
+2026-12-23 fork: [stxer run](https://stxer.xyz/simulations/mainnet/c46e3236e19bac769b9d5e621a28c4ad).
 
 Developer pay, book, vault and CCIP-028 were deployed, in that order, from
 `SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22` using the exact repository bytes pinned in

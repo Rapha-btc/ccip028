@@ -101,6 +101,15 @@ address calls `propose-rapha` / `propose-friedger`, the new one `confirm-rapha` 
 (both checked as `contract-caller`). Proposing again replaces the proposal, proposing itself cancels
 it, and neither developer can touch the other's half.
 
+This is what the draft post-quantum SIP ([sips#287](https://github.com/stacksgov/sips/pull/287)) needs
+from a contract: there a post-quantum account is a new address (`SQ…` for one person, `SR…` for a
+multisig), every key change gives another one, and "a contract that hard-codes a principal may have no
+way to transfer its privileges". The contract accepts both kinds and checks no address version, so
+nothing has to change when the SIP activates. Until its hard fork such an address cannot send
+transactions: it can be proposed now and confirm afterwards (it needs some STX for the fee). A
+developer should move while their current key is still safe: whoever can sign with it can propose
+another address.
+
 ### Pro-rata accounting per pool
 
 Liquity's stability-pool scheme (product P, sum S), per pool:
@@ -150,8 +159,19 @@ once the real sellers are gone it would be bought at the pool's price and set th
   clear burns them. The pool is then empty and starts a new generation. The seller's own transaction
   moves exactly their MIA, so an exact post-condition on the book's MIA holds.
 
-What can remain in a pool with sellers is about 1 micro-MIA per action, plus under 1e-9 of a position
-that is two rescales old (it counts as 0): 1 MIA of that takes about 1 billion MIA through one pool.
+**What stays: crumbs.** Each position is rounded down on its own (three sellers of 10 MIA after a
+buy of 10 own 6.666666 each, 19.999998 of the 20 left). The pool cannot know that sum without
+visiting every seller, so it keeps the most they can own. Rounding the pool down instead would leave
+it short, and the last seller's withdrawal would fail. The crumbs in a pool with sellers are:
+
+- at most 1 micro-MIA per fill;
+- less than 1 micro-MIA each time a position is settled (claim, withdraw, top-up, move) after a fill;
+- under 1e-9 of a position that is two rescales old (it counts as 0).
+
+A clear skips pools under 1 MIA, so crumbs alone never set the price. To reach 1 MIA takes about a
+million roundings, or about 1 billion MIA in such old positions, in one pool that never runs out of
+sellers. Nobody gains by it: offering 1 MIA in that pool has the same effect.
+
 Burned leftovers are counted in `total-unowned-burned`, apart from `total-burned-mia`, and never go to
 the developers; `clear` prints them as `unowned-burned`. The book's MIA is always the sum of its pools
 plus `unowned-mia` (fuzz invariant).
@@ -216,7 +236,7 @@ Errors:
 
 ## Verification on the branch
 
-- `npm test`: 93/93. The book suite has 100% lines, branches and functions (coverage gate):
+- `npm test`: 94/94. The book suite has 100% lines, branches and functions (coverage gate):
   epochs, freeze, pause, uniform clearing (full, partial, cap below `cum`, nothing), claims,
   recall, the rescale and dust path, the smallest par, and par guards.
 - A regression test runs 51 sellers in the cheapest pool: a newcomer still joins, nobody can

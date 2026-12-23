@@ -8,7 +8,7 @@
 
 Every run forks the Stacks mainnet tip on [stxer](https://stxer.xyz), deploys the repository's
 developer pay, vault, book and proposal, in that order (checked against [`tests/source-hashes.json`](../tests/source-hashes.json):
-developer pay `3fddf70e…`, vault `8e7d307a…`, book `0fc80774…`, proposal `c3f7a263…`) and moves no real funds. The vault
+developer pay `3fddf70e…`, vault `8e7d307a…`, book `e76bb7e5…`, proposal `c3f7a263…`) and moves no real funds. The vault
 runs against the LIVE Jing stack it binds: `markets-sbtc-stx-jing-v6-5` and
 `swap-router-sbtc-stx-jing-v6-1` (deployed bytes pinned; nothing of Jing is redeployed).
 
@@ -29,18 +29,19 @@ executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (
 
 ## Rerun for PR 16 (2026-12-23; current sources)
 
-**1,792/1,804 checks** in 23 runs with the sources pinned today and the vault deployed before the book;
-21 runs pass. The other two fail on live pool liquidity, and fail the same checks on the
+**1,799/1,811 checks** in 23 runs with the vault deployed before the book; 21 runs pass. The activation
+and the one-week book run used the sources pinned today; the others used book `0fc80774…`, which
+differs only in a comment. The other two fail on live pool liquidity, and fail the same checks on the
 sources before PR 16 on the same day ([Zest leg](https://stxer.xyz/simulations/mainnet/0a2b103c8a108b10eca8946431d1e6d2),
 [fixes](https://stxer.xyz/simulations/mainnet/18aa4001dd4a2405996b57c65fb9ba11)).
 The result files in `results/` are still those of the 2026-12-21 runs below.
 
 | Flow | Checks | Mainnet fork |
 | --- | --- | --- |
-| CCIP-028 activation, a vault cycle and the first weekly clear | 71/71 | [stxer](https://stxer.xyz/simulations/mainnet/7bd44fb729db70152a091772a2c36e29) |
+| CCIP-028 activation, a vault cycle and the first weekly clear | 71/71 | [stxer](https://stxer.xyz/simulations/mainnet/c46e3236e19bac769b9d5e621a28c4ad) |
 | CCIP-028 DAO recall of the vault's sBTC | 43/43 | [stxer](https://stxer.xyz/simulations/mainnet/60ec5cd9fd2670c404277932816b4350) |
 | Book par check | 27/27 | [stxer](https://stxer.xyz/simulations/mainnet/bf16af67ffa6729d9b40edd57f3f827d) |
-| Book: one week, five sellers in five pools | 103/103 | [stxer](https://stxer.xyz/simulations/mainnet/0c8d5a13fee871579d0ba53c78a957b3) |
+| Book: one week, five sellers in five pools; a developer proposes a post-quantum address | 110/110 | [stxer](https://stxer.xyz/simulations/mainnet/0a79a19c6bf8b8c6655e2d2559b4f5f7) |
 | Low-P attack (the old book is now the real 474ef66 source) | 107/107 | [stxer](https://stxer.xyz/simulations/mainnet/df1d5afdbc7235d52af61299d7682b6a) |
 | Bots | 40/40 | [stxer](https://stxer.xyz/simulations/mainnet/af1ba272a0799db9e8dbc830cdf6621f) |
 | Book costs at the worst case: 283 reads for a full clear, 356 for `claim-many` | 239/239 | [stxer](https://stxer.xyz/simulations/mainnet/a8c666865edfa69397efb5e1d8b6faf9) |
