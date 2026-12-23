@@ -343,6 +343,17 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   err(gov('update-par'), 15012);
   eq(read('get-par-scaled').value, 2n);
 
+  // ---- the clear pulls the vault's STX in first ------------------------------
+  // STX waiting in the vault is in the budget of whoever clears: nobody can
+  // close an epoch on a starved budget while it waits
+  const vault = `${admin}.ccd016-swap-vault-mia-v2`;
+  ok(sim.transferSTX(5_000n, vault, admin));
+  w.mineTo(w.num('closes-at'));
+  const budgetBefore = w.num('budget-ustx');
+  const fueledClear = ok(call('clear', [], dave)).value;
+  eq(w.stx(vault), 0n);
+  eq(w.num('budget-ustx'), budgetBefore + 5_000n - fueledClear.spent.value);
+
   // ---- par guards: no backing, then a snapshot that rounds to zero -----------
   const wallet8 = w.accounts.get('wallet_8'), faucet = w.accounts.get('faucet');
   ok(sim.transferSTX(w.stx(wallet8), admin, wallet8));
