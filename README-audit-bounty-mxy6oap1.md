@@ -15,11 +15,18 @@ owns. Once the only seller withdraws, the pool has 0 sellers but still more than
 pool. It refutes mxv3m06w G's ">1B MIA" cost premise.
 
 **Our fix vs the reporter's.** Subtle Seren proposed making `sellable` return 0 when a pool has
-0 sellers. We took Friedger's approach instead: when the last seller leaves a pool, `leave`
-returns the owed crumbs to the budget, **burns** the leftover MIA (`burn-pool-dust` event) and
-restarts the pool on a new generation. Why: the ownerless MIA is gone instead of sitting in the
-book forever, nothing is left owed to an empty pool, and the next seller starts on clean sums.
-The reporter's test passes on the fix (`tests/book/sellerless-pool-dust.test.ts`).
+0 sellers. Any fix that waits for 0 sellers can be walked around: a last seller who keeps
+1 micro-MIA (already noted under mxv3m06w G), or one who sold out and has not claimed, keeps the
+count above 0 and the ownerless MIA still set the price (both reproduced on b466231 with the
+production constants: 20,425 STX paid for 10M MIA asked at 51% of par, instead of 10,417).
+
+So the MIA no longer builds up in the first place. After each partial fill a pool keeps only what
+its sellers can own, `ceil(q × P' / P)`, and the same clear burns the rest. When the last seller
+leaves, the few micro-MIA of rounding still there move to `unowned-mia`, which the next clear burns,
+the owed crumbs go back to the budget and the pool restarts on a new generation. The seller's
+transaction moves exactly their own MIA, so exact post-conditions hold. Spec: "Ownerless MIA".
+The reporter's test passes (`tests/book/sellerless-pool-dust.test.ts`), as do both variants
+(`tests/book/ownerless-mia.test.ts`); fuzz invariant `unowned-mia-is-dust`.
 
 ### A clear on a starved budget delays the buyback a week (found during triage)
 

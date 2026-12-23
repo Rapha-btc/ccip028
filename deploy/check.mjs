@@ -2,7 +2,7 @@
 //   node deploy/check.mjs <DEPLOYER>
 // The stage follows from the chain:
 //   predeploy  the four contract names are free at DEPLOYER
-//   deployed   dev pay, book, vault and proposal are deployed; the proposal has not executed
+//   deployed   dev pay, vault, book and proposal are deployed; the proposal has not executed
 //   activated  base-dao has executed the proposal
 // Every stage checks the local sources against tests/source-hashes.json, the
 // live Jing market and router the vault binds (deployed bytes pinned), and the
