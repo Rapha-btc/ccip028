@@ -900,9 +900,11 @@
   )
 )
 
-;; A seller leaves the pool `state`. Every seller is paid before leaving, so
-;; what the pool still owes when the last one leaves is owed to nobody: it
-;; goes back to the budget.
+;; A seller leaves the pool `state`. Every seller is paid and takes out all
+;; their MIA before leaving, so when the last one leaves, what the pool still
+;; holds belongs to nobody: rounding crumbs of `owed` go back to the budget,
+;; leftover MIA is burned, and the pool starts a fresh generation. Ownerless
+;; MIA can then never set the price a clear pays.
 (define-private (leave (state {
   mia: uint,
   p: uint,
@@ -914,15 +916,30 @@
   (let (
       (sellers (- (get sellers state) u1))
       (crumbs (get owed state))
+      (dust (get mia state))
     )
-    (if (and (is-eq sellers u0) (> crumbs u0))
+    (if (is-eq sellers u0)
       (begin
-        (var-set owed-ustx (- (var-get owed-ustx) crumbs))
-        (var-set total-spent-ustx (- (var-get total-spent-ustx) crumbs))
-        (merge state {
-          sellers: u0,
-          owed: u0,
-        })
+        (and
+          (> crumbs u0)
+          (var-set owed-ustx (- (var-get owed-ustx) crumbs))
+          (var-set total-spent-ustx (- (var-get total-spent-ustx) crumbs))
+        )
+        ;; the book holds every pool's MIA, so this burn cannot fail
+        (if (> dust u0)
+          (begin
+            (unwrap-panic (as-contract? ((with-ft MIA_TOKEN_V2 "miamicoin" dust))
+              (unwrap-panic (contract-call? MIA_TOKEN_V2 burn dust current-contract))
+            ))
+            (print {
+              notification: "burn-pool-dust",
+              payload: { mia: dust },
+            })
+            true
+          )
+          true
+        )
+        (merge EMPTY_POOL { gen: (+ (get gen state) u1) })
       )
       (merge state { sellers: sellers })
     )
