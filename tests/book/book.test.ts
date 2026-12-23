@@ -307,8 +307,9 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
     rounds += 1;
     assert.ok(rounds < 30, 'P reaches the dust case');
   }
-  // the dust stays in the pool, owned by nobody; a new generation starts
-  assert.deepEqual([w.pool(45).mia, w.pool(45).p, w.pool(45).scale], [1n, PRECISION, 0n]);
+  // too little to track: nobody owns it, so the clear burned it; a new generation starts
+  assert.deepEqual([w.pool(45).mia, w.pool(45).p, w.pool(45).scale], [0n, PRECISION, 0n]);
+  assert.ok(w.num('total-unowned-burned') >= 1n);
   eq(w.position(sellerId(3))!.mia, 0n);
   for (const i of [2, 3]) {
     const owed = w.position(sellerId(i))!.ustx;
@@ -318,6 +319,19 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
     eq(w.position(sellerId(i)), null);
   }
   assert.ok(w.num('owed-ustx') >= 0n);
+
+  // ---- the last seller out leaves a rounding leftover: the next clear burns it
+  ok(seller(5, 'deposit', [u(45), u(1001)]));
+  ok(seller(6, 'deposit', [u(45), u(1000)]));
+  w.fundTo(budgetFor(1000n, P45));
+  w.mineTo(w.num('closes-at'));
+  eq(ok(call('clear')).value.acquired.value, 1000n);
+  for (const i of [5, 6]) ok(seller(i, 'withdraw', [u(w.position(sellerId(i))!.mia)]));
+  assert.deepEqual([w.pool(45).mia, w.num('unowned-mia')], [0n, 1n]);
+  const unownedBurned = w.num('total-unowned-burned');
+  w.mineTo(w.num('closes-at'));
+  ok(call('clear'));
+  assert.deepEqual([w.num('unowned-mia'), w.num('total-unowned-burned')], [0n, unownedBurned + 1n]);
 
   // ---- the smallest par is 2: every pool still has a price ------------------
   ok(seller(4, 'deposit', [u(49), u(100_000_000)]));
@@ -350,7 +364,10 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   ok(sim.transferSTX(5_000n, vault, admin));
   w.mineTo(w.num('closes-at'));
   const budgetBefore = w.num('budget-ustx');
+  const fueledPreview = read('preview-clear').value; // counts the vault's STX
+  eq(fueledPreview.budget.value, budgetBefore + 5_000n);
   const fueledClear = ok(call('clear', [], dave)).value;
+  eq(fueledPreview.acquired.value, fueledClear.acquired.value);
   eq(w.stx(vault), 0n);
   eq(w.num('budget-ustx'), budgetBefore + 5_000n - fueledClear.spent.value);
 
@@ -438,7 +455,8 @@ test('rounding dust nobody owns does not set the price', async function () {
   const price = (t: number) => read('pool-price', [u(t)]).value as bigint;
 
   // a partial fill of pool 5, then both sellers leave: their shares round down
-  // and one micro-MIA nobody owns is left, which the last one out burns
+  // and one micro-MIA nobody owns is left. It leaves the pool with the last
+  // seller, whose transaction moves only their own MIA; the next clear burns it
   ok(call('deposit', [u(5), u(1001)], alice));
   ok(call('deposit', [u(5), u(1000)], bob));
   w.fundTo(1000n * price(5) / PS);
@@ -446,19 +464,24 @@ test('rounding dust nobody owns does not set the price', async function () {
   ok(call('clear'));
   ok(call('withdraw', [u(w.position(alice)!.mia)], alice));
   const last = sim.callPublicFn('ccd015-redemption-book-mia-stx', 'withdraw', [u(w.position(bob)!.mia)], bob);
-  assert.ok(last.events.some((e: any) => e.event === 'ft_burn_event' && e.data.amount === '1'));
+  assert.deepEqual(last.events.filter((e: any) => e.event.startsWith('ft_')).map((e: any) => e.event), ['ft_transfer_event']);
   assert.deepEqual([w.position(alice), w.position(bob), w.pool(5).mia], [null, null, 0n]);
+  assert.deepEqual([w.num('unowned-mia'), w.mia(w.book)], [1n, 1n]);
 
   // more STX than MIA: carol alone, in pool 49, is paid pool 49's price
   ok(call('deposit', [u(49), u(10000)], carol));
   w.fundTo(20000n * price(0) / PS);
   w.mineTo(w.num('closes-at'));
+  const burned = () => (sim.callReadOnlyFn('mock-mia', 'get-burned', [], admin).result as any).value as bigint;
+  const burned0 = burned(), total0 = w.num('total-burned-mia');
   const r = ok(call('clear'));
   eq(r.value['price-scaled'].value, price(49));
   eq(r.value.acquired.value, 10000n);
-  eq(w.pool(5).mia, 0n); // burned when the last seller left
+  // the clear burned the leftover too, counted apart from the MIA it bought
+  assert.deepEqual([w.num('unowned-mia'), w.num('total-unowned-burned'), w.mia(w.book)], [0n, 1n, 0n]);
+  eq(burned() - burned0, w.num('total-burned-mia') - total0 + 1n);
 
-  // the same when the dust sits in a pool cheaper than the clearing pool
+  // the pool stays empty for a clear that reaches past it
   ok(call('deposit', [u(0), u(1000)], carol));
   w.mineTo(w.num('closes-at'));
   eq(ok(call('clear')).value.acquired.value, 1000n);
@@ -503,7 +526,7 @@ test('weeks of fills that leave 1 micro-MIA do not cost the next seller their ST
     ok(call('deposit', [u(0), u(cap + 1n - w.pool(0).mia)], alice));
     w.mineTo(w.num('closes-at'));
     ok(call('clear'));
-    eq(w.pool(0).mia, 1n);
+    assert.ok(w.pool(0).mia <= 1n); // 0 when P restarts: the leftover is burned
     assert.ok(w.pool(0).p >= 1_000_000_000n, `P fell to ${w.pool(0).p}`);
     ok(call('claim', [], alice));
   }
