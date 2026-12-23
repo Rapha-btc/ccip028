@@ -1,7 +1,7 @@
 # CCIP-028: Direct Execute activation
 
 This package connects MiamiCoin's sBTC rewards to an STX-denominated redemption book that burns the MIA it purchases, except the first 20M MIA, which pay the two developers (below).
-Deploy the developer-pay contract, book, vault and activation proposal from the same address, then have the existing DAO approvers signal the proposal through Direct Execute.
+Deploy the developer-pay contract, vault, book and activation proposal from the same address, in that order, then have the existing DAO approvers signal the proposal through Direct Execute.
 The proposal requires no tokenholder ballot and preserves Direct Execute's approval threshold and sunset.
 It initializes a formula-based par, enables treasury funding for the vault, and fixes the launch configuration with a zero Pyth fee budget.
 After activation, anyone can submit the funding, conversion and redemption calls; recurring execution still needs a caller or runner.
@@ -12,10 +12,10 @@ The governance discussion is [citycoins/governance#53](https://github.com/cityco
 
 | Deploy order | Source | SHA-256 | Purpose |
 | --- | --- | --- | --- |
-| 1. Developer pay | `contracts/extensions/ccd015-dev-pay-mia.clar` | `bf7bd7f6cbfd43af4c0f30e89a68be8ba9910e427aacd0ae84af8d7aa401b396` | Receives the first 20M MIA the book buys; from Bitcoin block 1,006,600 pays them half to each developer. No admin, not a DAO extension |
-| 2. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `0eaeeaf6c4ab57d53ab068bd036f155d1cafcf40a6ecc64f7d3f393f9ddc31cd` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction; sends the first 20M MIA to the developer-pay contract and burns the rest |
-| 3. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `c300ab4a58395cb9564aaaa7c4388314154684d7c00a1b353a7dd23534074601` | Converts treasury sBTC through Jing and forwards STX only to the book |
-| 4. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `a6adb9a7e7fda118d2e9e558b3345a5afae524c5755109409ecd3286686e2377` | Activates the book and vault through the existing DAO |
+| 1. Developer pay | `contracts/extensions/ccd015-dev-pay-mia.clar` | `3fddf70e15b854721790e04dbad06324caf70ae6cfbcbe39b785949186a1dfb8` | Receives the first 20M MIA the book buys; from Bitcoin block 1,006,600 pays them half to each developer. No admin (each developer can move their own payout address: propose, then confirm), not a DAO extension |
+| 2. Vault | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `8e7d307ad133c05d580430672320e0a3e2a47c56a3925e20941ea638b0aa2c52` | Converts treasury sBTC through Jing and forwards STX only to the book. Deployed before the book: the book's `clear` calls its `fuel-fair-book` |
+| 3. Book | `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `55d4162f842a8cf2b096e6bdaccebd98aac1b55ceb023db824940ec1c6ae2c8c` | Buys MIA from 50 price pools at or below par in a weekly uniform-price auction; sends the first 20M MIA to the developer-pay contract and burns the rest |
+| 4. Proposal | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `c3f7a2636075be17c5157b07bd562be6a2e50cd936c7142b6d8fe32ff58ec199` | Activates the book and vault through the existing DAO |
 
 All four deploy as **Clarity 7**. Epoch 4.1 activates at Bitcoin block 979,500 and from then on
 mainnet rejects a deploy that pins a Clarity version: every new contract gets the epoch default,
@@ -88,7 +88,7 @@ Execute's sunset, then the deployed bytes and state). Run it before and after ev
    DEPLOYER=<DEPLOYER> node simulations/stxer-ccip028-activation.mjs   # fork rehearsal from that address
    ```
 
-2. **Deploy** developer pay, book, vault, proposal, in that order, either with Clarinet:
+2. **Deploy** developer pay, vault, book, proposal, in that order, either with Clarinet:
 
    ```bash
    cp settings/Mainnet.example.toml settings/Mainnet.toml    # gitignored; set the deployer's mnemonic
