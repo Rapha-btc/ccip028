@@ -40,6 +40,8 @@ REPLACEMENTS = [
     ('(define-constant DEV_VESTS_AT u1006600)', '(define-constant DEV_VESTS_AT u2000)'),
     # the tests trade micro-MIA: only a single leftover micro-MIA counts as dust
     ('(define-constant MIN_POOL_MIA MICRO_CITYCOINS)', '(define-constant MIN_POOL_MIA u2)'),
+    # and budgets are a few uSTX: only an empty budget buys nothing
+    ('(define-constant MIN_CLEAR_USTX u1000000)', '(define-constant MIN_CLEAR_USTX u1)'),
 ]
 
 BOOK_EXTENSION = ''';; Test-only extension that forwards admin calls through contract-caller.

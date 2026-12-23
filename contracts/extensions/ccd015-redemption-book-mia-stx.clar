@@ -95,6 +95,8 @@
 ;; a clear skips pools under 1 MIA: rounding can leave a few micro-MIA in a pool
 ;; that nobody owns, and they must not set the price everyone is paid
 (define-constant MIN_POOL_MIA MICRO_CITYCOINS)
+;; a clear with less budget than 1 STX buys nothing
+(define-constant MIN_CLEAR_USTX u1000000)
 (define-constant EMPTY_POOL {
   mia: u0,
   p: PRECISION,
@@ -449,8 +451,18 @@
 ;; Run the epoch's auction and open the next epoch. Anyone may call it once
 ;; the epoch has closed; the result depends only on the pools and the budget.
 ;; It succeeds with nothing to buy too, so the freeze always ends.
+;; It first pulls the ccd016 vault's STX in (fuel-fair-book, which fails
+;; harmlessly when the vault has none), so whoever clears buys with the whole
+;; budget: nobody can close an epoch on a starved budget while the vault's
+;; STX waits, pushing the buy back a week.
 (define-public (clear)
-  (let ((budget (get-budget)))
+  (let (
+      (fueled (match (contract-call? .ccd016-swap-vault-mia-v2 fuel-fair-book)
+        pushed true
+        no-stx false
+      ))
+      (budget (get-budget))
+    )
     (asserts! (not (var-get paused)) ERR_PAUSED)
     (asserts! (> (var-get epoch) u0) ERR_PAR_NOT_SET)
     (asserts! (>= burn-block-height (var-get closes-at)) ERR_WINDOW_OPEN)
@@ -984,9 +996,11 @@
 ;; The clearing pool: walking from the cheapest pool, the most expensive pool
 ;; whose price times all the MIA up to it fits the budget; the next pool may
 ;; still fill partly if the budget left covers some of it at its own price.
+;; Under MIN_CLEAR_USTX nothing is bought: a dust budget would take MIA whose
+;; price rounds to zero uSTX.
 (define-private (find-level (budget uint))
   (fold find-step POOLS_CHEAPEST_FIRST {
-    budget-scaled: (* budget PAR_SCALE),
+    budget-scaled: (if (< budget MIN_CLEAR_USTX) u0 (* budget PAR_SCALE)),
     par: (var-get par-scaled),
     cum: u0,
     level: none,
