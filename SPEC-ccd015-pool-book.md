@@ -239,7 +239,7 @@ Errors:
 
 ## Verification on the branch
 
-- `npm test`: 104/104. The book suite has 100% lines, branches and functions (coverage gate):
+- `npm test`: 107/107. The book suite has 100% lines, branches and functions (coverage gate):
   epochs, freeze, pause, uniform clearing (full, partial, cap below `cum`, nothing), claims,
   recall, fills that leave 1 micro-MIA, more than 50 fills to catch up, the smallest par, and par
   guards.
@@ -251,6 +251,9 @@ Errors:
   what a weekly claimer gets; a sold-out seller who joins the same pool again is not touched by the
   fills in between; and three random runs of 25 weeks against exact shares (nobody overpaid, nobody
   short by more than the rounding below).
+- A differential test (`tests/book/differential.test.ts`): 160 weeks of random calls against a second
+  implementation that keeps no records and applies every fill to every seller at once. Results,
+  refusals, payments and totals are the same to the micro-unit (18 seeds; 3 in `npm test`).
 - The STX rounding cases of swarm sw_afpxtya5 (`tests/book/stx-rounding.test.ts`): a small clear on a
   1.5B MIA pool that had almost sold out, a leftover under 1 MIA, fills that each leave little, and a
   495M STX clear that must not overflow.
@@ -268,6 +271,9 @@ Errors:
     contract holds plus what it paid out;
   - no STX or MIA stranded in a pool without sellers;
   - MIA in the pools that no seller owns stays under 1 MIA.
+- The same on a build that applies 3 fills per call instead of 50 (`book-short`), 5 seeds × 1000 runs:
+  sellers are over the limit all the time there, and never in the normal build. All six planted bugs
+  fail this run.
 - `npm run check` and the root `clarinet check` pass.
 - stxer mainnet forks (CCIP-028 executed by 3 real approvers; see
   [the sims README](simulations/README-ccip028-simulations.md)):

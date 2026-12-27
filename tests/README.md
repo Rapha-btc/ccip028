@@ -25,12 +25,12 @@ npm test             # all Clarinet SDK suites (builds the projects first)
 npm run test:costs   # the same with cost tracking (receipts carry costs; catches cost-limit failures)
 npm run coverage     # merged coverage of book and vault from the last `npm test`
 npm run check        # clarinet check of every generated project (needs the clarinet CLI)
-npm run fuzz:book    # Rendezvous: book invariants
+npm run fuzz:book    # Rendezvous: book invariants, then the short build
 npm run fuzz:vault   # Rendezvous: vault invariants, then vault properties
 ```
 
 `npm run test:activation`, `test:book` and `test:vault` run one suite.
-`tests/fuzz/run.sh <book|vault> <invariant|test> [seed] [runs]` picks seed and
+`tests/fuzz/run.sh <book|book-short|vault> <invariant|test> [seed] [runs]` picks seed and
 run count (defaults 20261105, 1000).
 
 ## Suites
@@ -41,6 +41,7 @@ run count (defaults 20261105, 1000).
 | book | [`book/book.test.ts`](book/book.test.ts) (7) | every book line, branch and function (coverage gate): epochs, freeze, pause, uniform-price clearing (full, partial, nothing), claims, recall, fills that leave 1 micro-MIA, more than 50 fills to catch up, the smallest par, the first 20M MIA sent to the developer-pay contract and its `pay-devs` (vesting, the split, a single micro-MIA, MIA sent to it directly); regression: 51 sellers cannot crowd out a newcomer or leave in the freeze |
 | | [`book/ownerless-mia.test.ts`](book/ownerless-mia.test.ts) (5) | the book with its production dust limits (1 MIA per pool, 1 STX per clear; project `book-real`): MIA that rounding leaves to nobody never sets the price, whether the last seller takes everything, keeps 1 micro-MIA or has not claimed; a last withdrawal moves exactly the seller's MIA; the 1 STX minimum; `preview-clear` counts the vault's STX |
 | | [`book/fill-records.test.ts`](book/fill-records.test.ts) (6) | the accounting itself (project `book-real`): a seller who missed 55 fills is refused changes (`u15037`), then paid in two claims exactly what a weekly claimer gets; a sold-out seller joins the same pool again after 52 more fills; fill numbers go on after a pool was emptied; three random runs against exact shares |
+| | [`book/differential.test.ts`](book/differential.test.ts) (3) | 160 weeks of random deposits, withdrawals, moves, claims, recalls and clears against a second implementation that applies every fill to every seller at once: the same results, refusals, payments and totals to the micro-unit, with two sellers who fall over 50 fills behind (project `book-real`; `SEEDS=1,2,…` picks other seeds) |
 | | [`book/stx-rounding.test.ts`](book/stx-rounding.test.ts) (4) | swarm sw_afpxtya5: sellers of a pool that had almost sold out are paid what a clear spent (they were paid 0), a leftover under 1 MIA locks no STX, and a 495M STX clear does not overflow (project `book-real`) |
 | | [`book/sellerless-pool-dust.test.ts`](book/sellerless-pool-dust.test.ts) (1) | the reporter's test of bounty mxy6oap1 #8, on the fixed book |
 | | [`book/costs.test.ts`](book/costs.test.ts) (2) | execution cost at the worst case, all 50 pools non-empty: a clear that fills every pool (under 250 reads and 120 writes: par is read once per walk), a partial and an empty clear and `claim-many` for 50 sellers (under 315 reads and 160 writes: `owed-ustx` is updated once per batch), each under 2% of every epoch 4.x tenure limit; `claim-many` for 50 sellers who each missed 50 fills, under 10% (cost tracking always on) |
@@ -50,6 +51,7 @@ run count (defaults 20261105, 1000).
 | | [`vault/unit/lifecycle.test.ts`](vault/unit/lifecycle.test.ts) (15) | setter authority and caps, patience vs elapsed phase, DIA fallback, fuel, recall, take chunking, DAO reclaim |
 | | [`vault/unit/properties.test.ts`](vault/unit/properties.test.ts) (6) | Rendezvous-generated inputs, 2 seeds × 500 runs (`RV_RUNS`): dust/close, config bounds, sweep |
 | fuzz book | [`fuzz/book/invariants.clar`](fuzz/book/invariants.clar) | 9 invariants: MIA and STX conserved (the book's MIA is exactly its pools' plus the leftovers waiting to be burned; `clear` pulls STX from a stand-in vault), MIA nobody owns stays under 1 MIA, developer pay capped (what the book sent = what the developer-pay contract holds + paid out; `rv-pay-devs` reaches its `pay-devs`), nothing stranded in a pool without sellers, sellers' STX covered (balance and positions), positions within pools, burns (bought and ownerless MIA) match the token, state well-formed, a pool has exactly the fill records it counts (epochs 0 blocks, no freeze, so `clear` stays reachable) |
+| fuzz book-short | [`fuzz/book/short.clar`](fuzz/book/short.clar) | the same 9 invariants and one more (what `get-position` shows follows from the fill records) on a build that applies 3 fills per call instead of 50, so sellers fall behind the limit all the time; in the normal build none ever does |
 | fuzz vault | [`fuzz/vault/harness.clar`](fuzz/vault/harness.clar) | 16 invariants (floors, patience, STX/sBTC destinations and conservation, fees, fuel, clock, treasury flows incl. `sweep`, config, resting peg) and 10 properties (router/split/DIA/take floors, placement, recall, funding clock incl. the real-batch restart, fee payer, fuel, patience); expected values come from the settings and constants, not the vault's own helpers |
 
 ## Layout
