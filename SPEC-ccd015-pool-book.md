@@ -39,13 +39,14 @@ one price.
 
   | Action | Open | Freeze |
   | --- | --- | --- |
-  | `deposit` | yes | yes (more MIA only helps the buyer) |
+  | `deposit` | yes | yes (also after the close, until `clear`) |
   | `move` to a cheaper pool (higher index) | yes | yes |
   | `move` to a more expensive pool | yes | no (`u15031`) |
   | `withdraw` | yes | no (`u15031`), except while paused |
   | `claim`, `claim-for`, `claim-many` | yes | yes |
 
-  What is in the pools when the freeze starts is committed to the auction.
+  What is in the pools when the freeze starts is committed to the auction. Others can still
+  deposit or move to a cheaper pool until `clear`, and share or take the budget.
 - **Pause** (DAO): blocks `deposit`, `move` and `clear`. `withdraw` and the claims stay open, even in
   the freeze. An unpause moves the close to at least `UNPAUSE_NOTICE = 288` blocks away (a day
   open plus the freeze).
@@ -73,16 +74,22 @@ one price.
      gives all 50 pools a price.
 3. Every pool cheaper than the clearing pool fills completely, and the clearing pool by its share.
    **Everyone is paid the clearing pool's price**: `floor(f_t × p_clear / PAR_SCALE)` per pool.
-   The total is at most the budget.
+   The total is at most the budget. Any fill, however small, makes a pool the clearing pool, so
+   one more uSTX in the budget can raise the price for everyone.
 4. The first 20M MIA bought go to the developer-pay contract (see below); the rest is burned, with
    the MIA that rounding left to nobody (see "Ownerless MIA"). The
    STX is credited to the pools (`owed-ustx += spent`, and each pool's `owed`); sellers claim it.
 5. The next epoch closes `EPOCH_LENGTH` after the clear. A clear that buys nothing still succeeds,
    so the freeze always ends. A seller who wants out after the close can call `clear` themselves.
 
-With one price, posting your real minimum is the best strategy. A last-block deposit at a lower
-price only lowers the price for sellers who would not have accepted it anyway. Splitting MIA
-across addresses gains nothing.
+Posting your real minimum is safe: you are never paid less than your pool's price, and you sell
+everything when the clearing price is higher. It is not always the best strategy. The clearing
+pool may fill only partly, so one pool cheaper can sell more. A large seller can raise the price
+by offering part of their MIA higher, from one address or several.
+
+A small offer in a more expensive pool raises the price for everyone when the budget more than
+covers all the cheaper MIA at that price. This is accepted: the DAO never pays above par. The
+alternative, paying each pool its own price, would make every seller guess the clearing price.
 
 ### Developer pay
 
@@ -116,16 +123,19 @@ Liquity's stability-pool scheme (product P, sum S), per pool:
 
 - Pool state: `mia` (unsold), `P` (starts at `PRECISION = 1e18`), `gen`, `scale`, and for the
   rounding crumbs below `sellers` and `owed`.
-- `sums[pool, gen, scale]` = S, the STX earned per unit of deposit, scaled by P.
+- `sums[pool, gen, scale]` = S, the STX earned per unit of deposit, scaled by P and by
+  `S_SCALE = 1e5`.
 - Position: `amount`, a snapshot `p0`, `s0`, `gen`, `scale`, taken at its last change.
 - **Fill** `f` of `q` for `ustx`:
-  - `S += ustx × P / q`.
+  - `S += ustx × S_SCALE × P / q`.
   - If `f = q`: `gen += 1`, `P = PRECISION`, `scale = 0`, `mia = 0`.
   - Otherwise `factor = (q − f) × 1e18 / q`, `P' = P × factor / 1e18`. If `P' < SCALE_FACTOR
     (1e9)`: `P' = P × factor × 1e9 / 1e18` and `scale += 1`. If that is still under
     `SCALE_FACTOR`, the leftover (under 1e-9 of the pool) is too little to track: a new generation
-    starts and the clear burns it. So P is always at least 1e9; a smaller
-    P would round the next sellers' STX down to nothing.
+    starts and the clear burns it. So P is always at least 1e9. That alone does not keep the
+    next sellers' STX from rounding to nothing: a clear that spends little on a large pool did
+    (1.42 STX on 1.5B MIA paid 0, swarm sw_afpxtya5). `S_SCALE` does: rounding S costs a
+    position of `a` micro-MIA under `a / 1e14` uSTX per fill, 0.1 uSTX for 10M MIA.
   - The pool keeps `ceil(q × P' / P)` MIA, the most its sellers can own after the fill, not
     `q − f` (see "Ownerless MIA").
 - **Unsold MIA** of a position:
@@ -133,7 +143,7 @@ Liquity's stability-pool scheme (product P, sum S), per pool:
   - `amount × P / p0` with no scale change;
   - `/ 1e9` once more after one scale change;
   - 0 after two or more.
-- **Earned STX**: `amount × (S[gen, scale] − s0 + S[gen, scale+1] / 1e9) / p0`.
+- **Earned STX**: `amount × (S[gen, scale] − s0 + S[gen, scale+1] / 1e9) / (p0 × S_SCALE)`.
 - Every action pays the earned STX first, then rewrites the position with a fresh snapshot.
 - Rounding: `factor`, S and the gains all round down. So positions never claim more MIA than the
   pool holds, nor more STX than `owed-ustx`. The fuzz invariants check both.
@@ -142,7 +152,8 @@ Rounding crumbs of STX: each pool counts its sellers and the STX credited to it 
 yet (`sellers` and `owed` in the pool's entry, so a clear or a claim updates them with the pool
 write it does anyway). Every seller is paid before leaving, so whatever a pool owes when its last
 seller leaves is rounding: it goes back to the budget (`owed-ustx` and `total-spent-ustx` go down
-by it).
+by it). A seller who keeps a tiny leftover, for example after a partial fill, keeps the pool from
+being emptied and its crumbs from going back; with `S_SCALE` that is a few uSTX.
 
 ### Ownerless MIA
 
@@ -182,15 +193,19 @@ enough budget to reach pool 0, any real offer there sets the price. That is the 
 Bounds (uint128):
 - A deposit is at most 10M MIA (`MAX_PER_TRANSACTION`).
 - `amount × P ≤ 1e13 × 1e18`, and `q × P' ≤ 5e15 × 1e18` for a pool holding the whole MIA supply.
-- S per unit is at most `price × P0` (the unsold fraction telescopes).
+- S per unit is at most `price × P0 × S_SCALE` (the unsold fraction telescopes).
+- `ustx × S_SCALE × P` (a fill) and `amount × (S − s0)` (a claim, at most the STX earned
+  `× S_SCALE × P0`) are at most `1e23` per uSTX: they fit up to 3.4B STX, more than there will be.
+  An overflow would make every `clear` fail, so `S_SCALE` is not larger: at 1e6 the limit would
+  be 340M STX.
 - `budget × PAR_SCALE ≤ 1.8e15 × 1e8`.
 
 ### Interface
 
 | Function | Who | Notes |
 | --- | --- | --- |
-| `deposit (pool, amount)` | seller | `amount` from `min-deposit` (DAO setting) up to 10M MIA; same pool as an unsold position (`u15033`) |
-| `withdraw (amount)` | seller | not in the freeze unless paused |
+| `deposit (pool, amount)` | seller | up to 10M MIA; the position must reach `min-deposit` (DAO setting, `u15005`), so a top-up can be smaller; same pool as an unsold position (`u15033`) |
+| `withdraw (amount)` | seller | not in the freeze unless paused; leaves nothing or at least `min-deposit` (`u15005`) |
 | `move (pool)` | seller | whole unsold position; in the freeze only to a cheaper pool. The MIA goes to the seller and straight back, so a move needs the seller's MIA post-condition |
 | `claim` | seller | pays earned STX |
 | `claim-for (owner)` | anyone | pays `owner` its earned STX; the STX only goes to the owner (a claim bot after each clear) |
@@ -216,9 +231,10 @@ Errors:
 | Take a seller's place and be filled at once | No eviction, no immediate fill. |
 | Fill the book with MIA that never sells | No capacity: anyone can always deposit. |
 | Fill pools, withdraw at the close | No withdrawal in the freeze. What is in the pools then is sold at the clearing price. |
-| Bait: a cheap deposit that scares others off, moved up at the end | Moving to a more expensive pool is frozen; one price makes undercutting pointless anyway. |
-| Last-block undercut | It only lowers the price below what the undercut sellers would accept; posting your minimum wins. |
-| Time `clear` or `fuel` | The result depends only on the pools and the budget; extra STX only goes deeper. |
+| Bait: a cheap deposit that scares others off, moved up at the end | Moving to a more expensive pool is frozen. |
+| Last-block undercut or deposit | Possible, by a deposit or a move to a cheaper pool. Sellers already in may sell less or nothing that week and cannot withdraw until `clear`. Unsold MIA stays theirs. |
+| Raise the price with a small par offer, a split or a donation | Accepted, see Clearing. The DAO never pays above par. Blocking late deposits would not stop it: the same offer works before the freeze. |
+| Time `clear` or `fuel` | The result depends only on the pools and the budget; extra STX goes deeper and can raise the price for everyone, up to par. |
 | Never call `clear` (withdrawals stay frozen) | Anyone, including the seller, can call it; it never fails after the close (except while paused, when withdrawals are open). |
 | Drain sellers' STX through the DAO recall | The recall takes `balance − owed` only. |
 | A contract the seller calls moves their position to a cheaper pool | The book knows the seller as `tx-sender` (MIA v2 `transfer` requires it), so such a contract can act for them, as it could call MIA `transfer`. `move` sends the position's MIA to the seller and back, so in deny mode the wallet aborts it unless the seller signed an MIA post-condition, the same protection as for the MIA itself. `deposit` already moves the seller's MIA; `withdraw` only pays the seller. |
@@ -236,13 +252,16 @@ Errors:
 
 ## Verification on the branch
 
-- `npm test`: 94/94. The book suite has 100% lines, branches and functions (coverage gate):
+- `npm test`: 97/97. The book suite has 100% lines, branches and functions (coverage gate):
   epochs, freeze, pause, uniform clearing (full, partial, cap below `cum`, nothing), claims,
   recall, the rescale and dust path, the smallest par, and par guards.
 - A regression test runs 51 sellers in the cheapest pool: a newcomer still joins, nobody can
   withdraw in the freeze, and everything clears.
 - A regression test replays the low-P attack: five weeks of clears that each leave 1 micro-MIA in a
   pool, then a 1M MIA sale, paid in full (it was paid 0 before the fix).
+- Regression tests for rounding of S (`tests/book/stx-rounding.test.ts`): a small clear on a 1.5B MIA
+  pool at a P just above 1e9, a leftover under 1 MIA, STX earned across a rescale, and a 495M STX
+  clear that must not overflow.
 - `npm run fuzz:book`: 9 invariants, 5 seeds × 1000 runs, 0 runtime errors:
   - MIA conserved;
   - STX conserved;

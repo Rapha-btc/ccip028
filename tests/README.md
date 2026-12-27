@@ -6,7 +6,7 @@ All suites test the current production sources, pinned in
 | Contract | SHA-256 |
 | --- | --- |
 | `contracts/extensions/ccd015-dev-pay-mia.clar` | `3fddf70e…` |
-| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `757f5795…` |
+| `contracts/extensions/ccd015-redemption-book-mia-stx.clar` | `7bbc8220…` |
 | `contracts/extensions/ccd016-swap-vault-mia-v2.clar` | `8e7d307a…` |
 | `contracts/proposals/ccip028-activate-mia-fair-redemption.clar` | `c3f7a263…` |
 
@@ -40,6 +40,7 @@ run count (defaults 20261105, 1000).
 | activation | [`activation/activation.test.ts`](activation/activation.test.ts) (12) | CCIP-028 through the real base-dao / ccd001-direct-execute / rewards treasury (mainnet requirements): who may execute, 3-of-5 signals, sunset, replay, atomic rollback, funding → swap → book → burn, DAO recalls, a non-extension contract relaying the vault's DAO-only calls (refused for any signer) |
 | book | [`book/book.test.ts`](book/book.test.ts) (7) | every book line, branch and function (coverage gate): epochs, freeze, pause, uniform-price clearing (full, partial, nothing), claims, recall, P rescale and dust, the smallest par, the first 20M MIA sent to the developer-pay contract and its `pay-devs` (vesting, the split, a single micro-MIA, MIA sent to it directly); regression: 51 sellers cannot crowd out a newcomer or leave in the freeze |
 | | [`book/ownerless-mia.test.ts`](book/ownerless-mia.test.ts) (5) | the book with its production dust limits (1 MIA per pool, 1 STX per clear; project `book-real`): MIA that rounding leaves to nobody never sets the price, whether the last seller takes everything, keeps 1 micro-MIA or has not claimed; a last withdrawal moves exactly the seller's MIA; the 1 STX minimum; `preview-clear` counts the vault's STX |
+| | [`book/stx-rounding.test.ts`](book/stx-rounding.test.ts) (4) | swarm sw_afpxtya5: at a small P sellers are paid what a clear spent (they were paid 0), a leftover under 1 MIA or a rescale locks no STX, and a 495M STX clear does not overflow (project `book-real`) |
 | | [`book/sellerless-pool-dust.test.ts`](book/sellerless-pool-dust.test.ts) (1) | the reporter's test of bounty mxy6oap1 #8, on the fixed book |
 | | [`book/costs.test.ts`](book/costs.test.ts) (1) | execution cost at the worst case, all 50 pools non-empty: a clear that fills every pool (under 300 reads and 120 writes: par is read once per walk), the partial and rescale clear, an empty clear and `claim-many` for 50 sellers (under 380 reads and 160 writes: `owed-ustx` is updated once per batch), each under 2% of every epoch 4.x tenure limit (cost tracking always on) |
 | vault | [`vault/harness.test.ts`](vault/harness.test.ts) (27) | when funding restarts the window (bounty mw4761 H2, incl. the 72-sat dust line), rejecting updates with an elevated taker rebate, Zest split legs (v6-1 route), split fallback venue |

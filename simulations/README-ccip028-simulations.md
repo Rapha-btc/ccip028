@@ -8,7 +8,7 @@
 
 Every run forks the Stacks mainnet tip on [stxer](https://stxer.xyz), deploys the repository's
 developer pay, vault, book and proposal, in that order (checked against [`tests/source-hashes.json`](../tests/source-hashes.json):
-developer pay `3fddf70e…`, vault `8e7d307a…`, book `757f5795…`, proposal `c3f7a263…`) and moves no real funds. The vault
+developer pay `3fddf70e…`, vault `8e7d307a…`, book `7bbc8220…`, proposal `c3f7a263…`) and moves no real funds. The vault
 runs against the LIVE Jing stack it binds: `markets-sbtc-stx-jing-v6-5` and
 `swap-router-sbtc-stx-jing-v6-1` (deployed bytes pinned; nothing of Jing is redeployed).
 
@@ -27,10 +27,27 @@ updates from the public faktory-dao route (`PYTH_API_KEY` uses Pyth directly). S
 `_env.mjs` (node, pins, Lazer), `_router-v6.mjs` (live router v6-1), `_ccip028-fork.mjs` (CCIP-028
 executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (vault harnesses).
 
-## Rerun for PR 16 (2026-12-23; current sources)
+## Rerun of the book runs (2026-12-27; current sources)
+
+The book changed (`7bbc8220…`: `S_SCALE`, and since the run below also the `withdraw` minimum), so its
+eight runs were repeated: **683/683 checks**. The vault runs below were not; the vault is unchanged.
+The result files in `results/` are still those of the 2026-12-21 runs.
+
+| Flow | Checks | Mainnet fork |
+| --- | --- | --- |
+| CCIP-028 activation, a vault cycle and the first weekly clear | 71/71 | [stxer](https://stxer.xyz/simulations/mainnet/36e9f53edc6c33fead4b9d0440565a10) |
+| Book par check | 27/27 | [stxer](https://stxer.xyz/simulations/mainnet/45a1770175613da7e23402f2ed8ee9aa) |
+| Book: one week, five sellers in five pools | 110/110 | [stxer](https://stxer.xyz/simulations/mainnet/a725ca1042e4be8807d3c215ff1ae580) |
+| Low-P attack | 107/107 | [stxer](https://stxer.xyz/simulations/mainnet/fc52a264b4daff803e6c50d90fcaf973) |
+| Bots | 40/40 | [stxer](https://stxer.xyz/simulations/mainnet/725f675e1df3acce2b703cdb22028c79) |
+| Book costs at the worst case: 283 reads for a full clear, 356 for `claim-many` | 239/239 | [stxer](https://stxer.xyz/simulations/mainnet/6b70d5119a48da8ea7f1bf67be792d71) |
+| Book and proposal negative paths | 51/51 | [stxer](https://stxer.xyz/simulations/mainnet/3ae6733d24e1ed8bb47d56e25abcc5c4) |
+| Book: DAO recall of its STX | 38/38 | [stxer](https://stxer.xyz/simulations/mainnet/31741ee3a923f155e60a3f77d7a98ba0) |
+
+## Rerun for PR 16 (2026-12-23; before the two book changes above)
 
 **1,799/1,811 checks** in 23 runs with the vault deployed before the book; 21 runs pass. The activation
-and the one-week book run used the sources pinned today; the others used book `0fc80774…`, which
+and the one-week book run used book `e76bb7e5…`; the others used book `0fc80774…`, which
 differs only in a comment. The other two fail on live pool liquidity, and fail the same checks on the
 sources before PR 16 on the same day ([Zest leg](https://stxer.xyz/simulations/mainnet/0a2b103c8a108b10eca8946431d1e6d2),
 [fixes](https://stxer.xyz/simulations/mainnet/18aa4001dd4a2405996b57c65fb9ba11)).

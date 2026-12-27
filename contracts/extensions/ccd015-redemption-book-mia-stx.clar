@@ -21,12 +21,15 @@
 ;; book's STX minus what sellers have not claimed yet. Pools fill cheapest
 ;; first; the clearing pool is the most expensive one reached, and it may fill
 ;; partly (pro-rata). Every filled seller is paid the clearing pool's price, so
-;; asking your real minimum is the best strategy and the timing of a deposit
-;; does not matter. Proceeds are credited to the pools; sellers claim them.
+;; asking your real minimum is safe: you are never paid less than your pool's
+;; price, and sell everything when the clearing price is higher. Anyone can join
+;; until `clear`, and a small offer higher up or more STX can raise the price
+;; for everyone, up to par (see the spec). Proceeds are credited to the pools;
+;; sellers claim them.
 ;;
 ;; Accounting per pool (the Liquity stability-pool product/sum scheme): P
 ;; tracks the fraction of a deposit still unsold, S the STX earned per unit,
-;; both scaled. A full fill starts a new generation; P is rescaled by
+;; both scaled (S by S_SCALE on top of P). A full fill starts a new generation; P is rescaled by
 ;; SCALE_FACTOR when it gets small. P rounds down, so a fill leaves a little MIA
 ;; that no seller owns: it is taken out of the pool and burned by the same
 ;; clear. What stays is crumbs: each position is rounded down on its own, and the
@@ -100,6 +103,11 @@
 ;; P starts at PRECISION; below SCALE_FACTOR it is multiplied by SCALE_FACTOR
 (define-constant PRECISION u1000000000000000000) ;; 1e18
 (define-constant SCALE_FACTOR u1000000000) ;; 1e9
+;; S has this much more precision than P alone gives it. Without it a clear that
+;; spends little on a large pool at a small P rounds to 0 per unit, and its
+;; sellers are paid nothing. STX * S_SCALE * PRECISION fits a uint128 up to 3.4
+;; billion STX, more than there will be, so no clear or claim can overflow.
+(define-constant S_SCALE u100000) ;; 1e5
 ;; a clear skips pools under 1 MIA: rounding can leave a few micro-MIA in a pool
 ;; that nobody owns, and they must not set the price everyone is paid. Fills and
 ;; the last seller out take ownerless MIA out of the pool, so it does not add up.
@@ -171,7 +179,8 @@
   }
 )
 
-;; per pool, generation and scale: the running sum S of STX earned per unit
+;; per pool, generation and scale: the running sum S of STX earned per unit,
+;; scaled by P and S_SCALE
 (define-map sums
   {
     pool: uint,
@@ -303,8 +312,9 @@
 
 ;; --- sellers ---------------------------------------------------------------
 
-;; Add MIA to pool `pool`. Allowed in the freeze too: more MIA only helps the
-;; buyer. A seller's position stays in one pool; use `move` to change it.
+;; Add MIA to pool `pool`. Allowed in the freeze too, until `clear`: a late
+;; deposit shares the budget with the sellers already in, and can raise the
+;; clearing price. A seller's position stays in one pool; use `move` to change it.
 (define-public (deposit
     (pool uint)
     (amount uint)
@@ -837,7 +847,8 @@
   )
 )
 
-;; STX earned since the snapshot: amount * (S - S0 + S_next / SCALE_FACTOR) / P0.
+;; STX earned since the snapshot:
+;; amount * (S - S0 + S_next / SCALE_FACTOR) / (P0 * S_SCALE).
 (define-private (gain-of (pos {
   pool: uint,
   amount: uint,
@@ -851,7 +862,7 @@
       (first-part (- (get-sum pool (get gen pos) (get scale pos)) (get s pos)))
       (second-part (/ (get-sum pool (get gen pos) (+ (get scale pos) u1)) SCALE_FACTOR))
     )
-    (/ (* (get amount pos) (+ first-part second-part)) (get p pos))
+    (/ (* (get amount pos) (+ first-part second-part)) (* (get p pos) S_SCALE))
   )
 )
 
@@ -1165,7 +1176,7 @@
       gen: gen,
       scale: scale,
     }
-      (+ (get-sum pool gen scale) (/ (* ustx p) q))
+      (+ (get-sum pool gen scale) (/ (* ustx S_SCALE p) q))
     )
     (if (is-eq f q)
       (begin
