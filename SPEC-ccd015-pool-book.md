@@ -241,7 +241,7 @@ Errors:
 
 ## Verification on the branch
 
-- `npm test`: 123/123. The book suite has 100% lines, branches and functions (coverage gate):
+- `npm test`: 125/125. The book suite has 100% lines, branches and functions (coverage gate):
   epochs, freeze, pause, uniform clearing (full, partial, cap below `cum`, nothing), claims,
   recall, fills that leave 1 micro-MIA, more than 50 fills to catch up, the smallest par, and par
   guards.
