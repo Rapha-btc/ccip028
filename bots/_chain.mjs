@@ -66,7 +66,8 @@ export async function readPosition(reader, owner, book = BOOK) {
   const p = j(await reader.ro(book, 'get-position', [Cl.principal(owner)]));
   if (!p.value) return null;
   const v = p.value.value;
-  return { pool: Number(v.pool.value), mia: u(v.mia), ustx: u(v.ustx) };
+  // fillsLeft: more than 50 fills behind, `mia` and `ustx` are only what the next claim leaves and pays
+  return { pool: Number(v.pool.value), mia: u(v.mia), ustx: u(v.ustx), fillsLeft: u(v['fills-left']) };
 }
 
 export const poolPrice = (par, t) => (par * (BPS - BigInt(t) * STEP_BPS)) / BPS;

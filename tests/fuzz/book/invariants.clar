@@ -5,7 +5,7 @@
 ;; formula's STX accounts to simnet addresses, the DAO gate to the deployer
 ;; account, the minimum deposit to 1000 micro-MIA, epochs to 0 blocks and the
 ;; freeze to never, so every public function is reachable in any order.
-;; Everything else is the production book: pools, the product/sum accounting,
+;; Everything else is the production book: pools, the fill records,
 ;; uniform-price clearing, claims, recall and the burn.
 ;;
 ;; rv-fund puts STX in the way the ccd016 vault does, rv-fund-vault leaves it in
@@ -77,19 +77,46 @@
 
 (define-private (rv-position-step (who principal) (acc { mia: uint, ustx: uint, ok: bool }))
   (match (map-get? positions who)
-    pos {
-      mia: (+ (get mia acc) (compounded pos (get-pool-state (get pool pos)))),
-      ustx: (+ (get ustx acc) (gain-of pos)),
-      ok: (and (get ok acc) (> (get amount pos) u0) (< (get pool pos) POOL_COUNT) (> (get p pos) u0)),
-    }
+    pos (let ((end (get fills (get-pool-state (get pool pos))))
+              (all (rv-walk-all pos end)))
+      {
+        mia: (+ (get mia acc) (get mia all)),
+        ustx: (+ (get ustx acc) (get ustx all)),
+        ok: (and (get ok acc) (> (get amount pos) u0) (< (get pool pos) POOL_COUNT) (<= (get next-fill pos) end)
+                 (is-eq (get fills-left all) u0)),
+      })
     acc))
+
+;; the book's own `walk`, repeated the way repeated claims would: 400 fills behind
+;; at most, far more than a position misses in a sweep
+(define-private (rv-walk-step (step uint) (acc { pool: uint, end: uint, amount: uint, ustx: uint, next-fill: uint, left: uint }))
+  (if (is-eq (get left acc) u0) acc
+    (let ((w (walk { pool: (get pool acc), amount: (get amount acc), next-fill: (get next-fill acc) } (get end acc))))
+      (merge acc {
+        amount: (get mia w),
+        ustx: (+ (get ustx acc) (get ustx w)),
+        next-fill: (- (get end acc) (get fills-left w)),
+        left: (get fills-left w),
+      }))))
+
+(define-private (rv-walk-all (pos { pool: uint, amount: uint, next-fill: uint }) (end uint))
+  (let ((r (fold rv-walk-step (list u0 u1 u2 u3 u4 u5 u6 u7)
+             (merge pos { end: end, ustx: u0, left: u1 }))))
+    { mia: (get amount r), ustx: (get ustx r), fills-left: (get left r) }))
 
 (define-private (rv-positions)
   (fold rv-position-step RV-ACCOUNTS { mia: u0, ustx: u0, ok: true }))
 
+;; the records of a pool end exactly at its count: the last one leaves what later
+;; deposits and withdrawals started from, and there is none after it
 (define-private (rv-pool-ok (pool uint) (acc bool))
-  (let ((state (get-pool-state pool)))
-    (and acc (>= (get p state) SCALE_FACTOR) (<= (get p state) PRECISION))))
+  (let ((count (get fills (get-pool-state pool))))
+    (and acc
+         (is-none (map-get? fills { pool: pool, index: count }))
+         (or (is-eq count u0)
+             (match (map-get? fills { pool: pool, index: (- count u1) })
+               last (and (> (get mia-before last) (get mia-after last)) (>= (get mia-before last) MIN_POOL_MIA))
+               false)))))
 
 ;; ============================================================================
 ;; 1: MIA CONSERVATION. The book's MIA balance equals the MIA its pools hold plus
@@ -137,8 +164,8 @@
          (contract-call? .mock-mia get-burned)))
 
 ;; ============================================================================
-;; 6: every stored position is live (amount > 0, a real pool, P0 > 0) and
-;; every pool's P stays in [SCALE_FACTOR, PRECISION].
+;; 6: every stored position is live (amount > 0, a real pool, no fill ahead of its
+;; pool) and every pool has exactly the fill records it counts.
 ;; ============================================================================
 
 (define-read-only (invariant-state-well-formed)

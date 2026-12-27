@@ -149,14 +149,14 @@ async function main() {
   const AMT = M(100000);
   for (const f of [F1, F2]) await call(`real MIA holder funds a fresh seller with 100000 MIA`, MIA_HOLDER, MIA, 'transfer', [u(AMT), P(MIA_HOLDER), P(f), Cl.none()], '(ok true)');
   await call('F1 deposits 100000 MIA into pool 10 (the 100000 MIA default minimum)', F1, BOOK, 'deposit', [u(10), u(AMT)]);
-  await read('F1 position', BOOK, `(get-position '${F1})`, `(some (tuple (mia u${AMT}) (pool u10) (ustx u0)))`);
+  await read('F1 position', BOOK, `(get-position '${F1})`, `(some (tuple (fills-left u0) (mia u${AMT}) (pool u10) (ustx u0)))`);
   await refused('transfer', 'F2 deposits 150000 MIA holding 100000', (l, c) => call(l, F2, BOOK, 'deposit', [u(10), u(M(150000))], c), '(err u1)');
   await refused('min', 'F2 deposits 1 micro-MIA under the minimum', (l, c) => call(l, F2, BOOK, 'deposit', [u(10), u(AMT - 1n)], c), '(err u15005)');
   await govern('sim-neg-b-min-200k');
   await read('min-deposit raised to 200000 MIA', BOOK, '(get min-deposit (get-info))', `u${M(200000)}`);
   await refused('min-total', 'F1 adds 1 micro-MIA, total still under the raised min', (l, c) => call(l, F1, BOOK, 'deposit', [u(10), u(1)], c), '(err u15005)');
   await call('F1 moves its 100000 MIA to pool 12 under the raised min (adds nothing): allowed', F1, BOOK, 'move', [u(12)]);
-  await read('F1 is in pool 12, amount unchanged', BOOK, `(get-position '${F1})`, `(some (tuple (mia u${AMT}) (pool u12) (ustx u0)))`);
+  await read('F1 is in pool 12, amount unchanged', BOOK, `(get-position '${F1})`, `(some (tuple (fills-left u0) (mia u${AMT}) (pool u12) (ustx u0)))`);
   for (const [who, label] of [[STRANGER, 'stranger'], [DEP, 'deployer'], [F1, 'seller']])
     await refused('recall', `${label} calls dao-recall-stx directly`, (l, c) => call(l, who, BOOK, 'dao-recall-stx', [], c), '(err u15000)');
   await call('F1 withdraws everything', F1, BOOK, 'withdraw', [u(AMT)]);

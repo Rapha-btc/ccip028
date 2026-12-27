@@ -11,8 +11,9 @@ import { Cl, cvToString } from '@stacks/transactions';
 // Bounty mxy6oap1 #8: rounding left 1 MIA or more in a pool that no seller
 // owned, and that MIA set the price for everyone. Emptying a pool when its last
 // seller leaves is not enough: a seller who keeps 1 micro-MIA (mxv3m06w G), or
-// one who sold out and has not claimed, keeps the pool from being empty. So the
-// clear takes ownerless MIA out as it appears.
+// one who sold out and has not claimed, keeps the pool from being empty. The book
+// now records each fill instead of a running product, so a fill leaves less than
+// 1 micro-MIA per seller to nobody, whoever is still in the pool.
 const manifest = resolve(dirname(fileURLToPath(import.meta.url)), '../.build/book-real/Clarinet.toml');
 const B = 'ccd015-redemption-book-mia-stx';
 const PS = 100_000_000n, MIA = 1_000_000n, STX = 1_000_000n;
@@ -54,9 +55,8 @@ async function world() {
   ok(gov('set-paused', [Cl.bool(false)]));
   assert.equal(pool(0).price, 204_249n);
 
-  // Alice brings pool 0's P just above 1e9, where a clear rounds most, adds 100M
-  // MIA, and 25 clears of 1 STX follow. Before the fix 22 of them left 1.14
-  // ownerless MIA in the pool.
+  // The steps that left 1.14 ownerless MIA in the pool after 22 of the 25 clears:
+  // two clears that leave Alice little, then 100M MIA and 25 clears of 1 STX.
   const roundALot = () => {
     const p0 = pool(0).price;
     ok(call('deposit', [u(0), u(10_000_000n * MIA)], alice));
@@ -70,9 +70,9 @@ async function world() {
       fundTo(STX);
       clear();
       const unowned = pool(0).mia - position(alice)!;
-      assert.ok(unowned >= 0n && unowned < 100n, `clear ${i}: ${unowned} ownerless micro-MIA`);
+      assert.ok(unowned >= 0n && unowned <= 1n, `clear ${i}: ${unowned} ownerless micro-MIA`);
     }
-    assert.ok(num('total-unowned-burned') > MIA, 'the clears burned it instead');
+    assert.equal(num('total-unowned-burned'), 0n, 'there was nothing to burn');
   };
   // Bob asks 51% of par for 10M MIA and the budget covers all of it at par
   const bobIsPaidHisPrice = () => {
@@ -99,7 +99,7 @@ test('ownerless MIA does not set the price when the last seller leaves; a 1 micr
     assert.equal(cvToString(refused.result), '(err u15005)');
     ok(w.call('withdraw', [u(w.position(w.alice)!)], w.alice));
     assert.equal(w.pool(0).sellers, 0n);
-    assert.ok(w.pool(0).mia < 100n);
+    assert.equal(w.pool(0).mia, 0n);
     w.conserved();
     w.bobIsPaidHisPrice();
     w.conserved();
@@ -126,9 +126,12 @@ test('a last withdrawal moves exactly the seller\'s MIA out of the book', async 
   const w = await world();
   let leftovers = 0;
   for (const [t, amount, budget] of [[0, 50_000n, 20n], [5, 123_457n, 77n], [12, 1_000_000n, 500n], [20, 3_333_333n, 1_000n], [30, 75_000n, 33n], [49, 9_999_999n, 2_500n]] as const) {
+    // three sellers: one alone owns all of the pool, so nothing would be left over
     ok(w.call('deposit', [u(t), u(amount * MIA)], w.alice));
+    for (const who of [w.bob, w.dave]) ok(w.call('deposit', [u(t), u(10_001n * MIA + 7n)], who));
     w.fundTo(budget * STX);
     w.clear();
+    for (const who of [w.bob, w.dave]) ok(w.call('withdraw', [u(w.position(who)!)], who));
     const mine = w.position(w.alice)!;
     const r = w.call('withdraw', [u(mine)], w.alice);
     ok(r);

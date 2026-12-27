@@ -13,7 +13,7 @@ the stub never left, so `leave` never ran and the pool's owed STX crumbs stayed 
 Fix (150eb28): `withdraw` leaves nothing or at least `min-deposit`.
 A partial fill can still leave such a stub, without any `withdraw`; see the next finding.
 
-### STX per unit rounds away at a small P (Little Orb, Fluid Orbit)
+### STX per unit rounded away at a small P (Little Orb, Fluid Orbit)
 
 S, the STX earned per unit of deposit, was scaled by P alone, and P can be as small as 1e9. Replayed
 on 37d34e7:
@@ -25,11 +25,20 @@ on 37d34e7:
 - `gain-of` rounds the sum of the next scale before it multiplies by the position: 0.0148 STX stayed
   owed after both sellers had claimed (Fluid Orbit).
 
-Fix: S carries five more digits (`S_SCALE = 1e5`). The same three runs now leave 6, 5 and 1 uSTX
-(`tests/book/stx-rounding.test.ts`). It is not larger because an overflow would make every `clear`
-fail: at 1e5 a clear or claim fits up to 3.4B STX, more than there will be; at 1e6 only 340M. This
-also makes item F of [bounty mxv3m06w](README-audit-bounty-mxv3m06w.md) (0.01 STX per fill on 10M
-MIA) 100,000 times smaller. `move` still takes a stub; it now holds back a few uSTX at most.
+Fix: P and S are gone. The book keeps one record per fill of a pool (`mia-before`, `mia-after`, `ustx`, in
+plain micro-MIA and uSTX) and applies the missing ones to a position when its seller acts; see the
+[spec](SPEC-ccd015-pool-book.md), "Pro-rata accounting per pool". The same three runs now leave 1, 5 and
+2 uSTX (`tests/book/stx-rounding.test.ts`), and a fill costs a seller less than 1 uSTX whatever the pool
+went through before. ef1e037 had first given S five more digits (`S_SCALE = 1e5`), which left 6, 5 and
+1 uSTX but kept the cause and brought `clear` closer to an overflow. This also closes item F of
+[bounty mxv3m06w](README-audit-bounty-mxv3m06w.md) (0.01 STX per fill on 10M MIA). `move` still takes a
+stub; it holds back a few uSTX at most.
+
+### A forced new generation burned sellers' last crumbs (Turbo Swan)
+
+When a fill left under a billionth of a pool, the clear burned it, sellers' MIA included. With a record
+per fill there are no generations: each seller keeps their share of what is left, rounded down by less
+than 1 micro-MIA.
 
 ## Accepted: how one price works
 
@@ -54,11 +63,6 @@ own price would, but then every seller has to guess the clearing price.
 
 Same as item Q of [bounty mxv3m06w](README-audit-bounty-mxv3m06w.md). A `move` from a more expensive pool does the same, so
 refusing deposits alone would not stop it. The unsold MIA stays the seller's.
-
-### A forced new generation burns sellers' last crumbs (Turbo Swan)
-
-When a fill leaves under a billionth of a pool, the clear burns it (see the spec, "Pro-rata
-accounting"). Not replayed.
 
 ### MIA sent straight to the book is stuck (Sleek Idris)
 

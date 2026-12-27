@@ -6,14 +6,15 @@ import { initSimnet } from '@stacks/clarinet-sdk';
 import { Cl, cvToString } from '@stacks/transactions';
 
 // The book with its production dust limits (tests/book/build.py). Swarm
-// sw_afpxtya5: S, the STX earned per unit, was scaled by P alone. At a small P
-// a clear's STX rounded to little or nothing per unit in a large pool: its
-// sellers lost their MIA for less than the price, and the STX stayed owed with
-// nobody to claim it. S_SCALE gives S five more digits.
+// sw_afpxtya5: a running sum S held the STX earned per unit, scaled by the share P
+// of the pool still unsold. After a clear that left little of a pool, the next
+// clears' STX rounded to little or nothing per unit: sellers lost their MIA for
+// less than the price, and the STX stayed owed with nobody to claim it. The book
+// now records each fill in plain micro-MIA and uSTX, so nothing is scaled and a
+// fill costs a seller less than 1 uSTX.
 const manifest = resolve(dirname(fileURLToPath(import.meta.url)), '../.build/book-real/Clarinet.toml');
 const B = 'ccd015-redemption-book-mia-stx';
 const PS = 100_000_000n, MIA = 1_000_000n, STX = 1_000_000n, M = 1_000_000n * MIA;
-const DUST = 20n; // uSTX
 const u = Cl.uint;
 const ok = (receipt: any) => {
   assert.equal(receipt.result.type, 'ok', cvToString(receipt.result));
@@ -34,7 +35,7 @@ async function world(supply = 97_917_696_000n * MIA) {
   const stx = (who: string) => sim.getAssetsMap().get('STX')?.get(who) ?? 0n;
   const pool = (t: number) => {
     const v = read('get-pool', [u(t)]).value;
-    return Object.fromEntries(['mia', 'p', 'gen', 'scale', 'sellers', 'owed', 'price-scaled'].map((k) => [k, v[k].value as bigint]));
+    return Object.fromEntries(['mia', 'fills', 'sellers', 'owed', 'price-scaled'].map((k) => [k, v[k].value as bigint]));
   };
   const position = (who: string) => read('get-position', [Cl.principal(who)]).value.value.mia.value as bigint;
   const deposit = (who: string, t: number, amount: bigint) => {
@@ -56,21 +57,21 @@ async function world(supply = 97_917_696_000n * MIA) {
   return { sim, accounts, book, alice, bob, call, num, pool, position, deposit, fundTo, clear, claim };
 }
 
-test('a small clear on a large pool at a small P pays its sellers (it paid 0)', async () => {
+test('a small clear on a large pool that had almost sold out pays its sellers (it paid 0)', async () => {
   const w = await world();
-  // Alice's 10M MIA sell down to about 0.01 MIA: P falls to just above 1e9
+  // Alice's 10M MIA sell down to about 0.01 MIA
   w.deposit(w.alice, 49, 10n * M);
   w.fundTo(10_416_599_989n);
   w.clear();
   w.claim(w.alice);
-  assert.ok(w.pool(49).p < 1_100_000_000n, `P ${w.pool(49).p}`);
+  assert.ok(w.pool(49).mia < MIA / 50n);
   w.deposit(w.bob, 49, 1_500n * M);
   const had = w.position(w.bob);
   w.fundTo(1_420_000n);
   const { spent } = w.clear();
   const paid = w.claim(w.bob);
   assert.ok(had - w.position(w.bob) > 1_363n * MIA, 'Bob sold MIA');
-  assert.ok(spent - paid <= DUST, `spent ${spent}, Bob was paid ${paid}`);
+  assert.ok(spent - paid <= 1n, `spent ${spent}, Bob was paid ${paid}`);
 });
 
 test('a stub left by a partial fill cannot lock a pool\'s STX', async () => {
@@ -85,10 +86,10 @@ test('a stub left by a partial fill cannot lock a pool\'s STX', async () => {
   ok(w.call('withdraw', [u(w.position(w.bob))], w.bob));
   ok(w.call('claim-for', [Cl.principal(w.alice)]));
   assert.equal(w.pool(49).sellers, 1n); // Alice's stub keeps the pool from being emptied
-  assert.ok(w.pool(49).owed <= DUST, `${w.pool(49).owed} uSTX stay owed to nobody`);
+  assert.ok(w.pool(49).owed <= 6n, `${w.pool(49).owed} uSTX stay owed to nobody`); // 6 fills
 });
 
-test('STX earned across a rescale of P is paid out', async () => {
+test('STX earned over fills that each leave little is paid out (it crossed a rescale of P)', async () => {
   const w = await world();
   w.deposit(w.alice, 49, 10n * M);
   w.fundTo(10_416_599_989n);
@@ -96,16 +97,16 @@ test('STX earned across a rescale of P is paid out', async () => {
   w.deposit(w.bob, 49, 10n * M);
   w.fundTo(5_208_300_005n);
   w.clear();
-  assert.equal(w.pool(49).scale, 1n);
   w.fundTo(3_564_889_693n);
   w.clear();
   for (const who of [w.alice, w.bob]) w.claim(who);
-  assert.ok(w.num('owed-ustx') <= DUST, `${w.num('owed-ustx')} uSTX stay owed to nobody`);
+  assert.ok(w.num('owed-ustx') <= 6n, `${w.num('owed-ustx')} uSTX stay owed to nobody`); // 3 fills, 2 sellers
 });
 
-// ustx * S_SCALE * P must fit a uint128: an overflow would make every `clear`
-// fail and leave the book frozen. S_SCALE = 1e5 allows 3.4B STX, more than there
-// will be; at 1e6 this clear, about 50 times the par value of all MIA, aborts.
+// An overflow would make every `clear` fail and leave the book frozen, or a seller
+// unable to claim. The largest product is a position's MIA times the STX of a fill:
+// all MIA times all STX is under 1e32, a uint128 holds 3.4e38. This clear spends
+// about 50 times the par value of all MIA.
 test('a clear that spends 495M STX on one pool does not overflow', async () => {
   const w = await world(99n * M); // with the mock's own 1M: par is 2 STX per MIA
   w.deposit(w.alice, 0, 250n * M);
@@ -113,5 +114,5 @@ test('a clear that spends 495M STX on one pool does not overflow', async () => {
   wallets.forEach(([, from], i) => w.fundTo(99n * M * BigInt(i + 1), from));
   const { spent } = w.clear();
   assert.ok(spent > 494n * M, `spent ${spent}`);
-  assert.ok(spent - w.claim(w.alice) <= DUST);
+  assert.ok(spent - w.claim(w.alice) <= 1n);
 });

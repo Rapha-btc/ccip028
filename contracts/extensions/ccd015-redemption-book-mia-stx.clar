@@ -27,18 +27,22 @@
 ;; for everyone, up to par (see the spec). Proceeds are credited to the pools;
 ;; sellers claim them.
 ;;
-;; Accounting per pool (the Liquity stability-pool product/sum scheme): P
-;; tracks the fraction of a deposit still unsold, S the STX earned per unit,
-;; both scaled (S by S_SCALE on top of P). A full fill starts a new generation; P is rescaled by
-;; SCALE_FACTOR when it gets small. P rounds down, so a fill leaves a little MIA
-;; that no seller owns: it is taken out of the pool and burned by the same
-;; clear. What stays is crumbs: each position is rounded down on its own, and the
-;; pool cannot know the sum, so it keeps the most they can add up to. That leaves
-;; at most 1 micro-MIA per fill, less than 1 each time a seller's position is
-;; settled after a fill, and under 1e-9 of a position two rescales old (it counts
-;; as 0). To add up to the 1 MIA a clear skips takes about a million roundings, or
-;; about 1 billion MIA in such old positions, in one pool that never runs out of
-;; sellers. Offering 1 MIA in that pool has the same effect, so nobody gains by it.
+;; Accounting per pool: every fill is kept as one record of plain micro-MIA and
+;; uSTX: what the pool held before and after it, and the STX paid. A position is
+;; its amount and the next fill to apply. For each fill since then the seller gets
+;;   amount * ustx / mia-before   STX, and keeps
+;;   amount * mia-after / mia-before   MIA,
+;; both rounded down. So positions never add up to more than the pool holds or
+;; owes, a fill costs a seller less than 1 uSTX and 1 micro-MIA of rounding, and
+;; what a pool went through before a seller joined does not matter to them. There
+;; is at most one fill per pool and epoch, about 52 a year. One call applies up to
+;; 50; after a longer absence `claim` (anyone can call it for the seller) comes
+;; first, until none is left.
+;; The rounding leaves crumbs that no seller owns, which the pool cannot know
+;; without visiting every seller. They leave the pool with its last seller. To add
+;; up to the 1 MIA a clear skips takes a million sellers' fills in one pool that
+;; never runs out of sellers. Offering 1 MIA in that pool has the same effect, so
+;; nobody gains by it.
 ;;
 ;; Par (T = treasury STX, S = combined MIA supply) and the burn:
 ;;   par_before = T / S, par_after = T / (S - burned)
@@ -66,10 +70,13 @@
 (define-constant ERR_WINDOW_OPEN (err u15032))
 (define-constant ERR_OTHER_POOL (err u15033))
 (define-constant ERR_SAME_POOL (err u15034))
+;; more than 50 fills behind: `claim` first (u15035 and u15036 are ccd015-dev-pay-mia's)
+(define-constant ERR_FILLS_LEFT (err u15037))
 
 (define-constant MICRO_CITYCOINS (pow u10 u6)) ;; MIA v2 carries 6 decimals
 (define-constant ONE_MILLION_MIA (* u1000000 MICRO_CITYCOINS))
-;; per-deposit ceiling: keeps every product in the pool accounting far inside uint128
+;; per-deposit ceiling. The products in the pool accounting are at most all MIA
+;; times all MIA or all STX: far inside uint128
 (define-constant MAX_PER_TRANSACTION (* u10000000 MICRO_CITYCOINS)) ;; 10M MIA
 
 ;; Deposits, burns and transfers are MIA v2 only; v1 counts only in par's supply
@@ -100,25 +107,21 @@
   u31 u30 u29 u28 u27 u26 u25 u24 u23 u22 u21 u20 u19 u18 u17 u16 u15 u14
   u13 u12 u11 u10 u9 u8 u7 u6 u5 u4 u3 u2 u1 u0
 ))
-;; P starts at PRECISION; below SCALE_FACTOR it is multiplied by SCALE_FACTOR
-(define-constant PRECISION u1000000000000000000) ;; 1e18
-(define-constant SCALE_FACTOR u1000000000) ;; 1e9
-;; S has this much more precision than P alone gives it. Without it a clear that
-;; spends little on a large pool at a small P rounds to 0 per unit, and its
-;; sellers are paid nothing. STX * S_SCALE * PRECISION fits a uint128 up to 3.4
-;; billion STX, more than there will be, so no clear or claim can overflow.
-(define-constant S_SCALE u100000) ;; 1e5
+;; the fills one call applies to a position, counted from its next one
+(define-constant FILL_STEPS (list
+  u0 u1 u2 u3 u4 u5 u6 u7 u8 u9 u10 u11 u12 u13 u14 u15 u16 u17 u18 u19 u20 u21
+  u22 u23 u24 u25 u26 u27 u28 u29 u30 u31 u32 u33 u34 u35 u36 u37 u38 u39 u40
+  u41 u42 u43 u44 u45 u46 u47 u48 u49
+))
 ;; a clear skips pools under 1 MIA: rounding can leave a few micro-MIA in a pool
-;; that nobody owns, and they must not set the price everyone is paid. Fills and
-;; the last seller out take ownerless MIA out of the pool, so it does not add up.
+;; that nobody owns, and they must not set the price everyone is paid. The last
+;; seller out takes them out of the pool.
 (define-constant MIN_POOL_MIA MICRO_CITYCOINS)
 ;; a clear with less budget than 1 STX buys nothing
 (define-constant MIN_CLEAR_USTX u1000000)
 (define-constant EMPTY_POOL {
   mia: u0,
-  p: PRECISION,
-  gen: u0,
-  scale: u0,
+  fills: u0,
   sellers: u0,
   owed: u0,
 })
@@ -157,49 +160,48 @@
 
 ;; MIA rounding left to nobody. `unowned-mia` was in a pool when its last seller
 ;; left; the next clear burns it, so a seller's transaction only ever moves
-;; that seller's MIA. The total also counts what each clear's fills left over.
+;; that seller's MIA.
 (define-data-var unowned-mia uint u0)
 (define-data-var total-unowned-burned uint u0)
 
 ;; DATA MAPS
 
-;; per pool: unsold MIA, product P, generation, scale, how many sellers it
-;; has, and the STX credited to it and not claimed yet. The last seller out
-;; leaves only rounding crumbs: `owed` goes back to the budget, `mia` to
-;; `unowned-mia`, so a pool without sellers is empty.
+;; per pool: unsold MIA, how many fills it had, how many sellers it has, and the
+;; STX credited to it and not claimed yet. The last seller out leaves only
+;; rounding crumbs: `owed` goes back to the budget, `mia` to `unowned-mia`, so a
+;; pool without sellers is empty. `fills` only ever grows.
 (define-map pools
   uint
   {
     mia: uint,
-    p: uint,
-    gen: uint,
-    scale: uint,
+    fills: uint,
     sellers: uint,
     owed: uint,
   }
 )
 
-;; per pool, generation and scale: the running sum S of STX earned per unit,
-;; scaled by P and S_SCALE
-(define-map sums
+;; every fill of a pool, numbered from 0: the pool's MIA before and after it, and
+;; the STX paid for the difference
+(define-map fills
   {
     pool: uint,
-    gen: uint,
-    scale: uint,
+    index: uint,
   }
-  uint
+  {
+    mia-before: uint,
+    mia-after: uint,
+    ustx: uint,
+  }
 )
 
-;; one position per owner, with the pool snapshot taken when it last changed
+;; one position per owner: its MIA before the fill `next-fill` of its pool, the
+;; first one not applied to it yet
 (define-map positions
   principal
   {
     pool: uint,
     amount: uint,
-    p: uint,
-    s: uint,
-    gen: uint,
-    scale: uint,
+    next-fill: uint,
   }
 )
 
@@ -327,7 +329,7 @@
       ERR_INVALID_AMOUNT
     )
     (let (
-        (held (try! (settle owner)))
+        (held (try! (settle-all owner)))
         (total (+ (get mia held) amount))
       )
       (asserts!
@@ -359,7 +361,7 @@
   (let ((owner tx-sender))
     (asserts! (> amount u0) ERR_INVALID_AMOUNT)
     (let (
-        (held (try! (settle owner)))
+        (held (try! (settle-all owner)))
         (pool (default-to u0 (get from held)))
       )
       (asserts! (is-some (get from held)) ERR_NO_POSITION)
@@ -398,7 +400,7 @@
     (asserts! (not (var-get paused)) ERR_PAUSED)
     (asserts! (< pool POOL_COUNT) ERR_INVALID_POOL)
     (let (
-        (held (try! (settle owner)))
+        (held (try! (settle-all owner)))
         (from (default-to u0 (get from held)))
         (mia (get mia held))
       )
@@ -430,7 +432,8 @@
   )
 )
 
-;; Collect the STX earned so far. Allowed at any time, paused or frozen.
+;; Collect the STX earned so far. Allowed at any time, paused or frozen. More than
+;; 50 fills behind it pays the first 50 and is called again for the rest.
 (define-public (claim)
   (claim-for tx-sender)
 )
@@ -466,6 +469,7 @@
           owner: owner,
           claimed-ustx: (get ustx held),
           unsold-mia: (get mia held),
+          fills-left: (get fills-left held),
           caller: tx-sender,
         },
       })
@@ -503,7 +507,6 @@
             price: (pool-price level),
             acquired: u0,
             spent: u0,
-            unowned: u0,
           })
           {
             level: u0,
@@ -511,7 +514,6 @@
             price: u0,
             acquired: u0,
             spent: u0,
-            unowned: u0,
           }
         ))
         (acquired (get acquired res))
@@ -521,9 +523,9 @@
         (bought (var-get total-bought-mia))
         (to-dev (min-of acquired (- DEV_MIA_TOTAL (min-of bought DEV_MIA_TOTAL))))
         (burned (- acquired to-dev))
-        ;; rounding leftovers nobody owns, from these fills and from sellers
-        ;; who left since the last clear: burned too, never developer pay
-        (unowned (+ (var-get unowned-mia) (get unowned res)))
+        ;; rounding leftovers nobody owns, from pools whose last seller left
+        ;; since the last clear: burned too, never developer pay
+        (unowned (var-get unowned-mia))
         (to-burn (+ burned unowned))
       )
       (and
@@ -630,14 +632,14 @@
   (map get-pool-mia POOLS_CHEAPEST_FIRST)
 )
 
-;; A seller's unsold MIA and unclaimed STX; none without a position.
+;; A seller's unsold MIA and unclaimed STX; none without a position. `fills-left`
+;; is 0 unless the position is more than 50 fills behind: then `mia` and `ustx`
+;; are what the next `claim` leaves and pays, with that many fills still to apply.
 (define-read-only (get-position (owner principal))
   (match (map-get? positions owner)
-    pos (some {
-      pool: (get pool pos),
-      mia: (compounded pos (get-pool-state (get pool pos))),
-      ustx: (gain-of pos),
-    })
+    pos (some (merge { pool: (get pool pos) }
+      (walk pos (get fills (get-pool-state (get pool pos))))
+    ))
     none
   )
 )
@@ -796,86 +798,90 @@
   )
 )
 
-(define-private (get-sum
-    (pool uint)
-    (gen uint)
-    (scale uint)
-  )
-  (default-to u0
-    (map-get? sums {
-      pool: pool,
-      gen: gen,
-      scale: scale,
-    })
-  )
-)
-
-;; The unsold part of a position: amount * P / P0, across at most one scale
-;; change; zero once its generation ended (the pool sold out). `state` is the
-;; position's pool.
-(define-private (compounded
+;; A position after the fills it has not seen yet, up to 50 of them: the MIA
+;; still unsold, the STX earned, and how many fills are left to apply. `end` is
+;; how many fills the pool had. A sold-out position is done with all of them.
+(define-private (walk
     (pos {
       pool: uint,
       amount: uint,
-      p: uint,
-      s: uint,
-      gen: uint,
-      scale: uint,
+      next-fill: uint,
     })
-    (state {
+    (end uint)
+  )
+  (let (
+      (start (get next-fill pos))
+      (walked (fold walk-step FILL_STEPS {
+        pool: (get pool pos),
+        start: start,
+        end: end,
+        mia: (get amount pos),
+        ustx: u0,
+      }))
+      (mia (get mia walked))
+    )
+    {
+      mia: mia,
+      ustx: (get ustx walked),
+      fills-left: (if (is-eq mia u0)
+        u0
+        (sub-floor end (+ start (len FILL_STEPS)))
+      ),
+    }
+  )
+)
+
+;; One fill: the position's share of the STX, and of the MIA not sold. Both round
+;; down, so the shares of all positions fit in the pool's `ustx` and `mia-after`.
+(define-private (walk-step
+    (step uint)
+    (acc {
+      pool: uint,
+      start: uint,
+      end: uint,
       mia: uint,
-      p: uint,
-      gen: uint,
-      scale: uint,
-      sellers: uint,
-      owed: uint,
+      ustx: uint,
     })
   )
-  (begin
-    (if (not (is-eq (get gen pos) (get gen state)))
-      u0
-      (let ((diff (- (get scale state) (get scale pos))))
-        (if (is-eq diff u0)
-          (/ (* (get amount pos) (get p state)) (get p pos))
-          (if (is-eq diff u1)
-            (/ (/ (* (get amount pos) (get p state)) (get p pos)) SCALE_FACTOR)
-            u0
-          )
-        )
+  (let (
+      (index (+ (get start acc) step))
+      (mia (get mia acc))
+    )
+    (if (or (>= index (get end acc)) (is-eq mia u0))
+      acc
+      ;; `apply-fill` wrote every fill below the pool's count
+      (let ((sold (unwrap-panic (map-get? fills {
+          pool: (get pool acc),
+          index: index,
+        }))))
+        (merge acc {
+          mia: (/ (* mia (get mia-after sold)) (get mia-before sold)),
+          ustx: (+ (get ustx acc) (/ (* mia (get ustx sold)) (get mia-before sold))),
+        })
       )
     )
   )
 )
 
-;; STX earned since the snapshot:
-;; amount * (S - S0 + S_next / SCALE_FACTOR) / (P0 * S_SCALE).
-(define-private (gain-of (pos {
-  pool: uint,
-  amount: uint,
-  p: uint,
-  s: uint,
-  gen: uint,
-  scale: uint,
-}))
-  (let (
-      (pool (get pool pos))
-      (first-part (- (get-sum pool (get gen pos) (get scale pos)) (get s pos)))
-      (second-part (/ (get-sum pool (get gen pos) (+ (get scale pos) u1)) SCALE_FACTOR))
-    )
-    (/ (* (get amount pos) (+ first-part second-part)) (* (get p pos) S_SCALE))
+;; `settle` for calls that change the position's MIA: all fills must be applied.
+(define-private (settle-all (owner principal))
+  (let ((held (try! (settle owner))))
+    (asserts! (is-eq (get fills-left held) u0) ERR_FILLS_LEFT)
+    (ok held)
   )
 )
 
 ;; Pay out a position's STX. Returns the position's pool (none without a
 ;; position), that pool's state with the payment taken off its `owed`, the
-;; unsold MIA and the STX paid. The pool itself is written by `finish`.
+;; unsold MIA, the STX paid and the fills left to apply. The pool itself is written
+;; by `finish`.
 (define-private (settle (owner principal))
   (match (map-get? positions owner)
     pos (let (
         (state (get-pool-state (get pool pos)))
-        (mia (compounded pos state))
-        ;; S and the gain both round down, so every gain is within owed
-        (pay (gain-of pos))
+        (walked (walk pos (get fills state)))
+        ;; every share rounds down, so what all sellers earned is within owed
+        (pay (get ustx walked))
       )
       ;; `owed-ustx` goes down by `pay` in the public caller (`release`)
       (and
@@ -887,8 +893,9 @@
       (ok {
         from: (some (get pool pos)),
         state: (merge state { owed: (- (get owed state) pay) }),
-        mia: mia,
+        mia: (get mia walked),
         ustx: pay,
+        fills-left: (get fills-left walked),
       })
     )
     (ok {
@@ -896,6 +903,7 @@
       state: EMPTY_POOL,
       mia: u0,
       ustx: u0,
+      fills-left: u0,
     })
   )
 )
@@ -907,21 +915,21 @@
 
 ;; After `settle`: write each pool a seller action touched, once, and the
 ;; position. `sub` MIA leaves the old pool, `add` MIA enters `pool`, and the
-;; position keeps `amount` unsold MIA in `pool` (u0 deletes it).
+;; position keeps `amount` unsold MIA in `pool` (u0 deletes it). Only a claim gets
+;; here with fills left: they stay next for the position.
 (define-private (finish
     (owner principal)
     (held {
       from: (optional uint),
       state: {
         mia: uint,
-        p: uint,
-        gen: uint,
-        scale: uint,
+        fills: uint,
         sellers: uint,
         owed: uint,
       },
       mia: uint,
       ustx: uint,
+      fills-left: uint,
     })
     (sub uint)
     (pool uint)
@@ -943,7 +951,7 @@
           )
           (map-set pools pool state)
         )
-        (write-position owner pool amount state)
+        (write-position owner pool amount (- (get fills state) (get fills-left held)))
       )
       (begin
         (match from
@@ -959,7 +967,7 @@
               }))
             )
             (map-set pools pool state)
-            (write-position owner pool amount state)
+            (write-position owner pool amount (get fills state))
           )
           (map-delete positions owner)
         )
@@ -972,12 +980,10 @@
 ;; their MIA before leaving, so when the last one leaves, what the pool still
 ;; holds is rounding that belongs to nobody: crumbs of `owed` go back to the
 ;; budget, crumbs of MIA to `unowned-mia` for the next clear to burn, and the
-;; pool starts a fresh generation.
+;; pool is empty.
 (define-private (leave (state {
   mia: uint,
-  p: uint,
-  gen: uint,
-  scale: uint,
+  fills: uint,
   sellers: uint,
   owed: uint,
 }))
@@ -997,43 +1003,25 @@
           (> unowned u0)
           (var-set unowned-mia (+ (var-get unowned-mia) unowned))
         )
-        (merge EMPTY_POOL { gen: (+ (get gen state) u1) })
+        (merge EMPTY_POOL { fills: (get fills state) })
       )
       (merge state { sellers: sellers })
     )
   )
 )
 
-;; a fresh snapshot of `pool` (in `state`) for the position
+;; `amount` MIA in `pool`, with the fills below `next-fill` applied
 (define-private (write-position
     (owner principal)
     (pool uint)
     (amount uint)
-    (state {
-      mia: uint,
-      p: uint,
-      gen: uint,
-      scale: uint,
-      sellers: uint,
-      owed: uint,
-    })
+    (next-fill uint)
   )
   (map-set positions owner {
     pool: pool,
     amount: amount,
-    p: (get p state),
-    s: (get-sum pool (get gen state) (get scale state)),
-    gen: (get gen state),
-    scale: (get scale state),
+    next-fill: next-fill,
   })
-)
-
-;; a / b, rounded up
-(define-private (div-up
-    (a uint)
-    (b uint)
-  )
-  (/ (+ a (- b u1)) b)
 )
 
 ;; floors at zero: rounding keeps the positions' sum at or under the pool's MIA
@@ -1119,7 +1107,6 @@
       price: uint,
       acquired: uint,
       spent: uint,
-      unowned: uint,
     })
   )
   (if (< pool (get level acc))
@@ -1135,110 +1122,46 @@
       )
       (if (is-eq f u0)
         acc
-        (merge acc {
-          acquired: (+ (get acquired acc) f),
-          spent: (+ (get spent acc) ustx),
-          unowned: (+ (get unowned acc) (apply-fill pool state f ustx)),
-        })
+        (begin
+          (apply-fill pool state f ustx)
+          (merge acc {
+            acquired: (+ (get acquired acc) f),
+            spent: (+ (get spent acc) ustx),
+          })
+        )
       )
     )
   )
 )
 
-;; Sell `f` of the pool's MIA for `ustx`: credit S and the pool's `owed`,
-;; shrink P (or start a new generation when the pool sells out). Returns the MIA
-;; the fill leaves to nobody, which leaves the pool: the pool keeps `q * P' / P`
-;; rounded up, the most its sellers can own once P has shrunk to P'. P' rounds
-;; down, so that is never more than the `left` MIA that was not sold.
+;; Sell `f` of the pool's MIA for `ustx`: record the fill for the sellers to apply,
+;; and credit the pool's `owed`.
 (define-private (apply-fill
     (pool uint)
     (state {
       mia: uint,
-      p: uint,
-      gen: uint,
-      scale: uint,
+      fills: uint,
       sellers: uint,
       owed: uint,
     })
     (f uint)
     (ustx uint)
   )
-  (let (
-      (q (get mia state))
-      (owed (+ (get owed state) ustx))
-      (p (get p state))
-      (gen (get gen state))
-      (scale (get scale state))
-      (left (- q f))
-    )
-    (map-set sums {
+  (let ((left (- (get mia state) f)))
+    (map-set fills {
       pool: pool,
-      gen: gen,
-      scale: scale,
-    }
-      (+ (get-sum pool gen scale) (/ (* ustx S_SCALE p) q))
-    )
-    (if (is-eq f q)
-      (begin
-        (map-set pools pool
-          (merge state {
-            mia: u0,
-            p: PRECISION,
-            gen: (+ gen u1),
-            scale: u0,
-            owed: owed,
-          })
-        )
-        u0
-      )
-      (let (
-          (factor (/ (* left PRECISION) q))
-          (next (/ (* p factor) PRECISION))
-        )
-        (if (>= next SCALE_FACTOR)
-          (let ((kept (div-up (* q next) p)))
-            (map-set pools pool
-              (merge state {
-                mia: kept,
-                p: next,
-                owed: owed,
-              })
-            )
-            (- left kept)
-          )
-          (let ((rescaled (/ (* p factor SCALE_FACTOR) PRECISION)))
-            ;; P never goes under SCALE_FACTOR: a smaller P would round the
-            ;; next sellers' STX down to nothing
-            (if (>= rescaled SCALE_FACTOR)
-              (let ((kept (div-up (* q rescaled) (* p SCALE_FACTOR))))
-                (map-set pools pool
-                  (merge state {
-                    mia: kept,
-                    p: rescaled,
-                    scale: (+ scale u1),
-                    owed: owed,
-                  })
-                )
-                (- left kept)
-              )
-              ;; too little left to track: no position reaches it any more, so
-              ;; all of it is unowned and the pool starts a new generation
-              (begin
-                (map-set pools pool
-                  (merge state {
-                    mia: u0,
-                    p: PRECISION,
-                    gen: (+ gen u1),
-                    scale: u0,
-                    owed: owed,
-                  })
-                )
-                left
-              )
-            )
-          )
-        )
-      )
+      index: (get fills state),
+    } {
+      mia-before: (get mia state),
+      mia-after: left,
+      ustx: ustx,
+    })
+    (map-set pools pool
+      (merge state {
+        mia: left,
+        fills: (+ (get fills state) u1),
+        owed: (+ (get owed state) ustx),
+      })
     )
   )
 )

@@ -195,7 +195,7 @@ async function main() {
   check('the seller is paid what the clear spent (at most a few micro-STX of rounding stay)', (spend - (sellerAfter - sellerBefore)).toString(), function dust(v) { return BigInt(v) >= 0n && BigInt(v) <= 10n; });
   // a sold-out position is deleted by the claim; otherwise the unsold MIA stays in pool 49
   await read('the position after the claim', BOOK, `(get-position '${SELLER})`,
-    acquired === miaAmount ? 'none' : `(some (tuple (mia u${miaAmount - acquired}) (pool u49) (ustx u0)))`);
+    acquired === miaAmount ? 'none' : `(some (tuple (fills-left u0) (mia u${miaAmount - acquired}) (pool u49) (ustx u0)))`);
   report.priceCheck = { acquired: String(acquired), spend: String(spend), priceScaled: String(priceScaled) };
   await read('remaining vault state', VAULT, '(get-status)');
   report.status = 'passed'; save();

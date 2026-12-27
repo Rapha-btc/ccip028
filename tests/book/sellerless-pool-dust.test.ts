@@ -17,6 +17,9 @@ const ok = (receipt: any) => {
 };
 const err = (receipt: any, code: number) => assert.equal(cvToString(receipt.result), `(err u${code})`);
 
+// The reporter's title and steps. They were written for the P/S accounting of
+// bd92d95 (P, the unsold share of a deposit, rounded down at every fill); the
+// book now records each fill instead, so step 3 leaves no ownerless MIA at all.
 test('ccd015 PR #14 @ bd92d95: <=100M MIA multi-clear P-floor truncation leaves >=1 MIA in a sellerless pool, lifting uniform clearing price to par (+96% DAO budget drain), breaking invariant-no-stranded-stx, and permanently locking STX on pause + dao-recall-stx', async () => {
   const sim = await initSimnet(bookManifest, true, { trackCoverage: false, trackCosts: false });
   const accounts = sim.getAccounts();
@@ -35,9 +38,6 @@ test('ccd015 PR #14 @ bd92d95: <=100M MIA multi-clear P-floor truncation leaves 
     const v = read('get-pool', [u(t)]).value;
     return {
       mia: v.mia.value as bigint,
-      p: v.p.value as bigint,
-      gen: v.gen.value as bigint,
-      scale: v.scale.value as bigint,
       sellers: v.sellers.value as bigint,
       owed: v.owed.value as bigint,
       price: v['price-scaled'].value as bigint,
@@ -65,7 +65,7 @@ test('ccd015 PR #14 @ bd92d95: <=100M MIA multi-clear P-floor truncation leaves 
   const p49 = pool(49).price;
   const ceilDiv = (a: bigint, b: bigint) => (a + b - 1n) / b;
 
-  // 1. Two small setup clears bring Pool 0's P to u1000918439 (just above SCALE_FACTOR = 1e9)
+  // 1. Two small setup clears (they brought Pool 0's P to u1000918439, where it rounded most)
   ok(call('deposit', [u(0), u(10_000_000_000_000n)], alice));
   fundTo(ceilDiv((pool(0).mia - 10_000_000n) * p0, PS));
   mineToClose();
@@ -79,7 +79,7 @@ test('ccd015 PR #14 @ bd92d95: <=100M MIA multi-clear P-floor truncation leaves 
   // 2. Alice deposits 100M MIA (10 x 10M MIA, <= MAX_PER_TRANSACTION) into Pool 0
   for (let i = 0; i < 10; i++) ok(call('deposit', [u(0), u(10_000_000_000_000n)], alice));
 
-  // 3. 11 tiny 1-uSTX clears (each spends u0 uSTX!) truncate `next = (p * factor) / 1e18` down by 1 per clear
+  // 3. 11 tiny 1-uSTX clears (each spends u0 uSTX!); each truncated P by 1
   const oneMicroMiaBudget = ceilDiv(1n * p0, PS); // u1 uSTX
   for (let k = 0; k < 11; k++) {
     fundTo(oneMicroMiaBudget);
@@ -87,13 +87,14 @@ test('ccd015 PR #14 @ bd92d95: <=100M MIA multi-clear P-floor truncation leaves 
     ok(call('clear'));
   }
 
-  // 4. Alice withdraws 100% of her compounded MIA -> sellers = u0, position deleted, mia = u1093613 >= MIN_POOL_MIA!
+  // 4. Alice withdraws 100% of her MIA -> sellers = u0, position deleted; u1093613 ownerless micro-MIA stayed
   const aliceCompoundedMia = read('get-position', [Cl.principal(alice)]).value.value.mia.value as bigint;
   ok(call('withdraw', [u(aliceCompoundedMia)], alice));
   assert.equal(read('get-position', [Cl.principal(alice)]).type, 'none');
   assert.equal(pool(0).sellers, 0n);
   console.log('ATTACK8 pool0 after alice leaves:', pool(0));
-  assert.equal(pool(0).mia, 0n); // fixed: the ownerless MIA was burned
+  assert.equal(pool(0).mia, 0n); // fixed: nothing stays
+  assert.equal(num('unowned-mia'), 0n); // she was alone, so all of the pool was hers
 
   // 5. Bob deposits 10M MIA in Pool 49 (51% par); fund budget covering 10,000,002 MIA at par and clear
   ok(call('deposit', [u(49), u(10_000_000_000_000n)], bob));

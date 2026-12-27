@@ -6,6 +6,9 @@
 **Leading for now: Iskander** (mxv3vzpi), first to report A, with a working test and the one-line fix
 we used.
 
+> **2026-12-27:** the book no longer has `P` or `S`: it records each fill (see the
+> [spec](SPEC-ccd015-pool-book.md)). That removes the cause of A, F and G below.
+
 Status: all 27 entries as of 2026-12-20 read. A, B and H were replayed in simnet; the others were
 checked against the code. Two findings led to a fix. Reporters are named as in their entry, or by
 the start of their Stacks address.

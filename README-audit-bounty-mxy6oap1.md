@@ -20,6 +20,10 @@ pool. It refutes mxv3m06w G's ">1B MIA" cost premise.
 count above 0 and the ownerless MIA still set the price (both reproduced on b466231 with the
 production constants: 20,425 STX paid for 10M MIA asked at 51% of par, instead of 10,417).
 
+(2026-12-27: `P` is gone. The book now records each fill, so a fill leaves less than 1 micro-MIA per
+seller to nobody and there is nothing for the clear to take out; the rest of this section describes
+the fix as it was in PR #16 until then.)
+
 So the MIA no longer builds up in the first place. After each partial fill a pool keeps only what
 its sellers can own, `ceil(q × P' / P)`, and the same clear burns the rest. When the last seller
 leaves, the few micro-MIA of rounding still there move to `unowned-mia`, which the next clear burns,

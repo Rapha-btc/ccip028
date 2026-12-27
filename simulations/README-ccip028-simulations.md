@@ -8,7 +8,7 @@
 
 Every run forks the Stacks mainnet tip on [stxer](https://stxer.xyz), deploys the repository's
 developer pay, vault, book and proposal, in that order (checked against [`tests/source-hashes.json`](../tests/source-hashes.json):
-developer pay `3fddf70e…`, vault `8e7d307a…`, book `7bbc8220…`, proposal `c3f7a263…`) and moves no real funds. The vault
+developer pay `3fddf70e…`, vault `8e7d307a…`, book `e5d148e9…`, proposal `c3f7a263…`) and moves no real funds. The vault
 runs against the LIVE Jing stack it binds: `markets-sbtc-stx-jing-v6-5` and
 `swap-router-sbtc-stx-jing-v6-1` (deployed bytes pinned; nothing of Jing is redeployed).
 
@@ -29,22 +29,23 @@ executed through the real DAO), `_vault-live-v6-5.mjs` / `_jing-live-v6-5.mjs` (
 
 ## Rerun of the book runs (2026-12-27; current sources)
 
-The book changed (`7bbc8220…`: `S_SCALE`, and since the run below also the `withdraw` minimum), so its
-eight runs were repeated: **683/683 checks**. The vault runs below were not; the vault is unchanged.
-The result files in `results/` are still those of the 2026-12-21 runs.
+The book now keeps one record per fill instead of P and S (`e5d148e9…`, see the
+[spec](../SPEC-ccd015-pool-book.md)), so its eight runs were repeated: **682/682 checks**. The vault runs
+below were not; the vault is unchanged. The result files in `results/` are still those of the 2026-12-21
+runs.
 
 | Flow | Checks | Mainnet fork |
 | --- | --- | --- |
-| CCIP-028 activation, a vault cycle and the first weekly clear | 71/71 | [stxer](https://stxer.xyz/simulations/mainnet/36e9f53edc6c33fead4b9d0440565a10) |
-| Book par check | 27/27 | [stxer](https://stxer.xyz/simulations/mainnet/45a1770175613da7e23402f2ed8ee9aa) |
-| Book: one week, five sellers in five pools | 110/110 | [stxer](https://stxer.xyz/simulations/mainnet/a725ca1042e4be8807d3c215ff1ae580) |
-| Low-P attack | 107/107 | [stxer](https://stxer.xyz/simulations/mainnet/fc52a264b4daff803e6c50d90fcaf973) |
-| Bots | 40/40 | [stxer](https://stxer.xyz/simulations/mainnet/725f675e1df3acce2b703cdb22028c79) |
-| Book costs at the worst case: 283 reads for a full clear, 356 for `claim-many` | 239/239 | [stxer](https://stxer.xyz/simulations/mainnet/6b70d5119a48da8ea7f1bf67be792d71) |
-| Book and proposal negative paths | 51/51 | [stxer](https://stxer.xyz/simulations/mainnet/3ae6733d24e1ed8bb47d56e25abcc5c4) |
-| Book: DAO recall of its STX | 38/38 | [stxer](https://stxer.xyz/simulations/mainnet/31741ee3a923f155e60a3f77d7a98ba0) |
+| CCIP-028 activation, a vault cycle and the first weekly clear | 71/71 | [stxer](https://stxer.xyz/simulations/mainnet/64e6a113c40d119e08cb8a41b9cd47d0) |
+| Book par check | 27/27 | [stxer](https://stxer.xyz/simulations/mainnet/d76702658a7833a321e2967df35c041b) |
+| Book: one week, five sellers in five pools | 110/110 | [stxer](https://stxer.xyz/simulations/mainnet/4efd83b95c7b16b4d0f4ce9db888bfc4) |
+| Low-P attack on the old book (474ef66) and this one | 106/106 | [stxer](https://stxer.xyz/simulations/mainnet/0c2b1c656fee19819c85660b78e0b3e6) |
+| Bots | 40/40 | [stxer](https://stxer.xyz/simulations/mainnet/b10b078510184c6b9b17d8fa09e571e7) |
+| Book costs at the worst case: 233 reads for a full clear, 305 for `claim-many` | 239/239 | [stxer](https://stxer.xyz/simulations/mainnet/0596012714cdc18ea2364bc8293c0f12) |
+| Book and proposal negative paths | 51/51 | [stxer](https://stxer.xyz/simulations/mainnet/17c9115c003f82c1c17e8ca4a74d7550) |
+| Book: DAO recall of its STX | 38/38 | [stxer](https://stxer.xyz/simulations/mainnet/fd5a80dc0e7fc1a990dd7a6a86901aeb) |
 
-## Rerun for PR 16 (2026-12-23; before the two book changes above)
+## Rerun for PR 16 (2026-12-23; the product/sum book)
 
 **1,799/1,811 checks** in 23 runs with the vault deployed before the book; 21 runs pass. The activation
 and the one-week book run used book `e76bb7e5…`; the others used book `0fc80774…`, which
