@@ -172,6 +172,7 @@ it short, and the last seller's withdrawal would fail.
 - **When the last seller leaves**, the crumbs move to `unowned-mia` and the next clear burns them; the
   pool is then empty. The seller's own transaction moves exactly their MIA, so an exact post-condition
   on the book's MIA holds.
+- **When a clear buys a whole pool**, its crumbs count as bought.
 
 Burned leftovers are counted in `total-unowned-burned`, apart from `total-burned-mia`, and never go to
 the developers; `clear` prints them as `unowned-burned`. The book's MIA is always the sum of its pools
