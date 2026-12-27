@@ -142,7 +142,9 @@ before they joined.
 about a year of weekly fills. `claim`, `claim-for` and `claim-many` pay what the first 50 earned, save
 the progress and can be called again. `deposit`, `withdraw` and `move` change the position's MIA, so
 they need it up to date and are refused before that (`u15037`). `get-position` shows `fills-left`: 0,
-or how many fills stay after the next claim. A sold-out position is done, however many fills follow.
+or how many fills stay after the next claim. A position that sold out within those 50 fills is done,
+however many fills follow. One that sold out later, say at its 60th missed fill, needs one more claim
+before its seller can deposit again, although no MIA is left: after 50 fills some of it still was.
 
 Until 2026-12-27 the book used Liquity's stability-pool scheme: a running product P of the unsold share
 and a running sum S of STX per unit, both scaled. P shrank with every partial fill, so a pool that
@@ -239,7 +241,7 @@ Errors:
 
 ## Verification on the branch
 
-- `npm test`: 107/107. The book suite has 100% lines, branches and functions (coverage gate):
+- `npm test`: 123/123. The book suite has 100% lines, branches and functions (coverage gate):
   epochs, freeze, pause, uniform clearing (full, partial, cap below `cum`, nothing), claims,
   recall, fills that leave 1 micro-MIA, more than 50 fills to catch up, the smallest par, and par
   guards.
@@ -254,6 +256,10 @@ Errors:
 - A differential test (`tests/book/differential.test.ts`): 160 weeks of random calls against a second
   implementation that keeps no records and applies every fill to every seller at once. Results,
   refusals, payments and totals are the same to the micro-unit (18 seeds; 3 in `npm test`).
+- A second, independently written suite (`tests/book/fill-records-adversarial.test.ts`) replays the raw
+  fill records after every call: 49 to 101 missed fills, par, pause and minimum changes while far
+  behind, contracts as sellers, recalls before late claims, pools at 1 MIA, 8B MIA in one pool against
+  clears of 270M STX, and random runs.
 - The STX rounding cases of swarm sw_afpxtya5 (`tests/book/stx-rounding.test.ts`): a small clear on a
   1.5B MIA pool that had almost sold out, a leftover under 1 MIA, fills that each leave little, and a
   495M STX clear that must not overflow.
