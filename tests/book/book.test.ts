@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { initSimnet } from '@stacks/clarinet-sdk';
 import { Cl, cvToString } from '@stacks/transactions';
+import { track } from '../lib/coverage';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const bookManifest = resolve(testDir, '../.build/harness/Clarinet.toml');
@@ -13,8 +14,9 @@ const B = 'ccd015-redemption-book-mia-stx';
 const PS = 100_000_000n; // PAR_SCALE
 const u = Cl.uint;
 
-async function world(coverage = false) {
-  const sim = await initSimnet(bookManifest, true, { trackCoverage: coverage, trackCosts: process.env.TEST_COSTS === '1' });
+async function world() {
+  const sim = await initSimnet(bookManifest, true, { trackCoverage: true, trackCosts: process.env.TEST_COSTS === '1' });
+  track(sim, 'book');
   const accounts = sim.getAccounts();
   const admin = accounts.get('deployer')!;
   const book = `${admin}.${B}`;
@@ -59,7 +61,7 @@ const eq = (actual: any, expected: any) => assert.equal(actual, expected);
 const budgetFor = (amount: bigint, price: bigint) => (amount * price + PS - 1n) / PS;
 
 test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the coverage gate', async function () {
-  const w = await world(true);
+  const w = await world();
   const { sim, admin, alice, bob, carol, dave, call, gov, seller, sellerId, read, h } = w;
 
   // ---- authority and the closed book before the first par ------------------
@@ -424,7 +426,7 @@ test('ccd015 pool book: epochs, freeze, uniform-price clearing, claims and the c
   const uncoveredLines = [...lcov.matchAll(/^DA:(\d+),0$/gm)].map(match => Number(match[1]));
   const results = resolve(testDir, '../.build/reports');
   mkdirSync(results, { recursive: true });
-  writeFileSync(resolve(results, 'book.lcov'), lcov);
+  writeFileSync(resolve(results, 'book.lcov'), report.coverage); // with the developer pay; collecting resets the counts
   writeFileSync(resolve(results, 'book.json'), JSON.stringify({
     sourceSha256, status: 'passed',
     publicFunctions: publicNames.length, publicFunctionsHit: publicNames.length,
@@ -604,6 +606,13 @@ test('a developer moves their half to a new address: the current one proposes, t
   ok(dp('confirm-friedger', [], friedger));
   eq(info().rapha.value, alice);
   eq(info().friedger.value, friedger);
+
+  // friedger cancels a change the same way
+  ok(dp('propose-friedger', [Cl.principal(alice)], friedger));
+  eq(info()['next-friedger'].value.value, alice);
+  ok(dp('propose-friedger', [Cl.principal(friedger)], friedger));
+  eq(info()['next-friedger'].type, 'none');
+  err(dp('confirm-friedger', [], alice), 15036);
 
   // friedger moves too
   ok(dp('propose-friedger', [Cl.principal(bob)], friedger));

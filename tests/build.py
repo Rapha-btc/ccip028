@@ -18,6 +18,7 @@ PROJECTS = {
     'vault-unit': 'vault/unit/build.py',
     'fuzz-book': 'fuzz/book/build.py',
     'fuzz-book-short': 'fuzz/book/build.py --short',
+    'fuzz-dev-pay': 'fuzz/dev-pay/build.py',
     'fuzz-vault': 'fuzz/vault/build.py',
 }
 

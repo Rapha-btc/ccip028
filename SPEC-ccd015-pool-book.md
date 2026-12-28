@@ -242,7 +242,7 @@ Errors:
 
 ## Verification on the branch
 
-- `npm test`: 125/125. The book suite has 100% lines, branches and functions (coverage gate):
+- `npm test`: 131/131. The book suite has 100% lines, branches and functions (coverage gate):
   epochs, freeze, pause, uniform clearing (full, partial, cap below `cum`, nothing), claims,
   recall, fills that leave 1 micro-MIA, more than 50 fills to catch up, the smallest par, and par
   guards.
@@ -267,7 +267,7 @@ Errors:
 - Six bugs planted in the accounting (rounding up the STX or the MIA, a new position that starts at
   fill 0, a fill count that restarts, no catch-up check, a sold-out position that waits for later
   fills) each fail at least one test.
-- `npm run fuzz:book`: 9 invariants, 5 seeds × 1000 runs, 0 runtime errors:
+- `npm run fuzz:book`: 10 invariants, 5 seeds × 1000 runs, 0 runtime errors:
   - MIA conserved;
   - STX conserved;
   - owed covered by the balance and by the positions;
@@ -277,7 +277,20 @@ Errors:
   - the developers get at most 20M MIA, and what the book sent equals what the developer-pay
     contract holds plus what it paid out;
   - no STX or MIA stranded in a pool without sellers;
-  - MIA in the pools that no seller owns stays under 1 MIA.
+  - MIA in the pools that no seller owns stays under 1 MIA;
+  - sellers are not paid too little: what the book owes, and the MIA its pools hold, exceed what the
+    positions add up to by rounding only.
+- 4 properties, 5 seeds × 1000 runs, 0 runtime errors:
+  - a clear does what `preview-clear` showed: one price, cheapest pools first, never over budget, and
+    it buys all the budget reaches;
+  - more STX never buys less MIA and never lowers the price;
+  - a seller's deposit, withdrawal, move or claim changes nobody else's position;
+  - a claim pays exactly what `get-position` showed, a second one nothing.
+- `npm run fuzz:dev-pay`: 1 invariant and 3 properties, 5 seeds × 1000 runs each: `pay-devs` pays out
+  everything, half each, and neither developer can touch the other's half.
+- Ten more planted bugs (a price per pool, a fill recorded 1% short, no partial fills, a preview that
+  ignores the vault, a clearing pool that never steps back, a claim that empties the fill record or
+  pays 1% less, and three in the developer pay) each fail the fuzzing.
 - The same on a build that applies 3 fills per call instead of 50 (`book-short`), 5 seeds × 1000 runs:
   sellers are over the limit all the time there, and never in the normal build. All six planted bugs
   fail this run.

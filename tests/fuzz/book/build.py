@@ -1,4 +1,4 @@
-"""Build tests/.build/fuzz-book: the book with invariants.clar appended.
+"""Build tests/.build/fuzz-book: the book with invariants.clar and properties.clar appended.
 
 Rewrites (test only): dependency principals; the DAO gate accepts the deployer;
 min-deposit is 1000 micro-MIA so small fuzz values can deposit; epochs
@@ -58,6 +58,8 @@ def main(short=False):
     invariants = (HERE / 'invariants.clar').read_text()
     if short:
         source, invariants = shorten(source, invariants)
+    else:
+        invariants += (HERE / 'properties.clar').read_text()
     dev_pay, dev_digest = contract(DEV_PAY)
     files = {
         DEV_PAY: replace_all(dev_pay, [

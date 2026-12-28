@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Rendezvous fuzzing of the book or the vault.
-#   tests/fuzz/run.sh <book|book-short|vault> <invariant|test> [seed=20261105] [runs=1000]
+# Rendezvous fuzzing of the book, the developer pay or the vault.
+#   tests/fuzz/run.sh <book|book-short|dev-pay|vault> <invariant|test> [seed=20261105] [runs=1000]
 # Builds tests/.build/fuzz-<target>, runs rv, writes the full log and a summary
 # (status, counts, source hashes) to tests/.build/reports/fuzz/. Fails on a
 # falsified invariant/property or any logged runtime error.
@@ -15,6 +15,7 @@ case "$target" in
   book) contract=ccd015-redemption-book-mia-stx ;;
   # 3 fills per call instead of 50, so positions fall behind the limit
   book-short) contract=ccd015-redemption-book-mia-stx; build=(tests/fuzz/book/build.py --short) ;;
+  dev-pay) contract=ccd015-dev-pay-mia ;;
   vault) contract=ccd016-swap-vault-mia-v2 ;;
   *) echo "unknown target: $target" >&2; exit 2 ;;
 esac

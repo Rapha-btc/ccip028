@@ -25,7 +25,7 @@
     (clear)))
 
 ;; ============================================================================
-;; 10: what `get-position` shows, against the raw records: a position that sold out
+;; 11: what `get-position` shows, against the raw records: a position that sold out
 ;; within one call's fills is done; else exactly the fills past them are left.
 ;; ============================================================================
 

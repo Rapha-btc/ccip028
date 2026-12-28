@@ -14,8 +14,13 @@
 
 (define-map context (string-ascii 100) { called: uint })
 
+;; the highest par so far; Rendezvous calls update-context after every successful call
+(define-data-var rv-top-par uint u0)
+
 (define-private (update-context (function-name (string-ascii 100)) (called uint))
-  (ok (map-set context function-name { called: called })))
+  (begin
+    (and (> (var-get par-scaled) (var-get rv-top-par)) (var-set rv-top-par (var-get par-scaled)))
+    (ok (map-set context function-name { called: called }))))
 
 (define-constant RV-ACCOUNTS (list
   'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
@@ -218,3 +223,20 @@
 
 (define-read-only (invariant-unowned-mia-is-dust)
   (< (rv-pools-mia) (+ (get mia (rv-positions)) MIN_POOL_MIA)))
+
+;; ============================================================================
+;; 10: sellers are not paid too little. What the book owes, and the MIA its pools
+;; hold, exceed what the positions add up to by rounding only: per seller and fill
+;; under 1 micro-MIA, and under 1 uSTX plus what that micro-MIA sells for later. Par
+;; here is far above the real one: a micro-MIA can be worth many uSTX.
+;; ============================================================================
+
+(define-private (rv-fills-step (pool uint) (acc uint))
+  (+ acc (get fills (get-pool-state pool))))
+
+(define-read-only (invariant-sellers-not-short)
+  (let ((all (rv-positions))
+        (rounding (* (len RV-ACCOUNTS) (fold rv-fills-step POOLS_CHEAPEST_FIRST u0)))
+        (worth (+ u1 (/ (var-get rv-top-par) PAR_SCALE))))
+    (and (<= (var-get owed-ustx) (+ (get ustx all) (* rounding (+ u1 worth))))
+         (<= (rv-pools-mia) (+ (get mia all) rounding)))))
