@@ -49,8 +49,8 @@ citycoins/protocol `main` (`1f72c8d`).
 
 Ready for mainnet deployment (pending the deployer choice and the governance discussion):
 
-- `npm test`: the local suites on the pinned sources (vault `8e7d307a…`, book `e5d148e9…` (pool book prototype),
-  developer pay `3fddf70e…`, proposal `c3f7a263…`), compiled as Clarity 7 in Epoch 4.1: from Bitcoin block 979,500
+- `npm test`: the local suites on the pinned sources (vault `3cdbd6bd…`, book `7f7765f5…` (pool book prototype),
+  developer pay `c18afc9f…`, proposal `f2a19e0d…`), compiled as Clarity 7 in Epoch 4.1: from Bitcoin block 979,500
   mainnet deploys every new contract as Clarity 7. The sources needed no change for it.
 - `clarinet check`: the four contracts compile as Clarity 7 against the live mainnet contracts.
 - `npm run sim`: 23 mainnet-fork runs, 1,799/1,811 checks (21 runs pass; the Zest leg and one partial-sale
